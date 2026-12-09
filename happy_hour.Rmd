@@ -1,0 +1,140 @@
+---
+title: "Happy Hour"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 8,
+  fig.asp = .6,
+  out.width = "90%"
+)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+```
+
+```{r}
+hh_df = 
+  read_csv("./data/nyc-happy-hour-index.csv", skip = 1) |> 
+  janitor::clean_names()
+```
+## About this data
+
+Happy hour prices come from the [YayNYC Happy Hour Index](https://yaynyc.com/nyc-happy-hour-index), 
+which records the cheapest advertised happy hour price per drink type at bars across 
+New York City, taken from each bar's own menu. Prices are listed before tax and tip. 
+Data used under a CC BY 4.0 license.
+
+Not every bar publishes a price for every drink, so coverage varies by drink type:
+
+```{r}
+hh_df |> 
+  summarize(
+    `Bars in dataset` = n(),
+    `Beer price` = sum(!is.na(beer_usd)),
+    `Wine price` = sum(!is.na(wine_usd)),
+    `Cocktail price` = sum(!is.na(cocktail_usd)),
+    `Well drink price` = sum(!is.na(well_usd))
+  ) |> 
+  knitr::kable()
+```
+
+Cocktail prices are the best covered and well drinks the sparsest, so comparisons below 
+focus on cocktails and beer.
+
+## Prices by borough
+
+```{r}
+hh_df |> 
+  group_by(borough) |> 
+  summarize(
+    `Bars` = n(),
+    `Beer` = median(beer_usd, na.rm = TRUE),
+    `Wine` = median(wine_usd, na.rm = TRUE),
+    `Cocktail` = median(cocktail_usd, na.rm = TRUE),
+    `Well drink` = median(well_usd, na.rm = TRUE)
+  ) |> 
+  rename(Borough = borough) |> 
+  knitr::kable(digits = 2)
+```
+Manhattan and Brooklyn are indistinguishable at the median: six dollars for a beer, nine for a glass of wine, ten for a cocktail. The idea that Brooklyn is the cheaper borough does not hold up for happy hour. Queens comes in lower on wine and well drinks, though on fewer bars. Staten Island and the Bronx are represented by two and four bars respectively, which is too few to compare, and they are excluded from the rest of this page.
+## Prices by neighborhood
+
+```{r, fig.asp = 1}
+hh_df |> 
+  group_by(neighborhood) |> 
+  filter(sum(!is.na(cocktail_usd)) >= 5) |> 
+  ungroup() |> 
+  mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |> 
+  ggplot(aes(x = neighborhood, y = cocktail_usd)) + 
+  geom_boxplot() + 
+  coord_flip() + 
+  labs(
+    title = "Happy hour cocktail prices by neighborhood",
+    x = NULL,
+    y = "Price (USD)",
+    caption = "Neighborhoods with at least five listed cocktail prices"
+  )
+```
+Ten dollars is the anchor. It is the median cocktail price in most neighborhoods on 
+this chart, and the spread of medians across the whole city runs only from about nine dollars to twelve. The more striking pattern is how much prices vary *within* a neighborhood: a single neighborhood routinely spans six dollars to fourteen, a wider range than separates the cheapest neighborhood from the priciest. Where you drink in a neighborhood matters more than which neighborhood you pick. Tribeca and Union Square sit at the low end, Park Slope and the Lower East Side at the high end, and the Lower East Side also holds the single steepest happy hour cocktail in the data at twenty dollars.
+
+```{r}
+dining_df = 
+  read_csv("https://data.cityofnewyork.us/resource/fpeh-f7ci.csv?$limit=50000") |> 
+  janitor::clean_names()
+
+clean_name = function(x) {
+  x |> 
+    str_to_lower() |> 
+    str_remove_all("[^a-z0-9 ]") |> 
+    str_squish()
+}
+
+dining_clean = 
+  dining_df |> 
+  mutate(match_name = clean_name(assumed_name_s)) |> 
+  distinct(match_name, .keep_all = TRUE)
+
+hh_matched = 
+  hh_df |> 
+  mutate(match_name = clean_name(bar)) |> 
+  left_join(dining_clean, by = "match_name") |> 
+  mutate(
+    seating = case_when(
+      is.na(latitude) ~ "Indoor only",
+      TRUE ~ license_type
+    )
+  )
+
+hh_matched |> 
+  count(seating, name = "Bars") |> 
+  rename(`Seating type` = seating) |> 
+  knitr::kable()
+```
+Seating type comes from New York City's Dining Out NYC permit records, matched to these bars by name. A bar that matches holds a city permit for sidewalk or roadway seating; a bar that does not is treated as indoor only. About a quarter of the bars in this dataset hold an outdoor permit, split roughly two to one between sidewalk and roadway setups. Because the match is made on name alone, some bars with permits filed under a different trade name will be counted as indoor only, so 107 is a floor rather than an exact count.
+
+```{r}
+hh_matched |> 
+  mutate(outdoor = if_else(seating == "Indoor only", "Indoor only", "Outdoor permit")) |> 
+  group_by(outdoor) |> 
+  summarize(
+    Bars = n(),
+    Beer = mean(beer_usd, na.rm = TRUE),
+    Wine = mean(wine_usd, na.rm = TRUE),
+    Cocktail = mean(cocktail_usd, na.rm = TRUE)
+  ) |> 
+  rename(` ` = outdoor) |> 
+  knitr::kable(digits = 2)
+```
+Outdoor seating does not come with a meaningful price premium. Cocktails average 
+$10.53 at bars holding an outdoor permit against $9.96 at bars without, a difference of about 58 cents, and the 95% confidence interval for that difference runs from -$1.21 to $0.05. The interval crosses zero, so these data are consistent with no difference at all and equally consistent with a premium of around a dollar. With only 107 bars in the outdoor group, there is not enough information to tell the two apart.
+

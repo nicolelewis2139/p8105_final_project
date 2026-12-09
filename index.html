@@ -11,12 +11,12 @@
 
 
 
-<title>NYC Dining Guide</title>
+<title>Starred in the City</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link href="site_libs/bootstrap-3.3.5/css/journal.min.css" rel="stylesheet" />
+<link href="site_libs/bootstrap-3.3.5/css/simplex.min.css" rel="stylesheet" />
 <script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
 <script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
@@ -29,10 +29,8 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -63,6 +61,7 @@ if (window.hljs) {
 
 
 
+<link rel="stylesheet" href="styles.css" type="text/css" />
 
 
 
@@ -221,70 +220,10 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
-
-
-
 <style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
+.code-folding-btn { margin-bottom: 4px; }
 </style>
+
 
 
 
@@ -296,19 +235,9 @@ div.tocify {
 <div class="container-fluid main-container">
 
 
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
-</div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
-
-
-<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+<div class="navbar navbar-inverse  navbar-fixed-top" role="navigation">
   <div class="container">
     <div class="navbar-header">
       <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
@@ -316,29 +245,40 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">NYC Dining Guide</a>
+      <a class="navbar-brand" href="index.html">Starred in the City</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
-        <li class="dropdown">
+        <li>
+  <a href="explore.html">Interactive Guide</a>
+</li>
+<li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    <span class="fa fa-bars"></span>
-     
+    Findings
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="index.html">Home</a>
+      <a href="michelin.html">Michelin Recognition</a>
     </li>
     <li>
-      <a href="michelin.html">Michelin</a>
+      <a href="affordability.html">Affordability</a>
+    </li>
+    <li>
+      <a href="happyhour.html">Happy Hour</a>
     </li>
   </ul>
+</li>
+<li>
+  <a href="report.html">Report</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
+  <a href="about.html">About</a>
+</li>
+<li>
   <a href="https://github.com/nicolelewis2139/p8105_final_project/">
     <span class="fa fa-github fa-lg"></span>
      
@@ -351,19 +291,83 @@ div.tocify {
 
 <div id="header">
 
-
-
-<h1 class="title toc-ignore">NYC Dining Guide</h1>
-
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
 </div>
 
 
 
 
+</div>
 
 
+<div class="landing-hero">
+<div class="landing-text">
+<p><span class="eyebrow">A data-driven guide to dining in New York
+City</span></p>
+<div id="i-couldnt-help-but-wonder-where-should-we-eat-tonight"
+class="section level1">
+<h1>“I couldn’t help but wonder… where should we eat tonight?”</h1>
+<p>New York City has one of the most varied restaurant scenes anywhere,
+but the details that decide where you eat (price, location, subway
+access, ratings, Michelin recognition) are scattered across different
+sites. We brought them together to map the city’s dining landscape and
+help you find a spot that fits what you’re looking for.</p>
 </div>
 </div>
+</div>
+<div id="start-with-a-question" class="section level2">
+<h2>Start With a Question</h2>
+<div class="panes">
+<div class="pane">
+<p><span class="pane-index">01 ‧ Interactive Guide</span></p>
+<div id="find-your-spot" class="section level3">
+<h3><a href="explore.html">Find Your Spot</a></h3>
+<p>How close are these restaurants to the subway?</p>
+</div>
+</div>
+<div class="pane">
+<p><span class="pane-index">02 ‧ Affordability</span></p>
+<div id="dining-across-the-city" class="section level3">
+<h3><a href="affordability.html">Dining Across the City</a></h3>
+<p>How does the cost of eating out vary across boroughs and
+neighborhoods? Do pricier restaurants earn better ratings?</p>
+</div>
+</div>
+<div class="pane">
+<p><span class="pane-index">03 ‧ Michelin Recognition</span></p>
+<div id="patterns-clusters" class="section level3">
+<h3><a href="michelin.html">Patterns &amp; Clusters</a></h3>
+<p>Where are NYC’s Michelin-recognized restaurants, and how does
+recognition relate to price?</p>
+</div>
+</div>
+<div class="pane">
+<p><span class="pane-index">04 ‧ Happy Hour</span></p>
+<div id="best-value-drinks" class="section level3">
+<h3><a href="happyhour.html">Best-Value Drinks</a></h3>
+<p>Where are the best-value happy hours?</p>
+</div>
+</div>
+</div>
+</div>
+<div id="data-at-a-glance" class="section level2">
+<h2>Data at a Glance</h2>
+<div class="stats">
+<div class="stat">
+<p><span class="stat-number">355</span> <span
+class="stat-label">Michelin-recognized restaurants</span></p>
+</div>
+</div>
+</div>
+
+
+
+
 
 </div>
 
@@ -395,36 +399,12 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
-
 <script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
 });
 </script>
+
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>
