@@ -22,10 +22,33 @@ knitr::opts_chunk$set(
 
 New York City has an enormous and diverse restaurant landscape. This page explores how cuisine, price, ratings, location, seating options, and subway accessibility can help diners identify restaurants that fit their preferences.
 
+### Restaurant Data
 ```{r restaurant_data}
 nyc_restaurants <- readr::read_rds("data/clean/nyc_restaurants.rds")
 
-nyc_restaurants
+restaurant_preview <- nyc_restaurants |>
+  transmute(
+    Restaurant = dba,
+    Borough = boro,
+    Cuisine = cuisine_description,
+    `ZIP Code` = zipcode,
+    Address = address
+  ) |>
+  filter(!is.na(Restaurant)) |>
+  slice_head(n = 50)
+
+DT::datatable(
+  restaurant_preview,
+  rownames = FALSE,
+  caption = "NYC Restaurant Directory",
+  filter = "top",
+  options = list(
+    pageLength = 10,
+    lengthMenu = c(10, 25, 50),
+    scrollX = TRUE,
+    autoWidth = TRUE
+  )
+)
 ```
 
 ## Cuisine Patterns
@@ -132,9 +155,28 @@ google_restaurants =
     rating_count,
     price_category,
     address
-  )
+  ) |>
+filter(stringr::str_detect(address, ", NY\\s"))
 
-google_restaurants
+DT::datatable(
+  google_restaurants |>
+    rename(
+      Restaurant = name,
+      Rating = rating,
+      `Number of Ratings` = rating_count,
+      `Price Category` = price_category,
+      Address = address
+    ),
+  rownames = FALSE,
+  caption = "Restaurant Ratings and Price Information",
+  filter = "top",
+  options = list(
+    pageLength = 10,
+    lengthMenu = c(5, 10, 25),
+    scrollX = TRUE,
+    autoWidth = TRUE
+  )
+)
 ```
 
 ```{r price_plot}
