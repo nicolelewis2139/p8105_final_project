@@ -1,0 +1,20 @@
+name: "NYC Dining Guide"
+output_dir: "."
+navbar:
+  title: "NYC Dining Guide"
+  left:
+    - icon: fa-bars
+      menu: 
+        - text: "Home"
+          href: index.html
+        - text: "Michelin"
+          href: michelin.html
+  right: 
+    - icon: fa-github fa-lg
+      href: https://github.com/nicolelewis2139/p8105_final_project/
+output:
+  html_document:
+    theme: journal
+    
+    
+    
