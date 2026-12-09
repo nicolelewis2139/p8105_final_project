@@ -6,7 +6,7 @@ pagetitle: "Starred in the City"
 
 library(tidyverse)
 
-michelin_df = read_rds("data/michelin_nyc_clean.rds")
+michelin_df = read_rds("data/clean/michelin_nyc.rds")
 ```
 :::: {.landing-hero}
 

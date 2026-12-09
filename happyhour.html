@@ -383,13 +383,13 @@ div.tocify {
 
 
 <div id="about-this-data" class="section level2">
-<h2>About this data</h2>
+<h2>About This Data</h2>
 <p>Happy hour prices come from the <a
 href="https://yaynyc.com/nyc-happy-hour-index">YayNYC Happy Hour
 Index</a>, which records the cheapest advertised happy hour price per
 drink type at bars across New York City, taken from each bar’s own menu.
-Prices are listed before tax and tip. Data used under a CC BY 4.0
-license.</p>
+Prices are listed before tax and tip.</p>
+<p>Data used under a CC BY 4.0 license.</p>
 <p>Not every bar publishes a price for every drink, so coverage varies
 by drink type:</p>
 <table>
@@ -423,7 +423,7 @@ by drink type:</p>
 comparisons below focus on cocktails and beer.</p>
 </div>
 <div id="prices-by-borough" class="section level2">
-<h2>Prices by borough</h2>
+<h2>Prices by Borough</h2>
 <table>
 <thead>
 <tr class="header">
@@ -487,8 +487,8 @@ respectively, which is too few to compare, and they are excluded from
 the rest of this page.</p>
 </div>
 <div id="prices-by-neighborhood" class="section level2">
-<h2>Prices by neighborhood</h2>
-<p><img src="happy_hour_files/figure-html/unnamed-chunk-4-1.png" alt="" width="90%" /></p>
+<h2>Prices by Neighborhood</h2>
+<p><img src="happyhour_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
 <p>Ten dollars is the anchor. It is the median cocktail price in most
 neighborhoods on this chart, and the spread of medians across the whole
 city runs only from about nine dollars to twelve. The more striking
@@ -499,9 +499,6 @@ in a neighborhood matters more than which neighborhood you pick. Tribeca
 and Union Square sit at the low end, Park Slope and the Lower East Side
 at the high end, and the Lower East Side also holds the single steepest
 happy hour cocktail in the data at twenty dollars.</p>
-</div>
-<div id="seating-type" class="section level2">
-<h2>Seating type</h2>
 <table>
 <thead>
 <tr class="header">
@@ -511,34 +508,34 @@ happy hour cocktail in the data at twenty dollars.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">Indoor only</td>
-<td align="right">333</td>
+<td align="left">No sidewalk/roadway permit</td>
+<td align="right">329</td>
 </tr>
 <tr class="even">
 <td align="left">Roadway</td>
-<td align="right">38</td>
+<td align="right">37</td>
 </tr>
 <tr class="odd">
 <td align="left">Sidewalk</td>
-<td align="right">69</td>
+<td align="right">68</td>
 </tr>
 </tbody>
 </table>
-<p>Seating type comes from New York City’s Dining Out NYC permit
-records, matched to these bars by name. A bar that matches holds a city
-permit for sidewalk or roadway seating; a bar that does not is treated
-as indoor only. About a quarter of the bars in this dataset hold an
-outdoor permit, split roughly two to one between sidewalk and roadway
-setups. Because the match is made on name alone, some bars with permits
-filed under a different trade name will be counted as indoor only, so
-107 is a floor rather than an exact count.</p>
 </div>
-<div id="does-outdoor-seating-cost-more" class="section level2">
-<h2>Does outdoor seating cost more?</h2>
+<div id="outdoor-seating-and-price" class="section level2">
+<h2>Outdoor Seating and Price</h2>
+<p>Seating type comes from New York City’s Dining Out NYC records, which
+list establishments licensed by the Department of Transportation for
+sidewalk or roadway dining. Bars were matched to these records by name
+and borough. 105 of the 434 bars in Manhattan, Brooklyn, and Queens
+(24%) hold a sidewalk or roadway license. A bar without a match may
+still have outdoor space, such as a backyard or rooftop, that does not
+need a license, and a bar licensed under a different business name will
+be missed, so this count is approximate.</p>
 <table>
 <thead>
 <tr class="header">
-<th align="left"></th>
+<th align="left">Seating</th>
 <th align="right">Bars</th>
 <th align="right">Beer</th>
 <th align="right">Wine</th>
@@ -547,53 +544,29 @@ filed under a different trade name will be counted as indoor only, so
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">Indoor only</td>
-<td align="right">333</td>
-<td align="right">7.0</td>
-<td align="right">9.04</td>
-<td align="right">9.96</td>
+<td align="left">No sidewalk/roadway permit</td>
+<td align="right">329</td>
+<td align="right">7.05</td>
+<td align="right">9.07</td>
+<td align="right">10.01</td>
 </tr>
 <tr class="even">
 <td align="left">Outdoor permit</td>
-<td align="right">107</td>
-<td align="right">7.3</td>
-<td align="right">8.64</td>
+<td align="right">105</td>
+<td align="right">7.17</td>
+<td align="right">8.68</td>
 <td align="right">10.53</td>
 </tr>
 </tbody>
 </table>
-<p>Outdoor seating does not come with a meaningful price premium.
-Cocktails average $10.53 at bars holding an outdoor permit against $9.96
-at bars without, a difference of about 58 cents, and the 95% confidence
-interval for that difference runs from -$1.21 to $0.05. The interval
-crosses zero, so these data are consistent with no difference at all and
-equally consistent with a premium of around a dollar. With only 107 bars
-in the outdoor group, there is not enough information to tell the two
+<p>Outdoor seating does not come with a clear price premium. Happy hour
+cocktails average $10.53 at bars holding a sidewalk or roadway permit,
+compared with $10.01 at bars without one, a difference of $0.52. The 95%
+confidence interval for that difference runs from -$0.10 to $1.14.
+Because the interval includes zero, these data are consistent with no
+difference at all, but also with a premium as large as $1.14. With 105
+bars in the outdoor group, the data cannot tell these possibilities
 apart.</p>
-</div>
-<div id="limitations" class="section level2">
-<h2>Limitations</h2>
-<p>Several caveats apply to everything above.</p>
-<p>Price coverage is incomplete and not random. The index records only
-bars that publish a happy hour price, which likely overrepresents venues
-that advertise their deals and underrepresents those that do not.
-Coverage also varies sharply by drink: 291 bars list a cocktail price
-but only 113 list a well drink, so the well drink figures rest on a
-quarter of the sample. Staten Island and the Bronx appear with two and
-four bars respectively, too few to support any borough comparison, and
-are excluded from the analysis. Seating type is matched to city permit
-records by business name. Bars whose permits are filed under a different
-trade name will be misclassified as indoor only, so the outdoor count is
-a lower bound rather than an exact figure.</p>
-<p>Happy hour times and specific deal descriptions are not available. No
-public dataset records them, and the price index contains prices only,
-so this page cannot say when a bar’s happy hour runs or what else it
-includes.</p>
-<p>Ratings are not included. The Google ratings data assembled for the
-restaurant portion of this project comes from a Kaggle dataset covering
-restaurants rather than bars, and overlaps with only nine of the 440
-bars here. Ratings for these bars could be collected through the Google
-Places API, which was outside the scope of this project.</p>
 </div>
 
 

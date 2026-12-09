@@ -36,12 +36,12 @@ Counts
 
     ## # A tibble: 5 × 2
     ##   award                    n
-    ##   <chr>                <int>
-    ## 1 1 Star                  50
-    ## 2 2 Stars                 14
-    ## 3 3 Stars                  5
-    ## 4 Bib Gourmand            76
-    ## 5 Selected Restaurants   210
+    ##   <fct>                <int>
+    ## 1 Selected Restaurants   210
+    ## 2 Bib Gourmand            76
+    ## 3 1 Star                  50
+    ## 4 2 Stars                 14
+    ## 5 3 Stars                  5
 
 ## NYC Subway Data
 
