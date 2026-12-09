@@ -1,0 +1,168 @@
+---
+title: "Cuisine & Dining"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(plotly)
+library(leaflet)
+library(geosphere)
+library(dplyr)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE
+)
+
+```
+
+# Explore NYC Dining
+
+New York City has an enormous and diverse restaurant landscape. This page explores how cuisine, price, ratings, location, seating options, and subway accessibility can help diners identify restaurants that fit their preferences.
+
+```{r restaurant_data}
+nyc_restaurants <- readr::read_rds("data/clean/nyc_restaurants.rds")
+
+nyc_restaurants
+```
+
+## Cuisine Patterns
+
+```{r cuisine_plot}
+cuisine_summary =
+  nyc_restaurants |>
+  count(cuisine_description, sort = TRUE) |>
+  slice_head(n = 15)
+
+cuisine_summary |>
+  ggplot(
+    aes(
+      x = reorder(cuisine_description, n),
+      y = n
+    )
+  ) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Most Common Restaurant Cuisines in NYC",
+    x = "Cuisine",
+    y = "Number of Restaurants"
+  ) +
+  theme_minimal()
+```
+
+## Restaurant Locations
+
+```{r borough_plot}
+borough_summary =
+  nyc_restaurants |>
+  filter(!is.na(boro), boro != "0") |>
+  count(boro, sort = TRUE)
+
+borough_summary |>
+  ggplot(
+    aes(
+      x = reorder(boro, n),
+      y = n
+    )
+  ) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Number of Restaurants by NYC Borough",
+    x = "Borough",
+    y = "Number of Restaurants"
+  ) +
+  theme_minimal()
+```
+
+## Cuisine by Borough
+
+```{r cuisine_borough_plot}
+cuisine_borough =
+  nyc_restaurants |>
+  filter(
+    !is.na(boro),
+    boro != "0",
+    !is.na(cuisine_description)
+  ) |>
+  count(boro, cuisine_description) |>
+  group_by(boro) |>
+  slice_max(n, n = 5, with_ties = FALSE) |>
+  ungroup()
+
+cuisine_borough |>
+  ggplot(
+    aes(
+      x = boro,
+      y = reorder(cuisine_description, n),
+      fill = n
+    )
+  ) +
+  geom_tile() +
+  labs(
+    title = "Most Common Cuisines Across NYC Boroughs",
+    x = "Borough",
+    y = "Cuisine",
+    fill = "Restaurants"
+  ) +
+  theme_minimal()
+```
+## Ratings and Prices
+
+```{r ratings_price_data}
+google_file =
+  list.files(
+    "data",
+    pattern = "google_maps",
+    full.names = TRUE
+  )[1]
+
+google_restaurants =
+  readr::read_csv(
+    google_file,
+    show_col_types = FALSE
+  ) |>
+  janitor::clean_names() |>
+  select(
+    name,
+    rating,
+    rating_count,
+    price_category,
+    address
+  )
+
+google_restaurants
+```
+
+```{r price_plot}
+price_summary =
+  google_restaurants |>
+  filter(
+    !is.na(price_category),
+    price_category != ""
+  ) |>
+  count(price_category, sort = TRUE)
+
+price_summary |>
+  ggplot(
+    aes(
+      x = reorder(price_category, n),
+      y = n
+    )
+  ) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Restaurant Price Categories",
+    x = "Price Category",
+    y = "Number of Restaurants"
+  ) +
+  theme_minimal()
+```
+
+
+
+
