@@ -23,7 +23,9 @@ knitr::opts_chunk$set(
 New York City has an enormous and diverse restaurant landscape. This page explores how cuisine, price, ratings, location, seating options, and subway accessibility can help diners identify restaurants that fit their preferences.
 
 ### Browse NYC Restaurants
+
 Use the search bar and column filters below to browse restaurants by name, borough, cuisine, ZIP code, and address.
+
 ```{r restaurant_data}
 nyc_restaurants <- readr::read_rds("data/clean/nyc_restaurants.rds")
 
@@ -137,6 +139,7 @@ cuisine_borough |>
   theme_minimal()
 ```
 Cuisine patterns vary across boroughs, although American cuisine appears among the most common categories throughout the city.
+
 ## Ratings and Prices
 
 ```{r ratings_price_data}
@@ -184,6 +187,7 @@ DT::datatable(
 ```
 
 ### Restaurant Ratings
+
 ```{r rating_distribution_plot}
 google_restaurants |>
   filter(!is.na(rating)) |>
@@ -201,6 +205,7 @@ google_restaurants |>
 Restaurant ratings are concentrated toward the higher end of the scale, with most rated restaurants clustering around 4.0 to 4.6 stars.
 
 ### Ratings by Price 
+
 ```{r rating_price_plot}
 rating_by_price =
   google_restaurants |>
@@ -276,6 +281,7 @@ price_summary |>
   ) +
   theme_minimal()
 ```
+
 ## Key Takeaways
 
 - Manhattan contains the largest share of restaurants in the dataset, with Brooklyn and Queens also accounting for substantial portions of NYC's restaurant landscape.
