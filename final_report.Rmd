@@ -1,0 +1,33 @@
+---
+title: "Report"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+**Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
+
+## Motivation
+
+## Related Work
+
+## Initial Questions
+
+## Data
+
+## Exploratory Analysis
+
+## Additional Analysis
+
+## Discussion
