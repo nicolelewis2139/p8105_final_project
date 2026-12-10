@@ -179,6 +179,66 @@ DT::datatable(
 )
 ```
 
+### Restaurant Ratings
+```{r rating_distribution_plot}
+google_restaurants |>
+  filter(!is.na(rating)) |>
+  ggplot(aes(x = rating)) +
+  geom_histogram(
+    binwidth = 0.2
+  ) +
+  labs(
+    title = "Distribution of NYC Restaurant Ratings",
+    x = "Restaurant Rating",
+    y = "Number of Restaurants"
+  ) +
+  theme_minimal()
+```
+
+### Ratings by Price 
+```{r rating_price_plot}
+rating_by_price =
+  google_restaurants |>
+  filter(
+    !is.na(rating),
+    !is.na(price_category),
+    price_category %in% 1:4
+  ) |>
+  mutate(
+    price_label = factor(
+      price_category,
+      levels = c(1, 2, 3, 4),
+      labels = c("$", "$$", "$$$", "$$$$")
+    )
+  ) |>
+  group_by(price_label) |>
+  summarise(
+    average_rating = mean(rating, na.rm = TRUE),
+    restaurants = n(),
+    .groups = "drop"
+  )
+
+rating_by_price |>
+  ggplot(
+    aes(
+      x = price_label,
+      y = average_rating
+    )
+  ) +
+  geom_col() +
+  scale_y_continuous(
+    limits = c(0, 5),
+    breaks = 0:5
+  ) +
+  labs(
+    title = "Average Restaurant Rating by Price Category",
+    x = "Price Category",
+    y = "Average Rating"
+  ) +
+  theme_minimal()
+```
+
+
 ```{r price_plot}
 price_summary =
   google_restaurants |>
