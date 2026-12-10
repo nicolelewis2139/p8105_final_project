@@ -1,0 +1,63 @@
+---
+title: "Interactive Guide"
+---
+
+```{r, include = FALSE}
+library(tidyverse)
+library(leaflet)
+library(DT)
+library(crosstalk)
+
+guide_df = read_rds("data/clean/guide.rds")
+```
+
+Filter by borough, cuisine, distinction, price, or walking time. Click a marker for details.
+
+```{r}
+guide_shared = SharedData$new(guide_df)
+
+filter_select("borough", "Borough", guide_shared, ~borough)
+filter_select("cuisine", "Type of cuisine", guide_shared, ~cuisine)
+filter_checkbox("award", "Michelin distinction", guide_shared, ~award)
+filter_checkbox("price", "Price", guide_shared, ~price)
+filter_slider("walk", "Walk to nearest subway (min)", guide_shared, ~walk_min)
+```
+
+```{r}
+pal = colorFactor(palette = "Reds", domain = guide_df$award)
+
+guide_shared |>
+  leaflet(height = 600) |>
+  addProviderTiles(providers$CartoDB.Positron) |>
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    radius = 7,
+    fillColor = ~pal(award),
+    fillOpacity = 0.85,
+    color = "#4a0a10",
+    weight = 1,
+    popup = ~popup,
+    label = ~name
+  ) |>
+  addLegend(
+    position = "bottomright",
+    pal = pal,
+    values = guide_df$award,
+    title = "Michelin distinction")
+```
+
+```{r}
+hidden_cols = c("website_url", "website_link", "nearby", "popup", "latitude", "longitude")
+
+guide_shared |>
+  datatable(
+    rownames = FALSE,
+    options = list(
+      pageLength = 10,
+      columnDefs = list(list(
+        visible = FALSE,
+        targets = match(hidden_cols, names(guide_df)) - 1))))
+```
+
+*Walking times are estimates based on straight-line distance to the nearest subway entrance. Staten Island restaurants show long times because the subway data does not include the Staten Island Railway.*

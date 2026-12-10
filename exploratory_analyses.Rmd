@@ -6,9 +6,9 @@ output: github_document
 
 ```{r}
 library(tidyverse)
-
 library(geosphere)
 library(leaflet)
+library(plotly)
 ```
 
 
@@ -31,8 +31,10 @@ michelin_df =
     borough = replace_values(
       location, 
       c("Astoria", "Long Island City", "Woodside", "Ridgewood") ~ "Queens")) |> 
-  select(name, address, location, borough, longitude, latitude, everything())
-
+  select(name, address, location, borough, longitude, latitude, everything()) |>
+  mutate(award = factor(award, levels = c("Selected Restaurants", "Bib Gourmand", "1 Star", "2 Stars", "3 Stars")),
+         price = factor(price, levels = c("$", "$$", "$$$", "$$$$"))
+  )
 ```
 
 Counts
@@ -97,7 +99,7 @@ michelin_train_df =
 # trains within 15 min 
 close_train_df = 
   michelin_train_df |> 
-  filter(walk_min <= 15) |> view()
+  filter(walk_min <= 15)
 
 # nearest subway for every restaurant
 michelin_nearest_df = 
@@ -109,7 +111,6 @@ michelin_nearest_df =
 
 
 ```{r}
-library(plotly)
 # list of trains within 10 min for each restaurant
 nearby_df = 
   michelin_train_df |> 
@@ -125,8 +126,6 @@ map_df =
   select(name, address, borough, award, price, latitude, longitude) |> 
   left_join(nearby_df, by = c("name", "address")) |> 
   mutate(nearby = replace_na(nearby, "No subway within a 10-minute walk"))
-
-
 ```
 
 Ideas for Interactive Plots 
