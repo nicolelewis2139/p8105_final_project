@@ -173,6 +173,20 @@ map_df |>
         source = list("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")))))
 ```
 
+
+### Overview table
+
+```{r award_borough_table}
+michelin_df |> 
+  count(borough, award) |> 
+  pivot_wider(names_from = award, values_from = n, values_fill = 0) |> 
+  select(Borough = borough, `3 Stars`, `2 Stars`, `1 Star`, `Bib Gourmand`, 
+         Selected = `Selected Restaurants`) |> 
+  mutate(Total = `3 Stars` + `2 Stars` + `1 Star` + `Bib Gourmand` + Selected) |> 
+  arrange(desc(Total)) |> 
+  knitr::kable()
+```
+
 ### Restaurants by borough
 
 ```{r borough_chart}
@@ -199,3 +213,5 @@ ggplotly(borough_plot, tooltip = "text")
 ```
 
 Manhattan is the center of Michelin dining in New York. It's home to 71% of the city's Michelin-recognized restaurants (252 of 355) and 62 of the 69 starred restaurants. Brooklyn is a distant second with 74 restaurants. In the outer boroughs, the guide leans toward value: Bib Gourmands make up 30% of Brooklyn's picks and about half of Queens' (11 of 21), compared with 17% in Manhattan. Every Michelin restaurant in the Bronx (5) and Staten Island (3) is a Selected Restaurant, with no stars or Bibs.
+
+### NYC's 3-Star Restaurants
