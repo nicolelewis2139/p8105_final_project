@@ -22,7 +22,8 @@ knitr::opts_chunk$set(
 
 New York City has an enormous and diverse restaurant landscape. This page explores how cuisine, price, ratings, location, seating options, and subway accessibility can help diners identify restaurants that fit their preferences.
 
-### Restaurant Data
+### Browse NYC Restaurants
+Use the search bar and column filters below to browse restaurants by name, borough, cuisine, ZIP code, and address.
 ```{r restaurant_data}
 nyc_restaurants <- readr::read_rds("data/clean/nyc_restaurants.rds")
 
@@ -50,6 +51,7 @@ DT::datatable(
   )
 )
 ```
+American restaurants are the most common cuisine category in the dataset, followed by Chinese and Coffee/Tea establishments.
 
 ## Cuisine Patterns
 
@@ -100,6 +102,7 @@ borough_summary |>
   ) +
   theme_minimal()
 ```
+Restaurant density is highest in Manhattan, followed by Brooklyn and Queens, while the Bronx and Staten Island have fewer restaurants represented in the dataset.
 
 ## Cuisine by Borough
 
@@ -133,6 +136,7 @@ cuisine_borough |>
   ) +
   theme_minimal()
 ```
+Cuisine patterns vary across boroughs, although American cuisine appears among the most common categories throughout the city.
 ## Ratings and Prices
 
 ```{r ratings_price_data}
@@ -194,6 +198,7 @@ google_restaurants |>
   ) +
   theme_minimal()
 ```
+Restaurant ratings are concentrated toward the higher end of the scale, with most rated restaurants clustering around 4.0 to 4.6 stars.
 
 ### Ratings by Price 
 ```{r rating_price_plot}
@@ -237,6 +242,7 @@ rating_by_price |>
   ) +
   theme_minimal()
 ```
+Average ratings increase modestly across the lower price categories, while the most expensive categories have similar average ratings.
 
 
 ```{r price_plot}
@@ -244,27 +250,37 @@ price_summary =
   google_restaurants |>
   filter(
     !is.na(price_category),
-    price_category != ""
+    price_category %in% 1:4
   ) |>
-  count(price_category, sort = TRUE)
+  mutate(
+    price_label = factor(
+      price_category,
+      levels = c(1, 2, 3, 4),
+      labels = c("$", "$$", "$$$", "$$$$")
+    )
+  ) |>
+  count(price_label)
 
 price_summary |>
   ggplot(
     aes(
-      x = reorder(price_category, n),
+      x = price_label,
       y = n
     )
   ) +
   geom_col() +
-  coord_flip() +
   labs(
-    title = "Restaurant Price Categories",
+    title = "Number of NYC Restaurants by Price Category",
     x = "Price Category",
     y = "Number of Restaurants"
   ) +
   theme_minimal()
 ```
+## Key Takeaways
 
+- Manhattan contains the largest share of restaurants in the dataset, with Brooklyn and Queens also accounting for substantial portions of NYC's restaurant landscape.
+- Restaurant ratings are generally high, with most rated restaurants clustering above 4 stars.
+- Higher price categories are associated with slightly higher average ratings, although the difference is relatively small.
 
 
 
