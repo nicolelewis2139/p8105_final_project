@@ -119,6 +119,54 @@ michelin_full_df =
   left_join(station_train_df, by = c("name", "address"))
 ```
 
+### Where are Michelin restaurants in NYC?
 
+```{r}
+# each restaurant's 3 closest stations, with their trains
+popup_df = 
+  michelin_full_df |> 
+  filter(!is.na(train)) |> 
+  group_by(name, address, station_name, walk_min) |> 
+  summarize(trains = str_c(sort(train), collapse = " ")) |> 
+  ungroup() |> 
+  arrange(walk_min) |> 
+  group_by(name, address) |> 
+  filter(min_rank(walk_min) < 4) |> 
+  summarize(
+    nearby = str_c(station_name, ": ", trains, " (", walk_min, " min)", collapse = "<br>")) |> 
+  ungroup()
 
+# One row per restaurant, with the popup text added
+map_df = 
+  michelin_df |> 
+  left_join(popup_df, by = c("name", "address")) |> 
+  mutate(nearby = replace_na(nearby, "No subway within a 10-minute walk"))
+```
 
+Hover over a restaurant to see its award, price, cuisine, and closest subway stations. Click an award in the legend to hide or show it.
+
+```{r}
+map_df |> 
+  plot_ly(
+    type = "scattermapbox", mode = "markers",
+    lat = ~latitude, lon = ~longitude,
+    color = ~award,
+    colors = c("#B0B7C3", "#4A90C2", "#F0A500", "#D7263D", "#6B0F1A"),
+    marker = list(size = 9, opacity = 0.85),
+    text = ~str_c(
+      "<b>", name, "</b><br>", 
+      award, " · ", price, "<br>", 
+      cuisine,
+      "<br><br><b>Closest subway stations:</b><br>", nearby),
+    hoverinfo = "text",
+    height = 600) |> 
+  layout(
+    mapbox = list(
+      style = "white-bg",
+      zoom = 10.3,
+      center = list(lat = 40.74, lon = -73.96),
+      layers = list(list(
+        below = "traces",
+        sourcetype = "raster",
+        source = list("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")))))
+```
