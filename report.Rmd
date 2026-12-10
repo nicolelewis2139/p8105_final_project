@@ -19,8 +19,17 @@ knitr::opts_chunk$set(
 **Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
 
 ## Motivation
+The goal of this project is to explore restaurant options across New York City and make it easier for diners to understand how restaurant availability and cuisine types differ by borough. New York City has a large and diverse restaurant scene, but the number and types of restaurants available are not distributed evenly across Manhattan, Brooklyn, Queens, the Bronx, and Staten Island. Our project focuses on identifying these differences through data analysis and visualization.
+
+We were particularly interested in looking at how many restaurants are located in each borough and which cuisines are most common in different parts of the city. These findings can help someone decide where to dine depending on both their location and the type of food they are looking for. More broadly, the project allowed us to use real-world restaurant data to practice data cleaning, exploratory analysis, visualization, and interpretation in R.
+
 
 ## Related Work
+Our project was inspired by restaurant discovery platforms such as Yelp and Google Maps, where users commonly search for restaurants based on location and cuisine. However, these platforms usually focus on individual restaurant recommendations rather than showing broader patterns across New York City. We wanted to take a more data-driven approach by comparing restaurant availability and cuisine trends across all five boroughs.
+
+The exploratory data analysis and visualization methods discussed in class also influenced our approach. In particular, we used summaries and visualizations to compare categorical variables such as borough and cuisine type. This helped us move beyond looking at individual restaurants and instead identify larger patterns in the NYC restaurant landscape.
+
+
 
 ## Initial Questions
 
