@@ -63,8 +63,8 @@ hh_matched =
   left_join(dining_clean, by = c("match_name", "borough")) |> 
   mutate(
     matched = replace_na(matched, FALSE),
-    seating = if_else(matched, license_type, "No sidewalk/roadway permit"),
-    outdoor = if_else(matched, "Outdoor permit", "No sidewalk/roadway permit"))
+        seating = if_else(matched, license_type, "Indoor"),
+    outdoor = if_else(matched, "Outdoor permit", "Indoor"))
 
 n_outdoor = sum(hh_matched$matched)
 ```
@@ -83,7 +83,6 @@ its listing, which includes the address and happy hour times.
 ```{r}
 hh_matched |> 
   mutate(
-    seating = if_else(seating == "No sidewalk/roadway permit", "Indoor", seating),
     bar = str_c("<a href='", url, "' target='_blank'>", bar, "</a>")
   ) |> 
   select(
@@ -110,6 +109,10 @@ Happy hour prices come from the [YayNYC Happy Hour Index](https://yaynyc.com/nyc
 
 Data used under a CC BY 4.0 license.
 
+A well drink is a simple mixed drink, a vodka soda or rum and coke made with a 
+bar's house spirits, the bottles kept in the rack, or "well," below the counter. It 
+is cheaper than a menu cocktail, and fewer bars advertise a price for one. Cocktail prices are the best covered and well drinks the sparsest, so comparisons below focus on cocktails and beer.
+
 Not every bar publishes a price for every drink, so coverage varies by drink type:
 
 ```{r}
@@ -123,8 +126,6 @@ hh_df |>
   ) |> 
   knitr::kable()
 ```
-
-Cocktail prices are the best covered and well drinks the sparsest, so comparisons below focus on cocktails and beer.
 
 ## Prices by Borough
 
@@ -174,9 +175,9 @@ hh_matched |>
   knitr::kable()
 ```
 
-## Outdoor Seating and Price
-
 Seating type comes from New York City's Dining Out NYC records, which list establishments licensed by the Department of Transportation for sidewalk or roadway dining. Bars were matched to these records by name and borough. `r n_outdoor` of the `r nrow(hh_matched)` bars in Manhattan, Brooklyn, and Queens (`r scales::percent(n_outdoor / nrow(hh_matched))`) hold a sidewalk or roadway license. A bar without a match may still have outdoor space, such as a backyard or rooftop, that does not need a license, and a bar licensed under a different business name will be missed, so this count is approximate.
+
+## Outdoor Seating and Price
 
 ```{r}
 hh_matched |> 
