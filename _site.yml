@@ -10,8 +10,8 @@ navbar:
       menu:
         - text: "Michelin Recognition"
           href: michelin.html
-        - text: "Affordability"
-          href: affordability.html
+        - text: "Dietary Restrictions"
+          href: dietary.html
         - text: "Happy Hour"
           href: happyhour.html
     - text: "Report"
