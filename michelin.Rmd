@@ -37,7 +37,7 @@ The guide recognizes restaurants across a range of cuisines, price points, and d
 - **Bib Gourmand**: Restaurants offering great food at a good value
 - **Selected Restaurants**: Restaurants recommended by Michelin inspectors but not yet at the level of a Star or Bib Gourmand distinction 
 
-## Exploring Michelin in New York City
+# Exploring Michelin in New York City
 
 New York was the first American city to get its own Michelin Guide, in 2005. From neighbourhood favourites to world-renowned fine-dining establishments, the city's Michelin-recognized restaurants reflect the diversity of its culinary landscape. In 2025, the guide recognizes **355** restaurants across the five boroughs. But where are they concentrated? What cuisines do they serve? How affordable are they, and how easy are they to reach by subway?
 
@@ -119,6 +119,8 @@ michelin_full_df =
   left_join(station_train_df, by = c("name", "address"))
 ```
 
+## Overview
+
 ### Where are Michelin restaurants in NYC?
 
 ```{r}
@@ -145,7 +147,7 @@ map_df =
 
 Hover over a restaurant to see its award, price, cuisine, and closest subway stations. Click an award in the legend to hide or show it.
 
-```{r}
+```{r interactive_map}
 map_df |> 
   plot_ly(
     type = "scattermapbox", mode = "markers",
@@ -170,3 +172,30 @@ map_df |>
         sourcetype = "raster",
         source = list("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")))))
 ```
+
+### Restaurants by borough
+
+```{r borough_chart}
+borough_plot = 
+  michelin_df |> 
+  mutate(borough = fct_rev(fct_infreq(borough))) |> 
+  count(borough, award) |> 
+  ggplot(aes(x = n, y = borough, fill = award,
+             text = str_c(award, ": ", n))) + 
+  geom_col() + 
+  scale_fill_manual(
+    values = c("3 Stars" = "#6B0F1A", "2 Stars" = "#D7263D", "1 Star" = "#F0A500",
+               "Bib Gourmand" = "#4A90C2", "Selected Restaurants" = "#B0B7C3"),
+    labels = c("Selected Restaurants" = "Selected")) + 
+  guides(fill = guide_legend(reverse = TRUE)) + 
+  labs(
+    title = "Michelin Restaurants by Borough and Award",
+    x = "Number of restaurants", 
+    y = "Borough", fill = NULL) + 
+  theme_minimal() + 
+  theme(legend.position = "bottom")
+
+ggplotly(borough_plot, tooltip = "text")
+```
+
+Manhattan is the center of Michelin dining in New York. It's home to 71% of the city's Michelin-recognized restaurants (252 of 355) and 62 of the 69 starred restaurants. Brooklyn is a distant second with 74 restaurants. In the outer boroughs, the guide leans toward value: Bib Gourmands make up 30% of Brooklyn's picks and about half of Queens' (11 of 21), compared with 17% in Manhattan. Every Michelin restaurant in the Bronx (5) and Staten Island (3) is a Selected Restaurant, with no stars or Bibs.
