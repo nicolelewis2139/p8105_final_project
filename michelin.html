@@ -339,7 +339,7 @@ div.tocify {
       <a href="michelin.html">Michelin Recognition</a>
     </li>
     <li>
-      <a href="affordability.html">Affordability</a>
+      <a href="dietary.html">Dietary Restrictions</a>
     </li>
     <li>
       <a href="happyhour.html">Happy Hour</a>
@@ -385,35 +385,61 @@ div.tocify {
 </div>
 
 
+<p><img src="images/michelin.png" style="width:30%; float:right; margin-left:20px;"></p>
 <div id="why-michelin" class="section level2">
 <h2>Why Michelin?</h2>
-<p>The Michelin Guide started in 1900 as a free handbook from a French
-tire company. The idea was simple: if drivers had good places to go,
-they would drive more and wear out more tires. Over a century later, a
-Michelin star is one of the most respected honours a restaurant can
+<p>The Michelin Guide began in 1900 as a free travel handbook created by
+the French tire company Michelin, providing motorists with maps, hotel
+recommendations, and places to eat and refuel. The idea was simple: by
+encouraging people to explore new destinations and drive more, Michelin
+could increase the demand for tires. Over a century later, a Michelin
+star has become one of the most prestigious honours a restaurant can
 earn.</p>
-<p>Stars have been awarded every year since 1926, based on five
-criteria: the quality of the ingredients, the harmony of flavours, the
-mastery of technique, the chef’s personality as shown in the food, and
-consistency across the menu and over time.</p>
-<p>Restaurants in the guide fall into a few tiers:</p>
+<p>First introduced in 1926, Michelin Stars are awarded by anonymous
+inspectors who evaluate restaurants based on five universal criteria:
+the quality of ingredients, harmony of flavours, mastery of techniques,
+the chef’s personality as expressed through the cuisine, and consistency
+across the menu and over time.</p>
+<div id="understanding-michelin-distinctions" class="section level3">
+<h3>Understanding Michelin Distinctions</h3>
+<p>The guide recognizes restaurants across a range of cuisines, price
+points, and dining styles through several distinctions:</p>
 <ul>
-<li><strong>3 Stars</strong>: exceptional cuisine, worth a special
-journey</li>
-<li><strong>2 Stars</strong>: excellent cooking, worth a detour</li>
-<li><strong>1 Star</strong>: high-quality cooking, worth a stop</li>
-<li><strong>Bib Gourmand</strong>: good food at a good value</li>
-<li><strong>Selected Restaurants</strong>: recommended by inspectors,
-without a star or Bib</li>
+<li><strong>3 Stars</strong>: The highest award, recognizing exceptional
+cuisine that elevates cooking to an art form. Worth a special
+journey.</li>
+<li><strong>2 Stars</strong>: Excellent cooking, characterized by
+refined and expertly crafted dishes that showcase the chef’s personality
+and talent. Worth a detour.</li>
+<li><strong>1 Star</strong>: High-quality cooking, featuring top-quality
+ingredients, distinctive flavours, and consistently well-prepared
+dishes. Worth a stop.</li>
+<li><strong>Bib Gourmand</strong>: Restaurants offering great food at a
+good value</li>
+<li><strong>Selected Restaurants</strong>: Restaurants recommended by
+Michelin inspectors but not yet at the level of a Star or Bib Gourmand
+distinction</li>
 </ul>
-<p>New York was the first American city to get its own Michelin Guide,
-in 2005. Today it has <strong>355</strong> Michelin-recognized
-restaurants across the five boroughs. That raises a few questions: where
-are they, what do they serve, how much do they cost, and can you get to
-them by subway?</p>
 </div>
-<div id="about-the-data" class="section level2">
-<h2>About the Data</h2>
+</div>
+<div id="exploring-michelin-in-new-york-city" class="section level2">
+<h2>Exploring Michelin in New York City</h2>
+<p>New York was the first American city to get its own Michelin Guide,
+in 2005. From neighbourhood favourites to world-renowned fine-dining
+establishments, the city’s Michelin-recognized restaurants reflect the
+diversity of its culinary landscape. In 2025, the guide recognizes
+<strong>355</strong> restaurants across the five boroughs. But where are
+they concentrated? What cuisines do they serve? How affordable are they,
+and how easy are they to reach by subway?</p>
+<p>In this section, we explore these questions to help you find Michelin
+dining that suits your tastes, budget, and location.</p>
+<div id="about-the-data" class="section level3">
+<h3>About the Data</h3>
+<p>Our restaurant data reflect the <strong>2025 MICHELIN Guide New York
+City</strong> selection. To see how easy each restaurant is to reach, we
+matched it to nearby subway stations using NYC subway entrance
+locations. Want the details? Click <strong>Show</strong> to see the
+code, or read the full <a href="report.html">Report</a>.</p>
 <pre class="r"><code>michelin_df = 
   read_csv(&quot;data/michelin_my_maps.csv&quot;) |&gt; 
   janitor::clean_names() |&gt; 
@@ -472,6 +498,7 @@ station_train_df =
 <pre class="r"><code>michelin_full_df = 
   michelin_df |&gt; 
   left_join(station_train_df, by = c(&quot;name&quot;, &quot;address&quot;))</code></pre>
+</div>
 </div>
 
 
