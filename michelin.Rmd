@@ -39,12 +39,13 @@ The guide recognizes restaurants across a range of cuisines, price points, and d
 
 # Exploring Michelin in New York City
 
-New York was the first American city to get its own Michelin Guide, in 2005. From neighbourhood favourites to world-renowned fine-dining establishments, the city's Michelin-recognized restaurants reflect the diversity of its culinary landscape. In 2025, the guide recognizes **355** restaurants across the five boroughs. But where are they concentrated? What cuisines do they serve? How affordable are they, and how easy are they to reach by subway?
+New York was the first American city to get its own Michelin Guide, in 2005. From neighbourhood favourites to world-renowned fine-dining establishments, the city's Michelin-recognized restaurants reflect the diversity of its culinary landscape. The guide now recognizes **355** restaurants across the city's five boroughs. 
+
+But where are they concentrated? What cuisines do they serve? How affordable are they, and how easy are they to reach by subway?
 
 In this section, we explore these questions to help you find Michelin dining that suits your tastes, budget, and location.
 
-
-### About the Data 
+## About the Data 
 
 Our restaurant data reflect the **2025 MICHELIN Guide New York City** selection. To see how easy each restaurant is to reach, we matched it to nearby subway stations using NYC subway entrance locations. Want the details? Click **Show** to see the code, or read the full [Report](report.html).
 
@@ -121,9 +122,38 @@ michelin_full_df =
 
 ## Overview
 
-**Michelin at a Glance** 
+### Michelin at a Glance
 
 NYC's 2025 Michelin Guide recognizes 355 restaurants, ranging from neighbourhood favourites to some of the world's most celebrated dining establishments.
+
+```{r counts}
+n_total = nrow(michelin_df)
+
+n_starred = 
+  michelin_df |> 
+  filter(award %in% c("1 Star", "2 Stars", "3 Stars")) |> 
+  nrow()
+
+n_bib = 
+  michelin_df |> 
+  filter(award == "Bib Gourmand") |> 
+  nrow()
+```
+
+<div style="display: flex; gap: 12px; margin: 20px 0;">
+<div style="flex: 1; border: 1px solid #ddd; border-radius: 12px; padding: 16px;">
+<div style="font-size: 2em; font-weight: bold; color: #A3262A;">`r n_total`</div>
+<div style="color: #666;">Recognized restaurants</div>
+</div>
+<div style="flex: 1; border: 1px solid #ddd; border-radius: 12px; padding: 16px;">
+<div style="font-size: 2em; font-weight: bold; color: #A3262A;">`r n_starred`</div>
+<div style="color: #666;">Starred restaurants</div>
+</div>
+<div style="flex: 1; border: 1px solid #ddd; border-radius: 12px; padding: 16px;">
+<div style="font-size: 2em; font-weight: bold; color: #A3262A;">`r n_bib`</div>
+<div style="color: #666;">Bib Gourmands</div>
+</div>
+</div>
 
 ```{r}
 michelin_df |> 
@@ -168,7 +198,7 @@ map_df =
   mutate(nearby = replace_na(nearby, "No subway within a 10-minute walk"))
 ```
 
-Hover over a restaurant to see its award, price, cuisine, and closest subway stations. Click an award in the legend to hide or show it.
+Explore the interactive map below to discover Michelin-recognized restaurants across the city. Hover over a restaurant to see its distinction, price, cuisine, and closest subway stations. Click an award in the legend to hide or show it.
 
 ```{r interactive_map}
 map_df |> 
@@ -196,21 +226,7 @@ map_df |>
         source = list("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")))))
 ```
 
-
-### Overview table
-
-```{r award_borough_table}
-michelin_df |> 
-  count(borough, award) |> 
-  pivot_wider(names_from = award, values_from = n, values_fill = 0) |> 
-  select(Borough = borough, `3 Stars`, `2 Stars`, `1 Star`, `Bib Gourmand`, 
-         Selected = `Selected Restaurants`) |> 
-  mutate(Total = `3 Stars` + `2 Stars` + `1 Star` + `Bib Gourmand` + Selected) |> 
-  arrange(desc(Total)) |> 
-  knitr::kable()
-```
-
-### Restaurants by borough
+### Michelin Dining by Borough 
 
 ```{r borough_chart}
 borough_plot = 
@@ -235,7 +251,73 @@ borough_plot =
 ggplotly(borough_plot, tooltip = "text")
 ```
 
-Manhattan is the center of Michelin dining in New York. It's home to 71% of the city's Michelin-recognized restaurants (252 of 355) and 62 of the 69 starred restaurants. Brooklyn is a distant second with 74 restaurants. In the outer boroughs, the guide leans toward value: Bib Gourmands make up 30% of Brooklyn's picks and about half of Queens' (11 of 21), compared with 17% in Manhattan. Every Michelin restaurant in the Bronx (5) and Staten Island (3) is a Selected Restaurant, with no stars or Bibs.
+Manhattan is the center of Michelin dining in New York, home to 71% of the city's Michelin-recognized restaurants (252 of 355) and 62 of its 69 starred restaurants. Brooklyn is a distant second with 74 restaurants. However, if you're looking for good value, Brooklyn and Queens are worth exploring. Bib Gourmands make up 30% of Brooklyn's Michelin selection and just over half of Queens' (11 of 21), compared with 17% in Manhattan. Meanwhile, all Michelin-recognized restaurants in the Bronx (5) and Staten Island (3) fall under the Selected Restaurants category, with neither borough home to a starred or Bib Gourmand restaurant.
+
+
+### The Best of the Best: NYC's 3-Star Restaurants
+
+Planning a special occasion? Only five restaurants in NYC hold Michelin's highest distinction, all of them located in Manhattan. Click a photo to explore each restaurant's Michelin Guide page.
+
+```{r}
+three_star_df = 
+  michelin_df |> 
+  filter(award == "3 Stars") |> 
+  arrange(name) |> 
+  mutate(
+    name = str_remove(name, " New York"),
+    img = str_c("images/", janitor::make_clean_names(name), ".png"),
+    price = str_replace_all(as.character(price), "\\$", "\\\\$"))
+
+ts_name = pull(three_star_df, name)
+ts_cuisine = pull(three_star_df, cuisine)
+ts_price = pull(three_star_df, price)
+ts_img = pull(three_star_df, img)
+ts_url = pull(three_star_df, url)
+```
+
+::: {.no-lines}
+| [<img src="`r pull(three_star_df, img)[1]`" style="width:100%">](`r pull(three_star_df, url)[1]`) | [<img src="`r pull(three_star_df, img)[2]`" style="width:100%">](`r pull(three_star_df, url)[2]`) | [<img src="`r pull(three_star_df, img)[3]`" style="width:100%">](`r pull(three_star_df, url)[3]`) |
+|:-:|:-:|:-:|
+| **`r pull(three_star_df, name)[1]`** <br> `r pull(three_star_df, cuisine)[1]` · `r pull(three_star_df, price)[1]` | **`r pull(three_star_df, name)[2]`** <br> `r pull(three_star_df, cuisine)[2]` · `r pull(three_star_df, price)[2]` | **`r pull(three_star_df, name)[3]`** <br> `r pull(three_star_df, cuisine)[3]` · `r pull(three_star_df, price)[3]` |
+| [<img src="`r pull(three_star_df, img)[4]`" style="width:100%">](`r pull(three_star_df, url)[4]`) | [<img src="`r pull(three_star_df, img)[5]`" style="width:100%">](`r pull(three_star_df, url)[5]`) | |
+| **`r pull(three_star_df, name)[4]`** <br> `r pull(three_star_df, cuisine)[4]` · `r pull(three_star_df, price)[4]` | **`r pull(three_star_df, name)[5]`** <br> `r pull(three_star_df, cuisine)[5]` · `r pull(three_star_df, price)[5]` | |
+:::
+
+<style>
+.no-lines td, .no-lines th, .no-lines tr { border: none !important; }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Overview table
+
+```{r award_borough_table}
+michelin_df |> 
+  count(borough, award) |> 
+  pivot_wider(names_from = award, values_from = n, values_fill = 0) |> 
+  select(Borough = borough, `3 Stars`, `2 Stars`, `1 Star`, `Bib Gourmand`, 
+         Selected = `Selected Restaurants`) |> 
+  mutate(Total = `3 Stars` + `2 Stars` + `1 Star` + `Bib Gourmand` + Selected) |> 
+  arrange(desc(Total)) |> 
+  knitr::kable()
+```
+
+
 
 
 ## Cuisine 
@@ -260,7 +342,60 @@ michelin_df |>
 Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (52 restaurants) and Japanese (39 restaurants) lead the way, together accounting for over a quarter of the city's Michelin-recognized restaurants. Italian and Korean follow, with 26 restaurants each. Notably, five of the top ten are Asian cuisines, Japanese, Korean, Chinese, Thai, and Indian, highlighting the strong presence of Asian dining in NYC's Michelin scene.
 
 
+```{r}
+library(sf)
+
+library(tidyverse)
+library(geosphere)
+library(leaflet)
+library(plotly)
+library(sf)
+
+options(tigris_use_cache = TRUE)
+
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE
+)
+
+zip_cuisine = 
+  michelin_df |> 
+  mutate(zip = str_extract(address, "\\d{5}(?=, USA)")) |> 
+  count(zip, cuisine) |> 
+  group_by(zip) |> 
+  slice_max(n, n = 1, with_ties = FALSE) |> 
+  ungroup()
+
+# NYC zip code shapes
+nyc_zips = 
+  tigris::zctas(cb = TRUE, year = 2020) |> 
+  rename(zip = ZCTA5CE20) |> 
+  filter(str_detect(zip, "^(10[0-4]|11[1-4]|116)"))
+
+# Map
+nyc_zips |> 
+  left_join(zip_cuisine, by = "zip") |> 
+  ggplot(aes(fill = cuisine)) + 
+  geom_sf(color = "white") + 
+  scale_fill_viridis_d(na.value = "grey90") + 
+  labs(title = "Most Common Michelin Cuisine by Zip Code", fill = "Cuisine") + 
+  theme_void()
 
 
-The charts below highlight the city's most represented cuisines and how dining options vary across boroughs, helping you decide where to head for your next meal.
+zip_plot = 
+  nyc_zips |> 
+  left_join(zip_cuisine, by = "zip") |> 
+  ggplot(aes(fill = cuisine, text = str_c("Zip: ", zip, "<br>", cuisine))) + 
+  geom_sf(color = "white") + 
+  scale_fill_viridis_d(na.value = "grey90") + 
+  labs(title = "Most Common Michelin Cuisine by Zip Code", fill = "Cuisine") + 
+  theme_void()
+
+ggplotly(zip_plot, tooltip = "text")
+
+```
+
+
+
 
