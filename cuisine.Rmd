@@ -1,17 +1,72 @@
 ---
 title: "Cuisine & Dining"
-output: html_document
+output:
+  html_document:
+    code_folding: hide
 ---
 
 ```{r setup, include=FALSE}
 library(tidyverse)
 
 knitr::opts_chunk$set(
-  echo = FALSE,
+  echo = TRUE,
   warning = FALSE,
   message = FALSE
 )
 ```
+## About the Data
+
+This analysis combines New York City restaurant inspection data with restaurant ratings and price information. The data were cleaned and standardized before analysis so that restaurant names, boroughs, cuisines, addresses, ratings, and price categories could be compared consistently.
+
+## Data Cleaning
+
+```{r cuisine_data_cleaning}
+nyc_restaurants <- readr::read_rds("data/clean/nyc_restaurants.rds")
+
+nyc_restaurants_clean =
+  nyc_restaurants |>
+  filter(
+    !is.na(dba),
+    !is.na(boro),
+    boro != "0",
+    !is.na(cuisine_description)
+  ) |>
+  transmute(
+    restaurant = dba,
+    borough = boro,
+    cuisine = cuisine_description,
+    zipcode = zipcode,
+    address = address,
+    latitude = latitude,
+    longitude = longitude
+  )
+
+google_file =
+  list.files(
+    "data",
+    pattern = "google_maps",
+    full.names = TRUE
+  )[1]
+
+google_restaurants =
+  readr::read_csv(
+    google_file,
+    show_col_types = FALSE
+  ) |>
+  janitor::clean_names() |>
+  select(
+    name,
+    rating,
+    rating_count,
+    price_category,
+    address
+  ) |>
+  filter(
+    stringr::str_detect(address, ", NY\\s")
+  )
+```
+
+
 New York City has an enormous and diverse restaurant landscape. This page explores how cuisine, price, ratings, and location can help diners identify restaurants that fit their preferences. Data include all food establishments inspected by the city, including cafés and bakeries.
 
 ### Browse NYC Restaurants
@@ -179,7 +234,7 @@ DT::datatable(
 )
 ```
 
-### Restaurant Ratings
+## Restaurant Ratings
 
 ```{r rating_distribution_plot}
 google_restaurants |>
@@ -198,7 +253,7 @@ google_restaurants |>
 ```
 Restaurant ratings are concentrated toward the higher end of the scale, with most rated restaurants clustering around 4.0 to 4.6 stars.
 
-### Ratings by Price 
+## Ratings by Price 
 
 ```{r rating_price_plot}
 rating_by_price =
