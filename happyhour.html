@@ -513,42 +513,28 @@ well drinks the sparsest, so comparisons below focus on cocktails and
 beer.</p>
 <p>Not every bar publishes a price for every drink, so coverage varies
 by drink type:</p>
-<pre class="r"><code>hh_df |&gt; 
-  summarize(
-    `Bars in dataset` = n(),
-    `Beer price` = sum(!is.na(beer_usd)),
-    `Wine price` = sum(!is.na(wine_usd)),
-    `Cocktail price` = sum(!is.na(cocktail_usd)),
-    `Well drink price` = sum(!is.na(well_usd))
-  ) |&gt; 
-  knitr::kable()</code></pre>
-<table>
-<colgroup>
-<col width="22%" />
-<col width="15%" />
-<col width="15%" />
-<col width="21%" />
-<col width="24%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th align="right">Bars in dataset</th>
-<th align="right">Beer price</th>
-<th align="right">Wine price</th>
-<th align="right">Cocktail price</th>
-<th align="right">Well drink price</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="right">440</td>
-<td align="right">255</td>
-<td align="right">266</td>
-<td align="right">291</td>
-<td align="right">113</td>
-</tr>
-</tbody>
-</table>
+<div class="stats">
+<div class="stat">
+<p><span class="stat-number">440</span> <span class="stat-label">Bars in
+dataset</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-number">255</span> <span class="stat-label">Beer
+prices</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-number">266</span> <span class="stat-label">Wine
+prices</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-number">291</span> <span
+class="stat-label">Cocktail prices</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-number">113</span> <span class="stat-label">Well
+drink prices</span></p>
+</div>
+</div>
 </div>
 <div id="prices-by-borough" class="section level2">
 <h2>Prices by Borough</h2>
@@ -624,6 +610,25 @@ hour. Queens comes in lower on wine and well drinks, though on fewer
 bars. Staten Island and the Bronx are represented by two and four bars
 respectively, which is too few to compare, and they are excluded from
 the rest of this page.</p>
+<pre class="r"><code>hh_main |&gt; 
+  group_by(borough) |&gt; 
+  summarize(
+    Beer = median(beer_usd, na.rm = TRUE),
+    Wine = median(wine_usd, na.rm = TRUE),
+    Cocktail = median(cocktail_usd, na.rm = TRUE)
+  ) |&gt; 
+  pivot_longer(Beer:Cocktail, names_to = &quot;drink&quot;, values_to = &quot;median_price&quot;) |&gt; 
+  mutate(drink = fct_relevel(drink, &quot;Beer&quot;, &quot;Wine&quot;, &quot;Cocktail&quot;)) |&gt; 
+  ggplot(aes(x = borough, y = median_price, fill = drink)) + 
+  geom_col(position = &quot;dodge&quot;) + 
+  scale_fill_manual(values = c(Beer = &quot;#DD7F98&quot;, Wine = &quot;#B3122B&quot;, Cocktail = &quot;#6E0B1A&quot;)) + 
+  labs(
+    title = &quot;Median happy hour price by borough&quot;,
+    x = NULL, y = &quot;Median price (USD)&quot;, fill = NULL,
+    caption = &quot;Manhattan, Brooklyn and Queens only&quot;
+  ) + 
+  theme_minimal()</code></pre>
+<p><img src="happyhour_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
 </div>
 <div id="prices-by-neighborhood" class="section level2">
 <h2>Prices by Neighborhood</h2>
@@ -738,6 +743,18 @@ be missed, so this count is approximate.</p>
   mutate(outdoor = fct_relevel(outdoor, &quot;Outdoor permit&quot;)) |&gt;
   t.test(cocktail_usd ~ outdoor, data = _) |&gt;
   broom::tidy()</code></pre>
+<pre class="r"><code>cocktail_test |&gt; 
+  mutate(label = &quot;Outdoor minus indoor&quot;) |&gt; 
+  ggplot(aes(x = estimate, y = label)) + 
+  geom_vline(xintercept = 0, linetype = &quot;dashed&quot;, color = &quot;#6F5A5F&quot;) + 
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high), color = &quot;#B3122B&quot;, linewidth = 1) + 
+  labs(
+    title = &quot;Difference in average happy hour cocktail price&quot;,
+    x = &quot;Price difference (USD)&quot;, y = NULL,
+    caption = &quot;Point is the difference in means; line is the 95% confidence interval&quot;
+  ) + 
+  theme_minimal()</code></pre>
+<p><img src="happyhour_files/figure-html/unnamed-chunk-10-1.png" alt="" width="90%" /></p>
 <p>Outdoor seating does not come with a clear price premium. Happy hour
 cocktails average $10.53 at bars holding a sidewalk or roadway permit,
 compared with $10.01 at bars without one, a difference of $0.52. The 95%

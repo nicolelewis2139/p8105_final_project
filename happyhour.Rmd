@@ -35,7 +35,6 @@ hh_main =
   filter(borough %in% c("Manhattan", "Brooklyn", "Queens"))
 ```
 
-
 ```{r}
 dining_df = 
   read_csv("./data/dining_out_nyc.csv") |> 
@@ -69,7 +68,6 @@ hh_matched =
 
 n_outdoor = sum(hh_matched$matched)
 ```
-
 New York has thousands of happy hours and no central place that lists what they cost. 
 This page collects published happy hour prices for `r nrow(hh_df)` bars across the city, and looks 
 at how those prices vary by neighborhood, borough, and whether a bar has outdoor seating.
@@ -153,17 +151,34 @@ is cheaper than a menu cocktail, and fewer bars advertise a price for one. Cockt
 
 Not every bar publishes a price for every drink, so coverage varies by drink type:
 
-```{r}
-hh_df |> 
-  summarize(
-    `Bars in dataset` = n(),
-    `Beer price` = sum(!is.na(beer_usd)),
-    `Wine price` = sum(!is.na(wine_usd)),
-    `Cocktail price` = sum(!is.na(cocktail_usd)),
-    `Well drink price` = sum(!is.na(well_usd))
-  ) |> 
-  knitr::kable()
-```
+::: {.stats}
+
+::: {.stat}
+<span class="stat-number">`r nrow(hh_df)`</span>
+<span class="stat-label">Bars in dataset</span>
+:::
+
+::: {.stat}
+<span class="stat-number">`r sum(!is.na(hh_df$beer_usd))`</span>
+<span class="stat-label">Beer prices</span>
+:::
+
+::: {.stat}
+<span class="stat-number">`r sum(!is.na(hh_df$wine_usd))`</span>
+<span class="stat-label">Wine prices</span>
+:::
+
+::: {.stat}
+<span class="stat-number">`r sum(!is.na(hh_df$cocktail_usd))`</span>
+<span class="stat-label">Cocktail prices</span>
+:::
+
+::: {.stat}
+<span class="stat-number">`r sum(!is.na(hh_df$well_usd))`</span>
+<span class="stat-label">Well drink prices</span>
+:::
+
+:::
 
 ## Prices by Borough
 
@@ -182,6 +197,27 @@ hh_df |>
 ```
 
 Manhattan and Brooklyn are indistinguishable at the median: six dollars for a beer, nine for a glass of wine, ten for a cocktail. The idea that Brooklyn is the cheaper borough does not hold up for happy hour. Queens comes in lower on wine and well drinks, though on fewer bars. Staten Island and the Bronx are represented by two and four bars respectively, which is too few to compare, and they are excluded from the rest of this page.
+
+```{r}
+hh_main |> 
+  group_by(borough) |> 
+  summarize(
+    Beer = median(beer_usd, na.rm = TRUE),
+    Wine = median(wine_usd, na.rm = TRUE),
+    Cocktail = median(cocktail_usd, na.rm = TRUE)
+  ) |> 
+  pivot_longer(Beer:Cocktail, names_to = "drink", values_to = "median_price") |> 
+  mutate(drink = fct_relevel(drink, "Beer", "Wine", "Cocktail")) |> 
+  ggplot(aes(x = borough, y = median_price, fill = drink)) + 
+  geom_col(position = "dodge") + 
+  scale_fill_manual(values = c(Beer = "#DD7F98", Wine = "#B3122B", Cocktail = "#6E0B1A")) + 
+  labs(
+    title = "Median happy hour price by borough",
+    x = NULL, y = "Median price (USD)", fill = NULL,
+    caption = "Manhattan, Brooklyn and Queens only"
+  ) + 
+  theme_minimal()
+```
 
 ## Prices by Neighborhood
 
@@ -240,6 +276,19 @@ cocktail_test =
   mutate(outdoor = fct_relevel(outdoor, "Outdoor permit")) |>
   t.test(cocktail_usd ~ outdoor, data = _) |>
   broom::tidy()
+```
+```{r}
+cocktail_test |> 
+  mutate(label = "Outdoor minus indoor") |> 
+  ggplot(aes(x = estimate, y = label)) + 
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#6F5A5F") + 
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high), color = "#B3122B", linewidth = 1) + 
+  labs(
+    title = "Difference in average happy hour cocktail price",
+    x = "Price difference (USD)", y = NULL,
+    caption = "Point is the difference in means; line is the 95% confidence interval"
+  ) + 
+  theme_minimal()
 ```
 
 Outdoor seating does not come with a clear price premium. Happy hour cocktails average `r scales::dollar(cocktail_test$estimate1)` at bars holding a sidewalk or roadway permit, compared with `r scales::dollar(cocktail_test$estimate2)` at bars without one, a difference of `r scales::dollar(cocktail_test$estimate)`. The 95% confidence interval for that difference runs from `r scales::dollar(cocktail_test$conf.low)` to `r scales::dollar(cocktail_test$conf.high)`. Because the interval includes zero, these data are consistent with no difference at all, but also with a premium as large as `r scales::dollar(cocktail_test$conf.high)`. With `r sum(hh_matched$outdoor == "Outdoor permit")` bars in the outdoor group, the data cannot tell these possibilities apart.
