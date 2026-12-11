@@ -121,6 +121,29 @@ michelin_full_df =
 
 ## Overview
 
+**Michelin at a Glance** 
+
+NYC's 2025 Michelin Guide recognizes 355 restaurants, ranging from neighbourhood favourites to some of the world's most celebrated dining establishments.
+
+```{r}
+michelin_df |> 
+  count(award) |> 
+  mutate(award = fct_rev(award)) |> 
+  ggplot(aes(x = award, y = n, fill = award)) + 
+  geom_col() + 
+  geom_text(aes(label = n), vjust = -0.5) + 
+  scale_fill_viridis_d() + 
+  labs(
+    title = "NYC Michelin Restaurants by Distinction",
+    x = "Michelin distinction", 
+    y = "Number of restaurants") + 
+  theme_minimal() + 
+  theme(legend.position = "none")
+```
+
+Of the 355 Michelin-recognized restaurants in NYC, 69 hold at least one Michelin Star, while 76 have earned a Bib Gourmand distinction. The majority (210 restaurants, or 59%) are Selected Restaurants, highlighting that Michelin dining extends well beyond its prestigious starred establishments.
+
+
 ### Where are Michelin restaurants in NYC?
 
 ```{r}
@@ -217,7 +240,9 @@ Manhattan is the center of Michelin dining in New York. It's home to 71% of the 
 
 ## Cuisine 
 
-What Do NYC's Michelin Restaurants Serve?
+**What Do NYC's Michelin Restaurants Serve?**
+
+From Japanese omakase to Italian trattorias, NYC's Michelin Guide offers a wide range of culinary experiences. But which cuisines stand out in the city's Michelin dining scene?
 
 ```{r}
 michelin_df |> 
@@ -231,4 +256,11 @@ michelin_df |>
     yaxis = list(title = "Number of restaurants"),
     showlegend = FALSE)
 ```
+
+Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (52 restaurants) and Japanese (39 restaurants) lead the way, together accounting for over a quarter of the city's Michelin-recognized restaurants. Italian and Korean follow, with 26 restaurants each. Notably, five of the top ten are Asian cuisines, Japanese, Korean, Chinese, Thai, and Indian, highlighting the strong presence of Asian dining in NYC's Michelin scene.
+
+
+
+
+The charts below highlight the city's most represented cuisines and how dining options vary across boroughs, helping you decide where to head for your next meal.
 
