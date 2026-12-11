@@ -6,7 +6,11 @@ output:
     toc_float: true
     code_folding: hide
 ---
-
+<style>
+#header { margin-bottom: 0 !important; }
+h1.title { margin-bottom: 0 !important; }
+h1.title + * { margin-top: 0 !important; }
+</style>
 ```{r setup, include = FALSE}
 library(tidyverse)
 library(DT)
@@ -140,7 +144,12 @@ its listing, which includes the address and happy hour times.
 </style>
 
 ```{r}
-hh_matched |> 
+bind_rows(
+  hh_matched,
+  hh_df |> 
+    filter(!borough %in% c("Manhattan", "Brooklyn", "Queens")) |> 
+    mutate(seating = "Not checked")
+) |> 
   arrange(bar) |> 
   mutate(bar = str_c("<a href='", url, "' target='_blank'>", bar, "</a>")) |> 
   select(
