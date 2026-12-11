@@ -37,6 +37,7 @@ The guide recognizes restaurants across a range of cuisines, price points, and d
 - **Bib Gourmand**: Restaurants offering great food at a good value
 - **Selected Restaurants**: Restaurants recommended by Michelin inspectors but not yet at the level of a Star or Bib Gourmand distinction 
 
+
 # Exploring Michelin in New York City
 
 New York was the first American city to get its own Michelin Guide, in 2005. From neighbourhood favourites to world-renowned fine-dining establishments, the city's Michelin-recognized restaurants reflect the diversity of its culinary landscape. The guide now recognizes **355** restaurants across the city's five boroughs. 
@@ -282,49 +283,17 @@ ts_url = pull(three_star_df, url)
 | [<img src="`r pull(three_star_df, img)[4]`" style="width:100%">](`r pull(three_star_df, url)[4]`) | [<img src="`r pull(three_star_df, img)[5]`" style="width:100%">](`r pull(three_star_df, url)[5]`) | |
 | **`r pull(three_star_df, name)[4]`** <br> `r pull(three_star_df, cuisine)[4]` · `r pull(three_star_df, price)[4]` | **`r pull(three_star_df, name)[5]`** <br> `r pull(three_star_df, cuisine)[5]` · `r pull(three_star_df, price)[5]` | |
 :::
-
 <style>
 .no-lines td, .no-lines th, .no-lines tr { border: none !important; }
 </style>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-### Overview table
-
-```{r award_borough_table}
-michelin_df |> 
-  count(borough, award) |> 
-  pivot_wider(names_from = award, values_from = n, values_fill = 0) |> 
-  select(Borough = borough, `3 Stars`, `2 Stars`, `1 Star`, `Bib Gourmand`, 
-         Selected = `Selected Restaurants`) |> 
-  mutate(Total = `3 Stars` + `2 Stars` + `1 Star` + `Bib Gourmand` + Selected) |> 
-  arrange(desc(Total)) |> 
-  knitr::kable()
-```
-
-
-
-
 ## Cuisine 
 
-**What Do NYC's Michelin Restaurants Serve?**
+### What Do NYC's Michelin Restaurants Serve?**
 
 From Japanese omakase to Italian trattorias, NYC's Michelin Guide offers a wide range of culinary experiences. But which cuisines stand out in the city's Michelin dining scene?
+
+**NYC's Most Represented Cuisines**
 
 ```{r}
 michelin_df |> 
@@ -339,7 +308,19 @@ michelin_df |>
     showlegend = FALSE)
 ```
 
-Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (52 restaurants) and Japanese (39 restaurants) lead the way, together accounting for over a quarter of the city's Michelin-recognized restaurants. Italian and Korean follow, with 26 restaurants each. Notably, five of the top ten are Asian cuisines, Japanese, Korean, Chinese, Thai, and Indian, highlighting the strong presence of Asian dining in NYC's Michelin scene.
+Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (52 restaurants) and Japanese (39 restaurants) lead the way, together accounting for over a quarter of the city's Michelin-recognized restaurants. Italian and Korean follow, with 26 restaurants each. Asian cuisines have a particularly strong presence, with Japanese, Korean, Chinese, Thai, and Indian all ranking among the top ten.
+
+**Where to Find your Favourite Cuisine**
+
+The culinary landscape varies across NYC's boroughs. If you have a particular cuisine in mind, knowing which boroughs offer the most options can help narrow down your search.
+
+
+
+
+
+
+
+
 
 
 ```{r}
