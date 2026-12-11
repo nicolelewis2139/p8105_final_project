@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Meher Walia" />
+
+<meta name="date" content="2026-12-10" />
+
+<title>Dietary Restrictions</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/simplex.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet" />
+<script src="site_libs/datatables-binding-0.34.0/datatables.js"></script>
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet" />
+<script src="site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="site_libs/nouislider-7.0.10/jquery.nouislider.min.css" rel="stylesheet" />
+<script src="site_libs/nouislider-7.0.10/jquery.nouislider.min.js"></script>
+<link href="site_libs/selectize-0.12.0/selectize.bootstrap3.css" rel="stylesheet" />
+<script src="site_libs/selectize-0.12.0/selectize.min.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-inverse  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Starred in the City</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="explore.html">Interactive Guide</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Findings
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="michelin.html">Michelin Recognition</a>
+    </li>
+    <li>
+      <a href="cuisine.html">Cuisine &amp; Dining</a>
+    </li>
+    <li>
+      <a href="happyhour.html">Happy Hour</a>
+    </li>
+    <li>
+      <a href="dietary.html">Dietary Restrictions</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/nicolelewis2139/p8105_final_project/">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Dietary Restrictions</h1>
+<h4 class="author">Meher Walia</h4>
+<h4 class="date">2026-12-10</h4>
+
+</div>
+
+
+<pre class="r"><code>library(tidyverse)
+library(geosphere)
+library(leaflet)
+library(plotly)</code></pre>
+<pre><code>## 
+## Attaching package: &#39;plotly&#39;</code></pre>
+<pre><code>## The following object is masked from &#39;package:ggplot2&#39;:
+## 
+##     last_plot</code></pre>
+<pre><code>## The following object is masked from &#39;package:stats&#39;:
+## 
+##     filter</code></pre>
+<pre><code>## The following object is masked from &#39;package:graphics&#39;:
+## 
+##     layout</code></pre>
+<pre class="r"><code>library(DT)
+
+knitr::opts_chunk$set(echo = TRUE, message = FALSE)</code></pre>
+<pre class="r"><code>diet_labels = c(
+  vegetarian_options = &quot;Vegetarian options&quot;,
+  vegan_options = &quot;Vegan options&quot;,
+  gluten_free_options = &quot;Gluten-free options&quot;,
+  halal_options = &quot;Halal options&quot;,
+  kosher_options = &quot;Kosher options&quot;,
+  vegetarian_menu = &quot;Vegetarian menu&quot;
+)
+
+michelin_df = read_rds(&quot;data/clean/michelin_nyc.rds&quot;)
+
+diet_long =
+  michelin_df |&gt;
+  select(name, borough, cuisine, price, award, all_of(names(diet_labels))) |&gt;
+  pivot_longer(vegetarian_options:vegetarian_menu, names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels))
+
+n_none = sum(rowSums(michelin_df[names(diet_labels)]) == 0)</code></pre>
+<p>We use the dietary tags listed on the Michelin Guide website,
+collected by hand for 358 restaurants. A missing tag means none was
+listed. With this information, diners can see if NYC’s
+Michelin-recognized restaurants can accomodate their dietary needs.</p>
+<div id="distribution-of-each-option" class="section level2">
+<h2>Distribution of each option</h2>
+<pre class="r"><code>diet_overall =
+diet_long |&gt;
+  group_by(diet) |&gt;
+  summarise(n = sum(listed), percent = 100 * mean(listed)) |&gt;
+  mutate(diet = fct_reorder(diet, percent))
+
+diet_overall |&gt;
+  ggplot(aes(x = percent , y = diet)) +
+  geom_col(fill = &quot;#B3122B&quot;) +
+  geom_text(aes(label = str_c(n, &quot; (&quot;, round(percent), &quot;%)&quot;)), hjust = -0.1) + scale_x_continuous(limits = c(0, 80)) +
+  labs(
+    title = &quot;Dietary Options Listed for Michelin Restaurants&quot;,
+    x = &quot;Percent of restaurants&quot;,
+    y = NULL
+  )</code></pre>
+<p><img src="dietary_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" />
+Vegetarian options are the most widely listed for Michelin recognized
+restaurants, at 62%. This is followed by vegan (42%) and gluten-free
+(38%) options. Halal and kosher options are much less common at 10% and
+8%, respectively.</p>
+</div>
+<div id="options-by-borough" class="section level2">
+<h2>Options by Borough</h2>
+<pre class="r"><code>diet_boroguh =
+  diet_long |&gt;
+  filter(diet %in% c(&quot;Vegetarian options&quot;, &quot;Vegan options&quot;, &quot;Gluten-free options&quot;, &quot;Halal options&quot;, &quot;Kosker options&quot;)) |&gt;
+  group_by(borough, diet) |&gt;
+  summarize(n_restraunts = n(), percent = round(100* mean(listed)), .groups = &quot;drop&quot;) |&gt;
+  mutate(
+    borough = fct_reorder(borough, n_restraunts, .desc = TRUE),
+    text_label = str_c(borough, &quot;:&quot;, percent, &quot;% of&quot;, n_restraunts, &quot;restaurants&quot;)
+  )
+
+diet_boroguh |&gt;
+  plot_ly(
+    x = ~diet, y = ~percent, color = ~borough, text = ~text_label, type = &quot;bar&quot;, colors = &quot;viridis&quot;, hoverinfo = &quot;text&quot;) |&gt;
+  layout(
+    barmode = &quot;group&quot;,
+    title = &quot;Dietary options by Borough&quot;,
+    xaxis = list(title = &quot;&quot;),
+    yaxis = list(title = &quot;Percent of restaurants&quot;)
+  )</code></pre>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-5fffe8012ee4cec2329e" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-5fffe8012ee4cec2329e">{"x":{"visdat":{"6f6baa45a4b":["function () ","plotlyVisDat"]},"cur_data":"6f6baa45a4b","attrs":{"6f6baa45a4b":{"x":{},"y":{},"text":{},"hoverinfo":"text","color":{},"colors":"viridis","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"bar"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"barmode":"group","title":"Dietary options by Borough","xaxis":{"domain":[0,1],"automargin":true,"title":"","type":"category","categoryorder":"array","categoryarray":["Vegetarian options","Vegan options","Gluten-free options","Halal options","Kosher options","Vegetarian menu"]},"yaxis":{"domain":[0,1],"automargin":true,"title":"Percent of restaurants"},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":["Vegetarian options","Vegan options","Gluten-free options","Halal options"],"y":[58,38,38,11],"text":["Manhattan:58% of254restaurants","Manhattan:38% of254restaurants","Manhattan:38% of254restaurants","Manhattan:11% of254restaurants"],"hoverinfo":["text","text","text","text"],"type":"bar","name":"Manhattan","marker":{"color":"rgba(68,1,84,1)","line":{"color":"rgba(68,1,84,1)"}},"textfont":{"color":"rgba(68,1,84,1)"},"error_y":{"color":"rgba(68,1,84,1)"},"error_x":{"color":"rgba(68,1,84,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["Vegetarian options","Vegan options","Gluten-free options","Halal options"],"y":[81,59,47,9],"text":["Brooklyn:81% of75restaurants","Brooklyn:59% of75restaurants","Brooklyn:47% of75restaurants","Brooklyn:9% of75restaurants"],"hoverinfo":["text","text","text","text"],"type":"bar","name":"Brooklyn","marker":{"color":"rgba(59,82,139,1)","line":{"color":"rgba(59,82,139,1)"}},"textfont":{"color":"rgba(59,82,139,1)"},"error_y":{"color":"rgba(59,82,139,1)"},"error_x":{"color":"rgba(59,82,139,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["Vegetarian options","Vegan options","Gluten-free options","Halal options"],"y":[48,33,14,10],"text":["Queens:48% of21restaurants","Queens:33% of21restaurants","Queens:14% of21restaurants","Queens:10% of21restaurants"],"hoverinfo":["text","text","text","text"],"type":"bar","name":"Queens","marker":{"color":"rgba(33,144,141,1)","line":{"color":"rgba(33,144,141,1)"}},"textfont":{"color":"rgba(33,144,141,1)"},"error_y":{"color":"rgba(33,144,141,1)"},"error_x":{"color":"rgba(33,144,141,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["Vegetarian options","Vegan options","Gluten-free options","Halal options"],"y":[60,60,60,20],"text":["Bronx:60% of5restaurants","Bronx:60% of5restaurants","Bronx:60% of5restaurants","Bronx:20% of5restaurants"],"hoverinfo":["text","text","text","text"],"type":"bar","name":"Bronx","marker":{"color":"rgba(93,200,99,1)","line":{"color":"rgba(93,200,99,1)"}},"textfont":{"color":"rgba(93,200,99,1)"},"error_y":{"color":"rgba(93,200,99,1)"},"error_x":{"color":"rgba(93,200,99,1)"},"xaxis":"x","yaxis":"y","frame":null},{"x":["Vegetarian options","Vegan options","Gluten-free options","Halal options"],"y":[33,0,0,0],"text":["Staten Island:33% of3restaurants","Staten Island:0% of3restaurants","Staten Island:0% of3restaurants","Staten Island:0% of3restaurants"],"hoverinfo":["text","text","text","text"],"type":"bar","name":"Staten Island","marker":{"color":"rgba(253,231,37,1)","line":{"color":"rgba(253,231,37,1)"}},"textfont":{"color":"rgba(253,231,37,1)"},"error_y":{"color":"rgba(253,231,37,1)"},"error_x":{"color":"rgba(253,231,37,1)"},"xaxis":"x","yaxis":"y","frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<pre class="r"><code>michelin_df |&gt;
+  group_by(Borough = borough) |&gt;
+  summarize(
+    Restaurants = n(),
+    `Vegetarian (%)` = round(100 * mean(vegetarian_options)),
+    `Vegan (%)` = round(100 * mean(vegan_options)),
+    `Gluten-free (%)` = round(100 * mean(gluten_free_options)),
+    `Halal (%)` = round(100 * mean(halal_options)),
+    `Kosher (%)` = round(100 * mean(kosher_options))) |&gt;
+  arrange(desc(Restaurants))</code></pre>
+<pre><code>## # A tibble: 5 × 7
+##   Borough Restaurants `Vegetarian (%)` `Vegan (%)` `Gluten-free (%)` `Halal (%)`
+##   &lt;chr&gt;         &lt;int&gt;            &lt;dbl&gt;       &lt;dbl&gt;             &lt;dbl&gt;       &lt;dbl&gt;
+## 1 Manhat…         254               58          38                38          11
+## 2 Brookl…          75               81          59                47           9
+## 3 Queens           21               48          33                14          10
+## 4 Bronx             5               60          60                60          20
+## 5 Staten…           3               33           0                 0           0
+## # ℹ 1 more variable: `Kosher (%)` &lt;dbl&gt;</code></pre>
+<p>Although, as we have shown, Manhattan has the highest number of
+restaurants by NYC borough, Brooklyn and the Bronx have a wider variety
+of dietary options. This makes these boroughs a great choice for diners
+looking for restaurant that can satisfy their dietary needs.</p>
+</div>
+<div id="options-by-michelin-restaurants" class="section level2">
+<h2>Options by Michelin Restaurants</h2>
+<pre class="r"><code>diet_long |&gt;
+  filter(diet %in% c(&quot;Vegetarian options&quot;, &quot;Vegan options&quot;, &quot;Gluten-free options&quot;, &quot;Halal options&quot;, &quot;Kosker options&quot;)) |&gt;
+  group_by(award, diet) |&gt;
+  summarize(percent = 100 * mean(listed), .groups = &quot;drop&quot;) |&gt;
+  ggplot(aes(x = award, y = percent, fill = diet)) +
+  geom_col(position = &quot;dodge&quot;) +
+  labs(
+    title = &quot;Dietary Options by Michelin Status&quot;,
+    x = NULL,
+    y = &quot;Percent of Restaurants&quot;,
+    fill = NULL) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1)
+  )</code></pre>
+<p><img src="dietary_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" />
+When looking at the distribution of dietary options by Michelin status,
+vegetarian and vegan options are the most common dietary options among
+restaurants. 1 star restaurants have the lowest percentage of dietary
+options, and the least common option among all michelin restaurants are
+halal options.</p>
+</div>
+<div id="find-a-restaurant" class="section level2">
+<h2>Find a Restaurant</h2>
+<p>Search for restaurants by name or cuisine. Alternatively, use the
+filters above each column</p>
+<pre class="r"><code>michelin_df |&gt;
+  mutate(across(all_of(names(diet_labels)),
+                \(x) factor(if_else(x == 1, &quot;Yes&quot;, &quot;No&quot;), levels = c(&quot;Yes&quot;, &quot;No&quot;)))) |&gt;
+  select(
+    Restaurant = name, Borough = borough, Cuisine = cuisine, Price = price, Award = award, all_of(setNames(names(diet_labels), diet_labels))
+  ) |&gt;
+  datatable(filter = &quot;top&quot;, rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))</code></pre>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-1539997219ee3b06857b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-1539997219ee3b06857b">{"x":{"filter":"top","vertical":false,"filterHTML":"<tr>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;$&quot;,&quot;$$&quot;,&quot;$$$&quot;,&quot;$$$$&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;Selected Restaurants&quot;,&quot;Bib Gourmand&quot;,&quot;1 Star&quot;,&quot;2 Stars&quot;,&quot;3 Stars&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;Yes&quot;,&quot;No&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;Yes&quot;,&quot;No&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;Yes&quot;,&quot;No&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;Yes&quot;,&quot;No&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;Yes&quot;,&quot;No&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n  <td data-type=\"factor\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"width: 100%; display: none;\">\n      <select multiple=\"multiple\" style=\"width: 100%;\" data-options=\"[&quot;Yes&quot;,&quot;No&quot;]\"><\/select>\n    <\/div>\n  <\/td>\n<\/tr>","data":[["Eleven Madison Park","Jungsik New York","Le Bernardin","Per Se","Sushi Sho","Aquavit","Aska","Atera","Atomix","Chef's Table at Brooklyn Fare","César","Gabriel Kreuther","Jean-Georges","Joo Ok","Masa","Odo","Saga","Sushi Noz","The Modern","Bar Miller","Bridges","Café Boulud at Maison Barnes","Casa Mono","Corima","Cote","Crown Shy","Daniel","Dirt Candy","Essential by Christophe","Estela","Family Meal at Blue Hill","Francie","Frevo","Gramercy Tavern","Huso","Icca","Jeju Noodle Bar","Jua","Jōji","Kochi","Kosaka","Le Coucou","Le Pavillon","L’Abeille","Mari","Meju","Muku","Noda","Noz 17","Nōksu","Oiji Mi","Oxomoco","Restaurant Yuu","Rezdôra","Semma","Shmoné","Shota Omakase","Sixty Three Clinton","Sushi Nakazawa New York","Tempura Matsui","The Four Horsemen","Torien","Torrisi","Tsukimi","Tuome","Yamada","YingTao","Yoshino","bōm","8282","Alley 41","Alta Calidad","Bohemian Spirit Restaurant","Bonnie's","Bungalow","Bánh Anh Em","C as in Charlie","Café Mars","Caleta 111 Cevicheria","Cardamom","Cervo’s","Chalong Southern Thai","Chavela’s","CheLi","Cho Dang Gol","Chuan Tian Xia","Coqodaq","Covacha","Dhamaka","Dim Sum Go Go","Gordo's Cantina","Haenyeo","HanGawi","Hometown Bar B Que New York","Hupo","Ishq","Jiang Nan","Katz's","Kung Fu Little Steamed Buns Ramen","LORE","La Dong","Laliko","Legend of Taste","Little Myanmar","Lungi","Miss Ada","Momofuku Noodle Bar","MáLà Project","Nami Nori","Noreetuh","Norma Gastronomia Siciliana","Nyonya","Olmo","Peppercorn Station","Phayul","Pierozek","Pinch Chinese","Potluck Club","Pranakhon","Roberta's","Rolo's","Ruffian","Runner Up","Russ &amp; Daughters Cafe","SaRanRom Thai","Sami &amp; Susu","Shalom Japan","Sobaya","Sobre Masa","Soda Club","Speedy Romeo","Superiority Burger","Tanoreen","Taqueria El Chato","Tha Phraya","Thai Diner","Tolo","Tonchin","Tong Sam Gyup Goo Yi","Una Pizza Napoletana","Untable","Win Son","Yellow Rose","Yemenat","Zaab Zaab","4 Charles Prime Rib","53","6 Restaurant","AbuQir","Adda","Ai Fiori","Al Badawi","Altro Paradiso","Ammazzacaffè","Ariari","Asian Jewels","Atoboy","Avant Garden","Balera","Ballato","Bangkok Supper Club","Barawine","Bartolo","Benoit","Bistrot Ha","Bolivian Llama Party","Bong","Cafe Commerce","Cafe Mado","Café Carmellini","Café Kestrel","Café Sabarsky","Carbone","Carlotto","Carne Mare","Casa Enrique","Casa Ora","Caviar Russe","Cha Kee","Chambers","Chez Fifi","Chez Ma Tante","Chick Chick","Chola","Ci Siamo","Claud","Comal","Confidant","Cosme","Cove","Crane Club","Crevette","Cynthia","Dagon","Dame","Daphne's","Don Angie","Don Antonio","Dons Bogam","East Harbor Seafood Palace","El Fish Marisqueria","Elcielo New York","Eléa","Enoteca Maria","Enso","Entre Nous","Ernesto's","Eulalie","Farra","Fasano Restaurant","Fausto","Forsythia","Four Twenty Five","Gage &amp; Tollner","Gallaghers","Genesis House Restaurant","Glin Thai Bistro","Gui Steakhouse &amp; Prime Rib","HWARO","Hart's","Hav &amp; Mar","Hungry Thirsty","Hyderabadi Zaiqa","Hyun","I Cavallini","I Sodi","Il Fiorista","Inga's Bar","Ito","Ivan Ramen","Izakaya Futago","J.G. Melon","JoJo","Junoon","Jupiter","KRU","Kabawa","Kanoyama","Kanyakumari","Kebab aur Sharab","King","Kjun","Kubeh","Kyma","La Devozione: The Oval","La Mercerie","La Tête d’Or","La Vara","Lakruwana","Laser Wolf","Le B","Le Chêne","Le Gigot","Le Jardinier New York","Le Rock","Le Veau d'Or","Lei","Len Len","Lord's","Los Burritos Juárez","Ly Ly Vietnam Cookhouse","L’abeille à Côté","Madre","Maison Passerelle","Mango Bay","Manhatta","Marcel","Marea","Markette","Massara","MayRee","Ma•dé","Meadowsweet","Melba's","Mile End Delicatessen","Minetta Tavern","Miss Lily’s","Miss Mamie's Spoonbread Too","Mission Ceviche","Moody Tongue Sushi","Moono","Novitá","Nudibranch","Oceans","Octo","Odo East Village","One White Street","Orsay","Oyatte","Papa San","Patricia’s","Peak","Penny","Persepolis","Peter Luger","Pierogi Boys","Place des Fêtes","Portale Restaurant","Pylos","R40","Raf's","Raoul's","Red Hook Tavern","Red Paper Clip","Risbo","Rosella","Runner &amp; Stone","Sailor","Saint Julivert Fisherie","Santi","Sawa","Secchu Yokota","See No Evil Pizza","Seis Vecinos","Sempre Oggi","Seoul Salon","Seppe Pizza Bar","Shabushabu Mayumon","Smithereens","Sofreh","Soothr","Sunday in Brooklyn","Sushi Akira","Sushi Ikumi","Sushi Yasuda","Szechuan Gourmet","Tamarind","Tatiana","Taverna Kyclades","The Commerce Inn","The Dining Room at RH Guesthouse","The Grill","The Lobster Club","The Musket Room","The Office of Mr. Moto","The River Café","Theodora","Tobalá","Tong","Tra Di Noi","Ulivo","Upland","Uzuki","Vato","Veerays","Vert Frais","Via Carota","Wayan","Wenwen","Wild Cherry","YŪGIN","abcV","arthur","il Gigante Trattoria","Çka Ka Qëllu","Elder","Indienne NYC","Border Town"],["Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Queens","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Brooklyn","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Queens","Brooklyn","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Brooklyn","Queens","Queens","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Brooklyn","Manhattan","Brooklyn","Queens","Manhattan","Queens","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Queens","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Queens","Brooklyn","Manhattan","Manhattan","Manhattan","Brooklyn","Queens","Manhattan","Brooklyn","Manhattan","Queens","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Brooklyn","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Queens","Manhattan","Brooklyn","Brooklyn","Manhattan","Brooklyn","Queens","Manhattan","Manhattan","Brooklyn","Queens","Manhattan","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Queens","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Queens","Brooklyn","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Queens","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Staten Island","Brooklyn","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Staten Island","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Bronx","Manhattan","Manhattan","Manhattan","Brooklyn","Queens","Brooklyn","Manhattan","Manhattan","Queens","Manhattan","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Brooklyn","Brooklyn","Brooklyn","Manhattan","Brooklyn","Manhattan","Manhattan","Bronx","Manhattan","Manhattan","Staten Island","Manhattan","Manhattan","Brooklyn","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Queens","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Manhattan","Brooklyn","Brooklyn","Bronx","Brooklyn","Bronx","Manhattan","Manhattan","Brooklyn","Brooklyn","Manhattan","Queens","Manhattan","Manhattan","Brooklyn","Manhattan","Manhattan","Manhattan","Brooklyn","Queens","Bronx","Manhattan","Manhattan","Brooklyn"],["Contemporary","Korean","Seafood","Contemporary","Japanese","Scandinavian","Scandinavian","Contemporary","Korean","Contemporary","Contemporary","French","Contemporary","Korean","Japanese","Japanese","Contemporary","Japanese","Contemporary","Japanese","Contemporary","French","Spanish","Mexican","Korean","Contemporary","French","Vegetarian","French Contemporary","Contemporary","American","Contemporary","Contemporary","Contemporary","Contemporary","Japanese","Korean","Korean","Japanese","Korean","Japanese","French","French","French","Korean","Korean","Japanese","Japanese","Japanese","Contemporary","Korean","Mexican","French Contemporary","Italian","Indian","Israeli","Japanese","Contemporary","Japanese","Japanese","American","Japanese","Contemporary","Japanese","Fusion","Japanese","Contemporary","Japanese","Korean","Korean","Chinese","Mexican","Czech","Cantonese","Indian","Vietnamese","Fusion","Contemporary","Peruvian","Indian","Spanish","Thai","Mexican","Chinese","Korean","Chinese","Korean","Mexican","Indian","Chinese","Mexican","Korean","Korean","Barbecue","Chinese","Indian","Chinese","Deli","Chinese","Contemporary","Vietnamese","Central Asian","Chinese","Burmese","Sri Lankan","Israeli","Asian","Chinese","Japanese","Fusion","Italian","Malaysian","Mexican","Chinese","Tibetan","Polish","Chinese","Chinese","Thai","Pizza","American","Contemporary","American","American","Thai","Mediterranean Cuisine","Fusion","Japanese","Mexican","Vegan","Pizza","Vegetarian","Middle Eastern","Mexican","Thai contemporary","Thai","Chinese","Japanese","Korean","Pizza","Thai","Chinese","Tex-Mex","Middle Eastern","Thai","Steakhouse","Asian","European","Seafood","Indian","Italian","Middle Eastern","Italian","Italian","Korean","Chinese","Korean","Vegan","Italian","Italian-American","Thai","Contemporary","Spanish","French","Contemporary","South American","Cambodian","American","American Contemporary","Italian","Contemporary","Austrian","Italian","Contemporary","Steakhouse","Mexican","Venezuelan","Contemporary","Asian","Contemporary","French","American Contemporary","Asian","Indian","Italian","Contemporary","Mexican","Contemporary","Mexican","Contemporary","Steakhouse","Fish and Seafood","Contemporary","Mediterranean Cuisine","Fish and Seafood","Italian-American","Italian","Pizza","Korean","Chinese","Mexican","Colombian","Greek","Italian","Japanese","French","Spanish","French","Contemporary","Italian","Italian","Italian","Contemporary","Steakhouse","Steakhouse","Korean","Thai","Steakhouse","Korean","Mediterranean Cuisine","Ethiopian","Thai","Indian","Korean","Italian","Italian","Contemporary","American","Japanese","Japanese","Japanese","American","Contemporary","Indian","Italian","Thai","Caribbean","Japanese","Indian","Indian","Mediterranean Cuisine","Korean","Middle Eastern","Greek","Italian","French","Steakhouse","Spanish","Sri Lankan","Middle Eastern","French","French","French","French","Contemporary","French","Chinese","Thai","English","Mexican","Vietnamese","French","Contemporary","French","Caribbean","Contemporary","French","Seafood","Contemporary","Italian","Thai","South East Asian","Mediterranean Cuisine","Southern","Deli","Steakhouse","Jamaican","Southern","Peruvian","Sushi","Korean","Italian","Contemporary","Fish and Seafood","Asian Contemporary","Japanese","Contemporary","French","Contemporary","Japanese","Italian-American","Contemporary","Fish and Seafood","Persian","Steakhouse","Polish","Contemporary","Italian","Greek","Argentinian","European","French","American","Contemporary","French","Japanese","Contemporary","American","Fish and Seafood","Italian Contemporary","Middle Eastern","Japanese","Pizza","Latin American","Italian","Korean","Pizza","Japanese","Fish and Seafood","Persian","Thai","American","Japanese","Japanese","Japanese","Chinese","Indian","Fusion","Greek","American","Contemporary","American","Japanese","Contemporary","Japanese","Contemporary","Mediterranean Cuisine","Mexican","Thai","Italian","Italian","Mediterranean Cuisine","Japanese","Mexican","Indian","Japanese","Italian","Indonesian","Taiwanese","Contemporary","Japanese","Vegetarian","Contemporary","Italian","Balkan","Indian","Indian","Mexican"],["$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$","$$$$","$$$","$$$$","$$$$","$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$","$$$$","$$$$","$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$$","$$$","$$$$","$$$$","$$$$","$$$$","$$","$$","$$","$$","$$$","$$$","$$","$$","$$$","$$","$$","$$$","$$$","$$","$$","$$","$$","$$","$$","$$","$$","$$","$$","$$","$$","$$","$$$","$$","$$","$","$$","$$","$$","$$","$$","$$","$$","$$","$$","$","$$","$$","$","$$$","$$","$$","$$","$$","$$","$$$","$$","$$","$$","$$","$$","$$","$$","$$","$","$$","$$","$$","$$","$$","$","$$","$$","$$","$","$$","$$","$$","$$$","$$","$","$$","$$$$","$$$$","$$$$","$$","$$$","$$$$","$$","$$$","$$$","$$$","$$","$$$$","$$","$","$$$","$$$","$$$","$$$","$$$","$$$","$$","$$$$","$$$","$","$$$","$$$$","$$","$$$$","$$$","$$$$","$$","$$$","$$$$","$$","$$$","$$$$","$$$","$$","$$$","$$$","$$$","$$$","$$$$","$$$$","$$$$","$$$$","$$$","$$$$","$$$","$$$","$$","$$$","$$","$$","$$","$$$","$$$$","$$$","$$","$$$$","$$","$$$$","$$$","$$$","$$$$","$$$","$$$$","$$$$","$$$","$$$","$$$","$$$","$$$$","$$$$","$$","$$$","$$$","$","$$$$","$$$","$$$","$$$","$$$","$$$$","$$","$$","$","$$$","$$$","$$$","$$$","$$$$","$$$$","$$$","$$$","$$$","$","$$","$$$","$$$$","$$$$","$$$$","$$","$$","$$$","$$$$","$$$$","$$$","$$$$","$$$$","$$$","$$","$$","$$$","$","$$","$$$$","$$$","$$$$","$$$","$$$$","$$$$","$$$$","$$$","$$$","$$","$$$","$$$$","$$","$","$$$","$$","$$","$$$","$$$$","$$$","$$$","$$","$$$","$$","$$$$","$$$$","$$$","$$$$","$$$","$$$","$$$$","$$$","$$","$$$$","$","$$$","$$$","$$$","$$$","$$$$","$$$$","$$$","$$$$","$$","$$$","$$","$$$","$$$","$$$$","$$","$$$$","$$","$$","$$$$","$$$","$$","$$$$","$$$","$$$","$$","$$$","$$$$","$$$$","$$$$","$$","$$$","$$$","$$","$$$","$$$$","$$$$","$$$","$$$$","$$$$","$$$$","$$","$$$","$$","$$","$$$","$$$","$$$$","$$","$$$$","$$","$$$","$$$","$$$","$$$$","$$$$","$$$","$$$","$$","$$","$$$$","$$$$","$$"],["3 Stars","3 Stars","3 Stars","3 Stars","3 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","2 Stars","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","1 Star","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Bib Gourmand","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants","Selected Restaurants"],["Yes","Yes","Yes","Yes","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","No","Yes","No","Yes","No","Yes","No","No","Yes","Yes","No","No","Yes","Yes","Yes","Yes","Yes","Yes","Yes","Yes","No","No","No","No","No","No","Yes","No","Yes","Yes","No","No","No","No","Yes","No","No","No","Yes","No","Yes","No","Yes","No","No","No","Yes","Yes","Yes","Yes","No","Yes","No","No","No","No","Yes","Yes","Yes","Yes","Yes","Yes","Yes","Yes","Yes","No","Yes","No","Yes","No","Yes","Yes","No","Yes","Yes","No","Yes","Yes","Yes","Yes","Yes","Yes","Yes","Yes","No","No","Yes","Yes","Yes","Yes","No","Yes","Yes","No","Yes","Yes","Yes","Yes","No","Yes","Yes","No","Yes","No","Yes","No","No","Yes","Yes","Yes","Yes","No","No","Yes","Yes","Yes","No","Yes","Yes","Yes","Yes","Yes","Yes","Yes","Yes","No","Yes","Yes","Yes","No","Yes","No","No","Yes","Yes","No","Yes","Yes","Yes","Yes","Yes","No","No","No","Yes","Yes","No","Yes","Yes","Yes","No","No","No","No","No","Yes","No","Yes","Yes","No","No","No","Yes","Yes","Yes","No","Yes","No","Yes","No","No","No","Yes","Yes","Yes","Yes","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","No","No","Yes","Yes","Yes","No","No","No","Yes","Yes","No","No","Yes","Yes","Yes","Yes","No","Yes","Yes","Yes","No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","No","Yes","No","No","Yes","Yes","Yes","Yes","Yes","No","Yes","Yes","Yes","No","Yes","Yes","Yes","No","Yes","Yes","No","Yes","Yes","Yes","No","Yes","Yes","Yes","Yes","No","No","Yes","Yes","Yes","Yes","Yes","Yes","Yes","No","Yes","Yes","Yes","Yes","Yes","Yes","No","Yes","Yes","No","Yes","Yes","No","Yes","Yes","Yes","Yes","Yes","No","Yes","No","No","No","No","No","No","Yes","No","No","Yes","Yes","Yes","No","No","Yes","No","Yes","Yes","Yes","Yes","Yes","No","Yes","No","No","Yes","Yes","No","No","Yes","No","No","Yes","Yes","Yes","No","No","Yes","No","Yes","Yes","Yes","No","No","No","Yes","No","No","Yes","Yes","Yes","Yes","Yes","No","No","Yes","Yes","Yes","Yes","No","Yes","Yes","No","No","Yes","Yes","Yes","No","Yes","Yes","Yes"],["Yes","Yes","Yes","Yes","No","Yes","Yes","No","No","No","No","Yes","No","No","Yes","No","Yes","No","Yes","No","No","No","No","No","No","Yes","Yes","Yes","Yes","Yes","Yes","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","Yes","No","No","No","Yes","No","No","No","No","Yes","No","No","No","Yes","No","No","No","No","Yes","Yes","Yes","No","Yes","Yes","No","No","Yes","No","Yes","No","No","No","No","No","No","No","Yes","No","Yes","Yes","No","Yes","No","Yes","No","Yes","No","No","Yes","Yes","Yes","No","No","Yes","Yes","No","Yes","No","Yes","Yes","No","Yes","Yes","No","Yes","No","Yes","No","No","Yes","Yes","Yes","No","No","No","Yes","No","Yes","Yes","Yes","Yes","Yes","Yes","No","Yes","Yes","Yes","No","Yes","Yes","Yes","No","Yes","Yes","No","Yes","Yes","No","No","No","Yes","No","Yes","No","No","No","Yes","No","No","No","Yes","No","No","No","No","No","No","Yes","No","Yes","No","No","No","No","No","Yes","No","No","Yes","No","Yes","No","No","No","No","No","No","No","No","Yes","No","No","Yes","No","Yes","Yes","Yes","No","No","Yes","Yes","Yes","No","No","No","Yes","Yes","No","No","Yes","Yes","Yes","No","No","Yes","Yes","No","No","No","Yes","Yes","Yes","No","Yes","No","Yes","No","No","Yes","No","No","Yes","Yes","Yes","No","Yes","No","Yes","Yes","Yes","No","Yes","Yes","Yes","No","No","Yes","No","Yes","No","No","No","No","Yes","Yes","Yes","No","No","No","Yes","No","No","Yes","No","Yes","No","No","Yes","No","Yes","Yes","Yes","No","No","No","No","No","Yes","No","No","Yes","Yes","No","Yes","No","Yes","No","No","No","No","No","No","Yes","No","No","Yes","Yes","Yes","No","No","No","No","Yes","Yes","Yes","Yes","No","No","No","No","No","No","Yes","No","No","No","No","No","Yes","Yes","Yes","No","No","No","No","Yes","Yes","Yes","No","No","No","Yes","No","No","Yes","No","Yes","No","Yes","No","No","Yes","No","Yes","No","No","Yes","Yes","No","No","Yes","No","No","No","Yes","Yes","No"],["Yes","Yes","Yes","Yes","No","Yes","Yes","No","No","No","No","Yes","No","No","Yes","No","Yes","No","Yes","Yes","No","No","Yes","No","Yes","No","No","No","No","Yes","Yes","Yes","Yes","No","Yes","No","Yes","No","Yes","Yes","Yes","No","No","No","Yes","No","No","No","No","Yes","No","Yes","No","Yes","No","Yes","No","No","Yes","No","No","No","No","No","No","No","No","No","No","Yes","No","Yes","No","No","Yes","Yes","No","Yes","No","No","No","Yes","No","No","No","No","Yes","No","No","No","Yes","No","Yes","No","Yes","Yes","No","No","No","Yes","No","No","No","No","No","Yes","No","No","No","Yes","Yes","No","Yes","Yes","No","Yes","No","Yes","Yes","No","No","Yes","No","Yes","No","No","Yes","Yes","Yes","Yes","Yes","Yes","No","Yes","No","No","No","No","No","No","Yes","No","No","Yes","No","No","No","Yes","No","No","Yes","Yes","Yes","No","No","No","No","No","No","No","Yes","Yes","Yes","No","No","No","Yes","No","Yes","No","Yes","No","No","No","No","No","Yes","No","No","Yes","No","Yes","No","No","No","Yes","Yes","No","No","Yes","Yes","No","No","Yes","No","Yes","Yes","Yes","No","No","Yes","Yes","No","No","No","No","Yes","Yes","No","No","Yes","No","Yes","No","No","No","Yes","Yes","No","No","Yes","Yes","Yes","No","No","No","No","No","Yes","Yes","No","No","Yes","No","Yes","No","No","No","Yes","Yes","No","No","Yes","No","No","No","No","No","No","No","Yes","Yes","No","No","Yes","Yes","Yes","No","No","No","Yes","No","No","Yes","No","No","No","No","Yes","No","Yes","Yes","Yes","No","Yes","Yes","No","No","Yes","No","No","Yes","Yes","No","No","No","Yes","No","No","No","No","No","No","No","No","No","Yes","Yes","No","No","No","Yes","No","Yes","No","Yes","No","No","Yes","Yes","No","No","Yes","Yes","No","No","No","No","No","Yes","No","No","No","No","No","No","Yes","No","Yes","No","No","No","Yes","No","No","Yes","No","Yes","Yes","Yes","No","No","Yes","No","No","No","No","Yes","No","No","No","Yes","No","Yes","No","Yes","No","No"],["No","Yes","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","Yes","No","No","No","No","No","No","No","No","No","Yes","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","Yes","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","Yes","No","No","No","No","Yes","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","Yes","No","No","No","Yes","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","Yes","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","Yes","Yes","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","Yes","No","Yes","No","No","No","No","No","No","Yes","No","No","No","No","No","No","Yes","No","No","No","Yes","No","No"],["No","Yes","Yes","No","No","Yes","No","No","No","No","No","No","No","No","Yes","No","Yes","No","No","Yes","No","No","No","No","No","No","Yes","No","Yes","No","No","No","No","No","No","Yes","No","No","Yes","Yes","Yes","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","Yes","No","Yes","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No"],["Yes","No","No","Yes","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","Yes","No","Yes","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","Yes","No","No","No","No","No","No","Yes","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","Yes","Yes","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","Yes","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","No","Yes","No","No","No","No","No","No"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>Restaurant<\/th>\n      <th>Borough<\/th>\n      <th>Cuisine<\/th>\n      <th>Price<\/th>\n      <th>Award<\/th>\n      <th>Vegetarian options<\/th>\n      <th>Vegan options<\/th>\n      <th>Gluten-free options<\/th>\n      <th>Halal options<\/th>\n      <th>Kosher options<\/th>\n      <th>Vegetarian menu<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"scrollX":true,"columnDefs":[{"name":"Restaurant","targets":0},{"name":"Borough","targets":1},{"name":"Cuisine","targets":2},{"name":"Price","targets":3},{"name":"Award","targets":4},{"name":"Vegetarian options","targets":5},{"name":"Vegan options","targets":6},{"name":"Gluten-free options","targets":7},{"name":"Halal options","targets":8},{"name":"Kosher options","targets":9},{"name":"Vegetarian menu","targets":10}],"order":[],"autoWidth":false,"orderClasses":false,"orderCellsTop":true}},"evals":[],"jsHooks":[]}</script>
+</div>
+
+<footer>
+  <div class="footer-top">
+
+    <div>
+      <div class="footer-logo"><span class="footer-logo-dot"></span>Starred in the City</div>
+      <p class="footer-copy">
+        A guide to eating and drinking in New York City, built for P8105 Data Science I
+        at the Columbia University Mailman School of Public Health.
+      </p>
+    </div>
+
+    <div>
+      <p class="footer-col-title">Explore</p>
+      <ul class="footer-links">
+        <li><a href="explore.html">Interactive Guide</a></li>
+        <li><a href="michelin.html">Michelin Recognition</a></li>
+        <li><a href="cuisine.html">Cuisine &amp; Dining</a></li>
+        <li><a href="happyhour.html">Happy Hour</a></li>
+        <li><a href="dietary.html">Dietary Restrictions</a></li>
+        <li><a href="report.html">Report</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-col-title">The Team</p>
+      <ul class="footer-links footer-team">
+        <li>Nicole Lewis</li>
+        <li>Rezwana Habib</li>
+        <li>Emanuel Clemente</li>
+        <li>Helene Apollon</li>
+        <li>Meher Walia</li>
+      </ul>
+      <ul class="footer-links">
+        <li><a href="https://github.com/nicolelewis2139/p8105_final_project" target="_blank" rel="noopener">GitHub repository</a></li>
+        <li><a href="mailto:ejc2222@cumc.columbia.edu">Contact us</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-bot">
+    <p class="footer-fine">
+      Data: MICHELIN Guide (via michelin-my-maps) · NYC Open Data · MTA subway entrances ·
+      YayNYC Happy Hour Index (CC BY 4.0) · Google Maps
+    </p>
+    <p class="footer-fine">
+      Not affiliated with or endorsed by the MICHELIN Guide · © 2026
+    </p>
+  </div>
+</footer>
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
