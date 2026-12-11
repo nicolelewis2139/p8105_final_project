@@ -74,35 +74,72 @@ New York has thousands of happy hours and no central place that lists what they 
 This page collects published happy hour prices for `r nrow(hh_df)` bars across the city, and looks 
 at how those prices vary by neighborhood, borough, and whether a bar has outdoor seating.
 
-## Find a Bar
+<style>
+.hh-photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.hh-photos figure { margin: 0; }
+.hh-photos img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(110, 11, 26, 0.10);
+}
+.hh-photos figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: #6F5A5F;
+}
+@media (max-width: 767px) {
+  .hh-photos { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="hh-photos">
+  <figure>
+    <img src="images/wil-stewart-UErWoQEoMrc-unsplash.jpg" alt="Happy hour drinks at a bar">
+    <figcaption>Photo by Wil Stewart on <a href="https://unsplash.com/photos/UErWoQEoMrc">Unsplash</a></figcaption>
+  </figure>
+  <figure>
+    <img src="images/kevin-kelly-PPneSBqfCCU-unsplash.jpg" alt="Happy hour drinks at a bar">
+    <figcaption>Photo by Kevin Kelly on <a href="https://unsplash.com/photos/PPneSBqfCCU">Unsplash</a></figcaption>
+  </figure>
+  <figure>
+    <img src="images/vinicius-amnx-amano-V1zGiNVPumM-unsplash.jpg" alt="Happy hour drinks at a bar">
+    <figcaption>Photo by Vinicius Amnx Amano on <a href="https://unsplash.com/photos/V1zGiNVPumM">Unsplash</a></figcaption>
+  </figure>
+</div>
+
+## Find a Bar <span class="bar-emoji">🥂</span>
 
 Every bar in the dataset, with its happy hour prices and seating type. Search by name, 
 filter by neighborhood, or sort by price to find the cheapest drink in an area. Blank 
 cells mean the bar does not publish a price for that drink. Click a bar's name to open 
 its listing, which includes the address and happy hour times.
 
-```{r}
-hh_matched |> 
-  mutate(
-    bar = str_c("<a href='", url, "' target='_blank'>", bar, "</a>")
-  ) |> 
-  select(
-    Bar = bar, 
-    Neighborhood = neighborhood, 
-    Borough = borough,
-    Beer = beer_usd, 
-    Wine = wine_usd, 
-    Cocktail = cocktail_usd, 
-    `Well drink` = well_usd,
-    Seating = seating
-  ) |> 
-  DT::datatable(
-    filter = "top",
-    escape = FALSE,
-    options = list(pageLength = 15),
-    rownames = FALSE
-  )
-```
+<style>
+.bar-emoji {
+  display: inline-block;
+  margin-left: 0.4rem;
+  transform-origin: 50% 80%;
+  animation: clink 2.8s ease-in-out infinite;
+}
+
+@keyframes clink {
+  0%, 55%, 100% { transform: rotate(0deg) scale(1); }
+  65% { transform: rotate(-16deg) scale(1.15); }
+  75% { transform: rotate(12deg) scale(1.15); }
+  85% { transform: rotate(-6deg) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-emoji { animation: none; }
+}
+</style>
 
 ## About This Data
 
