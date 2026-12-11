@@ -97,6 +97,7 @@ at how those prices vary by neighborhood, borough, and whether a bar has outdoor
   line-height: 1.5;
   color: #2B1519;
 }
+.hh-photos figcaption strong { display: block; }
 @media (max-width: 767px) {
   .hh-photos { grid-template-columns: 1fr; }
 }
@@ -105,15 +106,15 @@ at how those prices vary by neighborhood, borough, and whether a bar has outdoor
 <div class="hh-photos">
   <figure>
     <img src="images/wil-stewart-UErWoQEoMrc-unsplash.jpg" alt="Two beer bottles clinking at sunset">
-    <figcaption>Cheers to a cold beer and a golden-hour sky.</figcaption>
+    <figcaption><strong>Cheers</strong>A cold beer and a golden-hour sky.</figcaption>
   </figure>
   <figure>
     <img src="images/kevin-kelly-PPneSBqfCCU-unsplash.jpg" alt="Wine being poured into a glass">
-    <figcaption>A pour worth leaving work a little early for.</figcaption>
+    <figcaption><strong>The Pour</strong>A pour worth leaving work a little early for.</figcaption>
   </figure>
   <figure>
     <img src="images/vinicius-amnx-amano-V1zGiNVPumM-unsplash.jpg" alt="A cocktail glass with ice being splashed">
-    <figcaption>Ice, a short glass, and nowhere else to be.</figcaption>
+    <figcaption><strong>On the Rocks</strong>Ice, a short glass, and nowhere else to be.</figcaption>
   </figure>
 </div>
 
