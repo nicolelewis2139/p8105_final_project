@@ -6,6 +6,9 @@ output:
     toc_float: true
     code_folding: hide
 ---
+<style>
+h1.title { margin-bottom: 1.5rem !important; }
+</style>
 
 ```{r setup, include = FALSE}
 library(tidyverse)
@@ -23,20 +26,19 @@ knitr::opts_chunk$set(
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
 
-```{r}
+```{r, include = FALSE}
 hh_df = 
   read_csv("./data/nyc_happy_hour_index.csv", skip = 1) |> 
   janitor::clean_names()
 ```
 
-```{r}
+```{r, include = FALSE}
 hh_main =
   hh_df |>
   filter(borough %in% c("Manhattan", "Brooklyn", "Queens"))
 ```
 
-
-```{r}
+```{r, include = FALSE}
 dining_df = 
   read_csv("./data/dining_out_nyc.csv") |> 
   janitor::clean_names()
@@ -74,33 +76,92 @@ New York has thousands of happy hours and no central place that lists what they 
 This page collects published happy hour prices for `r nrow(hh_df)` bars across the city, and looks 
 at how those prices vary by neighborhood, borough, and whether a bar has outdoor seating.
 
-## Find a Bar
+<style>
+.hh-photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+.hh-photos figure { margin: 0; }
+.hh-photos img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(110, 11, 26, 0.10);
+}
+.hh-photos figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #2B1519;
+}
+.hh-photos figcaption strong { display: block; }
+@media (max-width: 767px) {
+  .hh-photos { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="hh-photos">
+  <figure>
+    <img src="images/wil-stewart-UErWoQEoMrc-unsplash.jpg" alt="Two beer bottles clinking at sunset">
+    <figcaption><strong>Cheers</strong>A cold beer and a golden-hour sky.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/kevin-kelly-PPneSBqfCCU-unsplash.jpg" alt="Wine being poured into a glass">
+    <figcaption><strong>The Pour</strong>A pour worth leaving work a little early for.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/vinicius-amnx-amano-V1zGiNVPumM-unsplash.jpg" alt="A cocktail glass with ice being splashed">
+    <figcaption><strong>On the Rocks</strong>Ice, a short glass, and nowhere else to be.</figcaption>
+  </figure>
+</div>
+
+## Find a Bar <span class="bar-emoji">🥂</span>
 
 Every bar in the dataset, with its happy hour prices and seating type. Search by name, 
 filter by neighborhood, or sort by price to find the cheapest drink in an area. Blank 
 cells mean the bar does not publish a price for that drink. Click a bar's name to open 
 its listing, which includes the address and happy hour times.
 
+<style>
+.bar-emoji {
+  display: inline-block;
+  margin-left: 0.4rem;
+  transform-origin: 50% 80%;
+  animation: clink 2.8s ease-in-out infinite;
+}
+
+@keyframes clink {
+  0%, 55%, 100% { transform: rotate(0deg) scale(1); }
+  65% { transform: rotate(-16deg) scale(1.15); }
+  75% { transform: rotate(12deg) scale(1.15); }
+  85% { transform: rotate(-6deg) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-emoji { animation: none; }
+}
+</style>
+
 ```{r}
-hh_matched |> 
-  mutate(
-    bar = str_c("<a href='", url, "' target='_blank'>", bar, "</a>")
-  ) |> 
+bind_rows(
+  hh_matched,
+  hh_df |> 
+    filter(!borough %in% c("Manhattan", "Brooklyn", "Queens")) |> 
+    mutate(seating = "Not checked")
+) |> 
+  arrange(bar) |> 
+  mutate(bar = str_c("<a href='", url, "' target='_blank'>", bar, "</a>")) |> 
   select(
-    Bar = bar, 
-    Neighborhood = neighborhood, 
-    Borough = borough,
-    Beer = beer_usd, 
-    Wine = wine_usd, 
-    Cocktail = cocktail_usd, 
-    `Well drink` = well_usd,
-    Seating = seating
+    Bar = bar, Neighborhood = neighborhood, Borough = borough,
+    Beer = beer_usd, Wine = wine_usd, Cocktail = cocktail_usd,
+    `Well drink` = well_usd, Seating = seating
   ) |> 
   DT::datatable(
-    filter = "top",
-    escape = FALSE,
-    options = list(pageLength = 15),
-    rownames = FALSE
+    escape = FALSE, rownames = FALSE, filter = "top",
+    options = list(pageLength = 15)
   )
 ```
 
@@ -116,16 +177,31 @@ is cheaper than a menu cocktail, and fewer bars advertise a price for one. Cockt
 
 Not every bar publishes a price for every drink, so coverage varies by drink type:
 
-```{r}
+```{r, fig.asp = 0.4}
 hh_df |> 
   summarize(
-    `Bars in dataset` = n(),
-    `Beer price` = sum(!is.na(beer_usd)),
-    `Wine price` = sum(!is.na(wine_usd)),
-    `Cocktail price` = sum(!is.na(cocktail_usd)),
-    `Well drink price` = sum(!is.na(well_usd))
+    Beer = sum(!is.na(beer_usd)),
+    Wine = sum(!is.na(wine_usd)),
+    Cocktail = sum(!is.na(cocktail_usd)),
+    `Well drink` = sum(!is.na(well_usd))
   ) |> 
-  knitr::kable()
+  pivot_longer(everything(), names_to = "drink", values_to = "bars") |> 
+  mutate(
+    share = bars / nrow(hh_df),
+    drink = fct_reorder(drink, share)
+  ) |> 
+  ggplot(aes(x = share, y = drink)) + 
+  geom_col(fill = "#B3122B") + 
+  geom_text(
+    aes(label = str_c(bars, " bars (", scales::percent(share, accuracy = 1), ")")),
+    hjust = -0.1, size = 3.5, color = "#2B1519"
+  ) + 
+  scale_x_continuous(labels = scales::percent, limits = c(0, 1)) + 
+  labs(
+    title = "Share of the 440 bars that list a price, by drink",
+    x = NULL, y = NULL
+  ) + 
+  theme_minimal()
 ```
 
 ## Prices by Borough
@@ -145,6 +221,27 @@ hh_df |>
 ```
 
 Manhattan and Brooklyn are indistinguishable at the median: six dollars for a beer, nine for a glass of wine, ten for a cocktail. The idea that Brooklyn is the cheaper borough does not hold up for happy hour. Queens comes in lower on wine and well drinks, though on fewer bars. Staten Island and the Bronx are represented by two and four bars respectively, which is too few to compare, and they are excluded from the rest of this page.
+
+```{r}
+hh_main |> 
+  group_by(borough) |> 
+  summarize(
+    Beer = median(beer_usd, na.rm = TRUE),
+    Wine = median(wine_usd, na.rm = TRUE),
+    Cocktail = median(cocktail_usd, na.rm = TRUE)
+  ) |> 
+  pivot_longer(Beer:Cocktail, names_to = "drink", values_to = "median_price") |> 
+  mutate(drink = fct_relevel(drink, "Beer", "Wine", "Cocktail")) |> 
+  ggplot(aes(x = borough, y = median_price, fill = drink)) + 
+  geom_col(position = "dodge") + 
+  scale_fill_manual(values = c(Beer = "#DD7F98", Wine = "#B3122B", Cocktail = "#6E0B1A")) + 
+  labs(
+    title = "Median happy hour price by borough",
+    x = NULL, y = "Median price (USD)", fill = NULL,
+    caption = "Manhattan, Brooklyn and Queens only"
+  ) + 
+  theme_minimal()
+```
 
 ## Prices by Neighborhood
 
@@ -203,6 +300,19 @@ cocktail_test =
   mutate(outdoor = fct_relevel(outdoor, "Outdoor permit")) |>
   t.test(cocktail_usd ~ outdoor, data = _) |>
   broom::tidy()
+```
+```{r}
+cocktail_test |> 
+  mutate(label = "Outdoor minus indoor") |> 
+  ggplot(aes(x = estimate, y = label)) + 
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#6F5A5F") + 
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high), color = "#B3122B", linewidth = 1) + 
+  labs(
+    title = "Difference in average happy hour cocktail price",
+    x = "Price difference (USD)", y = NULL,
+    caption = "Point is the difference in means; line is the 95% confidence interval"
+  ) + 
+  theme_minimal()
 ```
 
 Outdoor seating does not come with a clear price premium. Happy hour cocktails average `r scales::dollar(cocktail_test$estimate1)` at bars holding a sidewalk or roadway permit, compared with `r scales::dollar(cocktail_test$estimate2)` at bars without one, a difference of `r scales::dollar(cocktail_test$estimate)`. The 95% confidence interval for that difference runs from `r scales::dollar(cocktail_test$conf.low)` to `r scales::dollar(cocktail_test$conf.high)`. Because the interval includes zero, these data are consistent with no difference at all, but also with a premium as large as `r scales::dollar(cocktail_test$conf.high)`. With `r sum(hh_matched$outdoor == "Outdoor permit")` bars in the outdoor group, the data cannot tell these possibilities apart.

@@ -11,6 +11,9 @@ library(tidyverse)
 library(geosphere)
 library(leaflet)
 library(plotly)
+library(sf)
+
+options(tigris_use_cache = TRUE)
 
 knitr::opts_chunk$set(
   echo = TRUE,
@@ -36,6 +39,8 @@ The guide recognizes restaurants across a range of cuisines, price points, and d
 - **1 Star**: High-quality cooking, featuring top-quality ingredients, distinctive flavours, and consistently well-prepared dishes. Worth a stop.
 - **Bib Gourmand**: Restaurants offering great food at a good value
 - **Selected Restaurants**: Restaurants recommended by Michelin inspectors but not yet at the level of a Star or Bib Gourmand distinction 
+
+
 
 # Exploring Michelin in New York City
 
@@ -120,7 +125,7 @@ michelin_full_df =
   left_join(station_train_df, by = c("name", "address"))
 ```
 
-## Overview
+## Overview 
 
 ### Michelin at a Glance
 
@@ -172,7 +177,6 @@ michelin_df |>
 ```
 
 Of the 355 Michelin-recognized restaurants in NYC, 69 hold at least one Michelin Star, while 76 have earned a Bib Gourmand distinction. The majority (210 restaurants, or 59%) are Selected Restaurants, highlighting that Michelin dining extends well beyond its prestigious starred establishments.
-
 
 ### Where are Michelin restaurants in NYC?
 
@@ -282,49 +286,17 @@ ts_url = pull(three_star_df, url)
 | [<img src="`r pull(three_star_df, img)[4]`" style="width:100%">](`r pull(three_star_df, url)[4]`) | [<img src="`r pull(three_star_df, img)[5]`" style="width:100%">](`r pull(three_star_df, url)[5]`) | |
 | **`r pull(three_star_df, name)[4]`** <br> `r pull(three_star_df, cuisine)[4]` · `r pull(three_star_df, price)[4]` | **`r pull(three_star_df, name)[5]`** <br> `r pull(three_star_df, cuisine)[5]` · `r pull(three_star_df, price)[5]` | |
 :::
-
 <style>
 .no-lines td, .no-lines th, .no-lines tr { border: none !important; }
 </style>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-### Overview table
-
-```{r award_borough_table}
-michelin_df |> 
-  count(borough, award) |> 
-  pivot_wider(names_from = award, values_from = n, values_fill = 0) |> 
-  select(Borough = borough, `3 Stars`, `2 Stars`, `1 Star`, `Bib Gourmand`, 
-         Selected = `Selected Restaurants`) |> 
-  mutate(Total = `3 Stars` + `2 Stars` + `1 Star` + `Bib Gourmand` + Selected) |> 
-  arrange(desc(Total)) |> 
-  knitr::kable()
-```
-
-
-
-
 ## Cuisine 
 
-**What Do NYC's Michelin Restaurants Serve?**
+### What Do NYC's Michelin Restaurants Serve?
 
 From Japanese omakase to Italian trattorias, NYC's Michelin Guide offers a wide range of culinary experiences. But which cuisines stand out in the city's Michelin dining scene?
+
+**NYC's Most Represented Cuisines**
 
 ```{r}
 michelin_df |> 
@@ -339,33 +311,22 @@ michelin_df |>
     showlegend = FALSE)
 ```
 
-Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (52 restaurants) and Japanese (39 restaurants) lead the way, together accounting for over a quarter of the city's Michelin-recognized restaurants. Italian and Korean follow, with 26 restaurants each. Notably, five of the top ten are Asian cuisines, Japanese, Korean, Chinese, Thai, and Indian, highlighting the strong presence of Asian dining in NYC's Michelin scene.
+Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (52 restaurants) and Japanese (39 restaurants) lead the way, together accounting for over a quarter of the city's Michelin-recognized restaurants. Italian and Korean follow, with 26 restaurants each. Asian cuisines have a particularly strong presence, with Japanese, Korean, Chinese, Thai, and Indian all ranking among the top ten.
 
+**Where to Find your Favourite Cuisine**
 
-```{r}
-library(sf)
+The culinary landscape varies across NYC's boroughs. If you have a particular cuisine in mind, knowing which boroughs offer the most options can help narrow down your search.
 
-library(tidyverse)
-library(geosphere)
-library(leaflet)
-library(plotly)
-library(sf)
-
-options(tigris_use_cache = TRUE)
-
-knitr::opts_chunk$set(
-  echo = TRUE,
-  warning = FALSE,
-  message = FALSE
-)
-
-zip_cuisine = 
+```{r cuisine_zip_map, fig.width = 10, fig.height = 8, out.width = "100%"}
+# most common cuisine in each zip code
+zip_cuisine_df = 
   michelin_df |> 
   mutate(zip = str_extract(address, "\\d{5}(?=, USA)")) |> 
   count(zip, cuisine) |> 
   group_by(zip) |> 
-  slice_max(n, n = 1, with_ties = FALSE) |> 
-  ungroup()
+  filter(row_number(desc(n)) == 1) |> 
+  ungroup() |> 
+  mutate(text_label = str_c("Zip: ", zip, "\nCuisine: ", cuisine))
 
 # NYC zip code shapes
 nyc_zips = 
@@ -373,29 +334,100 @@ nyc_zips =
   rename(zip = ZCTA5CE20) |> 
   filter(str_detect(zip, "^(10[0-4]|11[1-4]|116)"))
 
-# Map
-nyc_zips |> 
-  left_join(zip_cuisine, by = "zip") |> 
-  ggplot(aes(fill = cuisine)) + 
-  geom_sf(color = "white") + 
-  scale_fill_viridis_d(na.value = "grey90") + 
-  labs(title = "Most Common Michelin Cuisine by Zip Code", fill = "Cuisine") + 
-  theme_void()
-
-
-zip_plot = 
+#Map
+zip_map = 
   nyc_zips |> 
-  left_join(zip_cuisine, by = "zip") |> 
-  ggplot(aes(fill = cuisine, text = str_c("Zip: ", zip, "<br>", cuisine))) + 
+  left_join(zip_cuisine_df, by = "zip") |> 
+  ggplot(aes(fill = cuisine, text = text_label)) + 
   geom_sf(color = "white") + 
-  scale_fill_viridis_d(na.value = "grey90") + 
-  labs(title = "Most Common Michelin Cuisine by Zip Code", fill = "Cuisine") + 
+  viridis::scale_fill_viridis(discrete = TRUE, na.value = "grey90") + 
+  labs(
+    title = "Most Common Michelin Cuisine by Zip Code",
+    fill = "Cuisine") + 
   theme_void()
 
-ggplotly(zip_plot, tooltip = "text")
+ggplotly(zip_map, tooltip = "text")
 
 ```
 
+Contemporary cuisine dominates NYC's Michelin scene, but the mix shifts from borough to borough. Manhattan's Michelin restaurants mirror the citywide trend, led by Contemporary (42) and Japanese (35), with Korean, French, and Italian also well represented. Brooklyn adds a different flavour, with Mexican (9) close behind Contemporary (10). Queens stands apart, with Chinese as its most common Michelin cuisine (5 of 21 restaurants), three of which are in Flushing. The Bronx (5) and Staten Island (3) have too few Michelin-recognized restaurants to show a clear pattern, with each serving a different cuisine.
 
+## Price
+
+**Michelin Dining for Every Budget**
+
+A Michelin-recognized meal doesn't necessarily have to break the bank. From affordable neighbourhood favourites to luxurious tasting menus, the guide recognizes restaurants across a range of price points. 
+
+**Does a Higher Distinction Mean a Higher Price?**
+
+```{r price_numbers}
+price_summary_df = 
+  michelin_df |> 
+  mutate(price_level = as.numeric(price)) |> 
+  group_by(award) |> 
+  summarize(mean_price = mean(price_level))
+
+mean_one_star = 
+  price_summary_df |> 
+  filter(award == "1 Star") |> 
+  pull(mean_price) |> 
+  round(2)
+
+mean_three_star = 
+  price_summary_df |> 
+  filter(award == "3 Stars") |> 
+  pull(mean_price) |> 
+  round(2)
+
+mean_bib = 
+  price_summary_df |> 
+  filter(award == "Bib Gourmand") |> 
+  pull(mean_price) |> 
+  round(2)
+
+mean_selected = 
+  price_summary_df |> 
+  filter(award == "Selected Restaurants") |> 
+  pull(mean_price) |> 
+  round(2)
+
+n_one_star_cheap = 
+  michelin_df |> 
+  filter(award == "1 Star", price == "$$$") |> 
+  nrow()
+
+one_star_cheap_names = 
+  michelin_df |> 
+  filter(award == "1 Star", price == "$$$") |> 
+  arrange(name) |> 
+  pull(name) |> 
+  str_c(collapse = ", ")
+```
+
+```{r}
+michelin_df |> 
+  mutate(price_level = as.numeric(price)) |> 
+  group_by(award) |> 
+  summarize(mean_price = mean(price_level)) |> 
+  ggplot(aes(x = award, y = mean_price, fill = award)) + 
+  geom_col() + 
+  viridis::scale_fill_viridis(discrete = TRUE) + 
+  scale_y_continuous(
+    breaks = c(1, 2, 3, 4),
+    labels = c("$", "$$", "$$$", "$$$$")) + 
+  labs(
+    title = "Average Price Level by Michelin Distinction",
+    x = "Michelin distinction",
+    y = "Average price level",
+    caption = "Each restaurant's price is scored from 1 ($) to 4 ($$$$).\nBars show the average score for each distinction.") + 
+  theme_minimal() + 
+  theme(legend.position = "none")
+```
+
+Stars come at a price, but how steep is it? To find out, we scored each restaurant by its price level (`$` = 1 up to `$$$$` = 4) and averaged the scores for each distinction. The higher the bar, the bigger the bill.
+
+The pattern is hard to miss. Climb from one star to three and the average score climbs right along with it, topping out at a perfect `r mean_three_star`: not a single two- or three-star restaurant in NYC comes in under `$$$$`. One-star restaurants sit just below at `r mean_one_star`, but that small gap hides a few bargains: `r n_one_star_cheap` of them are priced at `$$$`, including `r one_star_cheap_names`, so a Michelin star doesn't always mean a high tab.
+
+At the other end, Bib Gourmands score just `r mean_bib`, the lowest of any distinction and right around `$$`, which is exactly what the award promises: great food without the hefty price. Selected Restaurants land in the middle at `r mean_selected`, but they're the wildcards of the guide, with options at every price level from `$` to `$$$$`. 
 
 
