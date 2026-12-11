@@ -6,6 +6,9 @@ output:
     toc_float: true
     code_folding: hide
 ---
+<style>
+h1.title { margin-bottom: 1.5rem !important; }
+</style>
 
 ```{r setup, include = FALSE}
 library(tidyverse)
