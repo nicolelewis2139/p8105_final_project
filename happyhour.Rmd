@@ -23,19 +23,19 @@ knitr::opts_chunk$set(
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
 
-```{r}, include = FALSE}
+```{r, include = FALSE}
 hh_df = 
   read_csv("./data/nyc_happy_hour_index.csv", skip = 1) |> 
   janitor::clean_names()
 ```
 
-```{r}, include = FALSE}
+```{r, include = FALSE}
 hh_main =
   hh_df |>
   filter(borough %in% c("Manhattan", "Brooklyn", "Queens"))
 ```
 
-```{r}, include = FALSE}
+```{r, include = FALSE}
 dining_df = 
   read_csv("./data/dining_out_nyc.csv") |> 
   janitor::clean_names()
