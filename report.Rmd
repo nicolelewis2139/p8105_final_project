@@ -30,44 +30,17 @@ The exploratory data analysis and visualization methods discussed in class also 
 
 ## Initial Questions
 
-The project started with happy hours. One group member suggested it, and looking at 
-existing New York happy hour guides showed there was real data behind the idea. From 
-there the scope widened: all five of us are interested in food, so rather than drinks 
-alone we asked whether we could build something broader about eating and drinking in 
-New York, combining Michelin recognition, cuisine, and happy hour.
+The project started with happy hours. One group member suggested it, and looking at existing New York happy hour guides showed there was real data behind the idea. From  there the scope widened: all five of us are interested in food, so rather than drinks  alone we asked whether we could build something broader about eating and drinking in New York, combining Michelin recognition, cuisine, and happy hour.
 
-That gave us the questions in our proposal. Could we let someone filter New York's 
-restaurants and bars by the things people actually care about like price, cuisine, dietary 
-restrictions, happy hour times and deals, seating type, proximity to the subway, 
-ratings, and Michelin status?
+That gave us the questions in our proposal. Could we let someone filter New York's  restaurants and bars by the things people actually care about like price, cuisine, dietary restrictions, happy hour times and deals, seating type, proximity to the subway, ratings, and Michelin status?
 
-Several of those questions did not survive contact with the data. On the happy hour 
-side, we set out to ask when and where New Yorkers could find the best drink deals, and 
-found that no public dataset records happy hour schedules or specific offers. We checked 
-NYC Open Data, the New York State open data portal, Kaggle, Hugging Face, and Google 
-Dataset Search; the only sources that track happy hour times are privately maintained 
-guides that do not publish their data. Dietary restriction filters failed for the same 
-reason. Ratings were a different problem: they exist, and we have them for restaurants, 
-but the dataset we assembled covers restaurants rather than bars and overlaps with only 
-nine of our 440 happy hour venues.
+Several of those questions did not survive contact with the data. On the happy hour side, we set out to ask when and where New Yorkers could find the best drink deals, and found that no public dataset records happy hour schedules or specific offers. We checked NYC Open Data, the New York State open data portal, Kaggle, Hugging Face, and Google Dataset Search; the only sources that track happy hour times are privately maintained guides that do not publish their data. Dietary restriction filters failed for the same reason. Ratings were a different problem: they exist, and we have them for restaurants, but the dataset we assembled covers restaurants rather than bars and overlaps with only nine of our 440 happy hour venues.
 
-The happy hour question therefore narrowed, from "when are the deals" to "what do drinks 
-cost, and where." The cuisine question stayed close to its original form: which cuisines 
-dominate the city, how they are distributed across boroughs, and how ratings and price 
-relate to each other.
+The happy hour question therefore narrowed, from "when are the deals" to "what do drinks cost, and where." The cuisine question stayed close to its original form: which cuisines dominate the city, how they are distributed across boroughs, and how ratings and price relate to each other.
 
-For the Michelin side, we wanted something closer to a guide than an analysis, a page 
-where someone could see a recognized restaurant's address, its cuisine and borough, the 
-nearest subway station, and how long it takes to walk there, all on a map. That meant 
-asking not just where Michelin restaurants are, but which of them are actually reachable, 
-and by which trains.
+For the Michelin side, we wanted something closer to a guide than an analysis, a page where someone could see a recognized restaurant's address, its cuisine and borough, the nearest subway station, and how long it takes to walk there, all on a map. That meant asking not just where Michelin restaurants are, but which of them are actually reachable, and by which trains.
 
-Working inside those narrower scopes raised questions we had not considered at the 
-proposal stage. Is Brooklyn actually cheaper than Manhattan, as most New Yorkers assume? 
-Do bars with outdoor seating charge a premium for it? Is the variation in drink prices 
-larger between neighborhoods or within them? That last one became the most interesting 
-result on the happy hour page, and it is not a question we would have thought to ask 
-before seeing the distributions.
+Working inside those narrower scopes raised questions we had not considered at the proposal stage. Is Brooklyn actually cheaper than Manhattan, as most New Yorkers assume? Do bars with outdoor seating charge a premium for it? Is the variation in drink prices larger between neighborhoods or within them? That last one became the most interesting result on the happy hour page, and it is not a question we would have thought to ask before seeing the distributions.
 
 ## Data
 

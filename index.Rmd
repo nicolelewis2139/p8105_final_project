@@ -18,7 +18,6 @@ michelin_df = read_rds("data/clean/michelin_nyc.rds")
 New York City has one of the most varied restaurant scenes anywhere, but the details that decide where you eat (price, location, subway access, ratings, Michelin recognition) are scattered across different sites. We brought them together to map the city's dining landscape and help you find a spot that fits what you're looking for.
 :::
 ::::
-
 ## Start With a Question
 
 :::: {.panes}
@@ -30,11 +29,11 @@ New York City has one of the most varied restaurant scenes anywhere, but the det
 How close are these restaurants to the subway? 
 :::
 ::: {.pane}
-[02 ‧ Affordability]{.pane-index}
+[02 ‧ Cuisine & Dining]{.pane-index}
 
-### [Dining Across the City](affordability.html)
+### [Dining Across the City](cuisine.html)
 
-How does the cost of eating out vary across boroughs and neighborhoods? Do pricier restaurants earn better ratings?
+Which cuisines dominate the city, and do pricier restaurants earn better ratings?
 :::
 ::: {.pane}
 [03 ‧ Michelin Recognition]{.pane-index}

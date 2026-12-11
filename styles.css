@@ -453,6 +453,29 @@ table.dataTable thead th {
   border-radius: 8px;
 }
 
+/* filter layout: fixed spans on a 6-column grid (desktop only) */
+@media (min-width: 768px) {
+  .filter-panel {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.5rem 1.75rem;
+    padding: 1.5rem 1.75rem 0.75rem;
+  }
+
+  .filter-panel .crosstalk-input-select { grid-column: span 3; }  /* borough, cuisine */
+  .filter-panel #award,
+  .filter-panel #price                  { grid-column: span 3; }
+  .filter-panel #veg,
+  .filter-panel #vegan,
+  .filter-panel #gf                     { grid-column: span 2; }
+  .filter-panel .crosstalk-input-slider { grid-column: 1 / -1; }  /* full width */
+}
+
+/* even spacing between side-by-side checkbox options */
+.crosstalk-input .checkbox-inline,
+.crosstalk-input .checkbox-inline + .checkbox-inline {
+  margin: 0 1.1rem 0.35rem 0;
+}
 
 /* ---- 7. Report & code ----------------------------------------- */
 

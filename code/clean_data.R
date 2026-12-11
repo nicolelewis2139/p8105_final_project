@@ -2,8 +2,11 @@ library(tidyverse)
 library(geosphere)
 library(leaflet)
 library(plotly)
+library(dplyr)
 
 # ----- Import & Clean Data -----
+
+michelin_additions = read_csv("data/michelin_additions.csv")
 
 michelin_df = 
   read_csv("data/michelin_my_maps.csv") |> 
@@ -11,10 +14,11 @@ michelin_df =
   filter(str_detect(location, "NY, USA")) |> 
   mutate(location = str_remove(location, ", NY, USA"),
          location = replace_values(location, "New York" ~ "Manhattan"),
-         phone_number = as.character(phone_number))|> 
+         phone_number = as.character(phone_number)) |> 
   filter(
-    location %in% c("Manhattan", "Brooklyn", "Queens", "Bronx","Staten Island",
+    location %in% c("Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island",
                     "Astoria", "Long Island City", "Woodside", "Ridgewood")) |> 
+  bind_rows(michelin_additions) |>
   mutate(
     borough = replace_values(
       location,
@@ -23,6 +27,21 @@ michelin_df =
                                      "1 Star", "2 Stars", "3 Stars")),
     price = factor(price, levels = c("$", "$$", "$$$", "$$$$"))) |>
   select(name, address, location, borough, longitude, latitude, everything())
+
+# ---- Michelin dietary tags (collected by hand from the Michelin Guide site) ----
+
+dietary_df =
+  read_csv("data/michelin_dietary_options.csv") |>
+  select(name, address, gluten_free_options:vegetarian_menu) |>
+  mutate(across(gluten_free_options:vegetarian_menu, \(x) replace_na(x, 0)))
+
+michelin_df =
+  michelin_df |>
+  left_join(dietary_df, by = c("name", "address"))
+
+stopifnot(nrow(michelin_df) == 358,
+          !anyNA(michelin_df$vegan_options),
+          !anyNA(michelin_df$latitude))
 
 # ----- NYC Subway Data -----
 
@@ -85,7 +104,8 @@ close_train_df =
 guide_df =
   michelin_df |>
   select(name, address, borough, cuisine, award, price,
-         website_url, latitude, longitude) |>
+         website_url, latitude, longitude,
+         gluten_free_options:vegetarian_menu) |>
   left_join(nearby_df, by = c("name", "address")) |>
   left_join(
     michelin_nearest_df |>
@@ -96,19 +116,36 @@ guide_df =
     by = c("name", "address")) |>
   mutate(
     nearby = replace_na(nearby, "No subway within a 10-minute walk"),
+    
+    # readable list of Michelin's dietary tags for the popup and table
+    dietary_tags = str_c(
+      if_else(vegetarian_options == 1, "Vegetarian options, ", ""),
+      if_else(vegetarian_menu == 1, "Vegetarian menu, ", ""),
+      if_else(vegan_options == 1, "Vegan options, ", ""),
+      if_else(gluten_free_options == 1, "Gluten-free options, ", ""),
+      if_else(halal_options == 1, "Halal options, ", ""),
+      if_else(kosher_options == 1, "Kosher options, ", "")) |>
+      str_remove(", $"),
+    dietary_tags = if_else(dietary_tags == "", "None listed", dietary_tags),
+    
+    # Yes/No columns for the guide's filters
+    vegetarian = if_else(vegetarian_options == 1 | vegetarian_menu == 1, "Yes", "No"),
+    vegan = if_else(vegan_options == 1, "Yes", "No"),
+    gluten_free = if_else(gluten_free_options == 1, "Yes", "No"),
+    
     website_link = if_else(
       is.na(website_url),
       "",
       str_c("<br><a href='", website_url, "' target='_blank'>Restaurant website</a>")),
     popup = str_c(
       "<b>", name, "</b><br>",
-      as.character(award), " · ", as.character(price), " · ", cuisine,
+      as.character(award), " · ",
+      coalesce(as.character(price), "Price n/a"), " · ", cuisine,
+      "<br><b>Dietary (per Michelin):</b> ", dietary_tags,
       "<br><br><b>Trains within 10 min:</b><br>", nearby,
       website_link))
 
-# guard against duplicated rows from the joins
 stopifnot(nrow(guide_df) == nrow(michelin_df))
-
 
 # ----- Save for each .Rmd file -----
 

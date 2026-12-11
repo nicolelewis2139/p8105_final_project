@@ -9,26 +9,51 @@ library(DT)
 library(crosstalk)
 
 guide_df = read_rds("data/clean/guide.rds")
+
+award_colors = c(
+  "Selected Restaurants" = "#D98299",
+  "Bib Gourmand"         = "#C04760",
+  "1 Star"               = "#9E1027",
+  "2 Stars"              = "#6E0B1A",
+  "3 Stars"              = "#3A0510"
+)
+
+guide_shared = SharedData$new(guide_df)
 ```
 
-Filter by borough, cuisine, distinction, price, or walking time. Click a marker for details.
+Filter by borough, cuisine, distinction, price, dietary options, or walking time. Click a marker for details.
 
+::: {.filter-panel}
 ```{r}
-guide_shared = SharedData$new(guide_df)
-
 filter_select("borough", "Borough", guide_shared, ~borough)
 filter_select("cuisine", "Type of cuisine", guide_shared, ~cuisine)
-filter_checkbox("award", "Michelin distinction", guide_shared, ~award)
-filter_checkbox("price", "Price", guide_shared, ~price)
+```
+:::
+::: {.filter-panel}
+```{r}
+filter_checkbox("award", "Michelin distinction", guide_shared, ~award, inline = TRUE)
+filter_checkbox("price", "Price", guide_shared, ~price, inline = TRUE)
+```
+:::
+::: {.filter-panel}
+```{r}
+filter_checkbox("veg", "Vegetarian", guide_shared, ~vegetarian, inline = TRUE)
+filter_checkbox("vegan", "Vegan", guide_shared, ~vegan, inline = TRUE)
+filter_checkbox("gf", "Gluten-free", guide_shared, ~gluten_free, inline = TRUE)
+```
+:::
+::: {.filter-panel}
+```{r}
 filter_slider("walk", "Walk to nearest subway (min)", guide_shared, ~walk_min)
 ```
+:::
 
 ```{r}
-pal = colorFactor(palette = "Reds", domain = guide_df$award)
+pal = colorFactor(palette = unname(award_colors), levels = names(award_colors))
 
 guide_shared |>
   leaflet(height = 600) |>
-  addProviderTiles(providers$CartoDB.Positron) |>
+  addProviderTiles(providers$Esri.WorldGrayCanvas) |>
   addCircleMarkers(
     lng = ~longitude,
     lat = ~latitude,
@@ -48,13 +73,27 @@ guide_shared |>
 ```
 
 ```{r}
-hidden_cols = c("website_url", "website_link", "nearby", "popup", "latitude", "longitude")
+show_cols = c("name", "borough", "cuisine", "award", "price", "dietary_tags",
+              "nearest_station", "nearest_train", "walk_min", "address")
+hidden_cols = setdiff(names(guide_df), show_cols)
 
 guide_shared |>
   datatable(
     rownames = FALSE,
+    colnames = c(
+      "Restaurant" = "name",
+      "Borough" = "borough",
+      "Cuisine" = "cuisine",
+      "Michelin distinction" = "award",
+      "Price" = "price",
+      "Dietary options (per Michelin)" = "dietary_tags",
+      "Nearest station" = "nearest_station",
+      "Train" = "nearest_train",
+      "Walk (min)" = "walk_min",
+      "Address" = "address"),
     options = list(
       pageLength = 10,
+      scrollX = TRUE,
       columnDefs = list(list(
         visible = FALSE,
         targets = match(hidden_cols, names(guide_df)) - 1))))
