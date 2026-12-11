@@ -513,6 +513,49 @@ If you want the most options right outside the station, head to lower Manhattan.
 You might notice that 23rd St and 14th St appear twice. That's because NYC has several stations that share a name but are served by different trains, so be sure to check which lines stop there before you head out!
 
 
-## Restaurant Features 
+## Beyond the Menu 
+
+The perfect dining experience is about more than food. Whether you're looking for a romantic outdoor terrace, an extensive wine list, or an intimate chef's counter, restaurant amenities can help you find the right setting for your next meal.
+
+### Restaurant Amenities
+
+Looking for a specific setting? Use the dropdown above the Amenity column to filter by feature, or search for a restaurant to see everything it offers.
+
+```{r}
+michelin_df |> 
+     mutate(
+    `Outdoor dining` = str_detect(facilities_and_services, "Terrace"),
+    `Chef's counter` = str_detect(facilities_and_services, "Counter dining"),
+    `Wine selection` = str_detect(facilities_and_services, "Interesting wine list"),
+    `Great view` = str_detect(facilities_and_services, "Great view"),
+    `Wheelchair access` = str_detect(facilities_and_services, "Wheelchair access"),
+    `Cash only` = str_detect(facilities_and_services, "Cash only|Credit cards not accepted")) |> 
+  pivot_longer(
+    c(`Outdoor dining`, `Chef's counter`, `Wine selection`, `Great view`, `Wheelchair access`, `Cash only`),
+    names_to = "amenity",
+    values_to = "has_amenity") |>
+  filter(has_amenity) |> 
+  mutate(amenity = factor(amenity)) |> 
+  arrange(amenity, name) |> 
+  select(Restaurant = name, Amenity = amenity) |> 
+  DT::datatable(
+    rownames = FALSE,
+    filter = "top",
+    options = list(pageLength = 10))
+```
+
+```{r}
+count_amenity = function(pattern) {
+  michelin_df |> 
+    filter(str_detect(facilities_and_services, pattern)) |> 
+    nrow()
+}
+```
+
+Love dining outdoors? You're in luck! Terraces are the most common amenity on this list, with `r count_amenity("Terrace")` of the city's Michelin-recognized restaurants offering outdoor terrace seating, perfect for a warm summer evening. Wine lovers are well catered to, with `r count_amenity("Interesting wine list")` restaurants noted for their interesting wine lists, while `r count_amenity("Counter dining")` offer counter seating where you can watch the chefs at work. If you're looking to dine with a view, just `r count_amenity("Great view")` restaurants are recognized for their scenic settings, so be sure to book ahead. On the practical side, `r count_amenity("Wheelchair access")` restaurants offer wheelchair access, and `r count_amenity("Cash only|Credit cards not accepted")` are cash-only, something to keep in mind when planning your visit.
+
+### Bringing Your Four-Legged Friend?
+
+<img src="images/dog.jpg" style="width:30%; float:right; margin-left:20px;">
 
 
