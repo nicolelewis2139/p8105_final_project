@@ -139,6 +139,21 @@ its listing, which includes the address and happy hour times.
 }
 </style>
 
+```{r}
+hh_matched |> 
+  arrange(bar) |> 
+  mutate(bar = str_c("<a href='", url, "' target='_blank'>", bar, "</a>")) |> 
+  select(
+    Bar = bar, Neighborhood = neighborhood, Borough = borough,
+    Beer = beer_usd, Wine = wine_usd, Cocktail = cocktail_usd,
+    `Well drink` = well_usd, Seating = seating
+  ) |> 
+  DT::datatable(
+    escape = FALSE, rownames = FALSE, filter = "top",
+    options = list(pageLength = 15)
+  )
+```
+
 ## About This Data
 
 Happy hour prices come from the [YayNYC Happy Hour Index](https://yaynyc.com/nyc-happy-hour-index), which records the cheapest advertised happy hour price per drink type at bars across New York City, taken from each bar's own menu. Prices are listed before tax and tip.
@@ -151,34 +166,32 @@ is cheaper than a menu cocktail, and fewer bars advertise a price for one. Cockt
 
 Not every bar publishes a price for every drink, so coverage varies by drink type:
 
-::: {.stats}
-
-::: {.stat}
-<span class="stat-number">`r nrow(hh_df)`</span>
-<span class="stat-label">Bars in dataset</span>
-:::
-
-::: {.stat}
-<span class="stat-number">`r sum(!is.na(hh_df$beer_usd))`</span>
-<span class="stat-label">Beer prices</span>
-:::
-
-::: {.stat}
-<span class="stat-number">`r sum(!is.na(hh_df$wine_usd))`</span>
-<span class="stat-label">Wine prices</span>
-:::
-
-::: {.stat}
-<span class="stat-number">`r sum(!is.na(hh_df$cocktail_usd))`</span>
-<span class="stat-label">Cocktail prices</span>
-:::
-
-::: {.stat}
-<span class="stat-number">`r sum(!is.na(hh_df$well_usd))`</span>
-<span class="stat-label">Well drink prices</span>
-:::
-
-:::
+```{r, fig.asp = 0.4}
+hh_df |> 
+  summarize(
+    Beer = sum(!is.na(beer_usd)),
+    Wine = sum(!is.na(wine_usd)),
+    Cocktail = sum(!is.na(cocktail_usd)),
+    `Well drink` = sum(!is.na(well_usd))
+  ) |> 
+  pivot_longer(everything(), names_to = "drink", values_to = "bars") |> 
+  mutate(
+    share = bars / nrow(hh_df),
+    drink = fct_reorder(drink, share)
+  ) |> 
+  ggplot(aes(x = share, y = drink)) + 
+  geom_col(fill = "#B3122B") + 
+  geom_text(
+    aes(label = str_c(bars, " bars (", scales::percent(share, accuracy = 1), ")")),
+    hjust = -0.1, size = 3.5, color = "#2B1519"
+  ) + 
+  scale_x_continuous(labels = scales::percent, limits = c(0, 1)) + 
+  labs(
+    title = "Share of the 440 bars that list a price, by drink",
+    x = NULL, y = NULL
+  ) + 
+  theme_minimal()
+```
 
 ## Prices by Borough
 
