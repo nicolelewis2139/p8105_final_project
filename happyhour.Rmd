@@ -80,8 +80,8 @@ at how those prices vary by neighborhood, borough, and whether a bar has outdoor
 .hh-photos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin: 1.5rem 0;
+  gap: 1.5rem;
+  margin: 1.5rem 0 0.5rem;
 }
 .hh-photos figure { margin: 0; }
 .hh-photos img {
@@ -92,9 +92,16 @@ at how those prices vary by neighborhood, borough, and whether a bar has outdoor
   box-shadow: 0 12px 32px rgba(110, 11, 26, 0.10);
 }
 .hh-photos figcaption {
-  margin-top: 0.4rem;
-  font-size: 0.75rem;
+  margin-top: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #2B1519;
+}
+.hh-photos figcaption strong { display: block; }
+.photo-credit {
+  font-size: 0.7rem;
   color: #6F5A5F;
+  margin-bottom: 1.5rem;
 }
 @media (max-width: 767px) {
   .hh-photos { grid-template-columns: 1fr; }
@@ -103,18 +110,20 @@ at how those prices vary by neighborhood, borough, and whether a bar has outdoor
 
 <div class="hh-photos">
   <figure>
-    <img src="images/wil-stewart-UErWoQEoMrc-unsplash.jpg" alt="Happy hour drinks at a bar">
-    <figcaption>Photo by Wil Stewart on <a href="https://unsplash.com/photos/UErWoQEoMrc">Unsplash</a></figcaption>
+    <img src="images/wil-stewart-UErWoQEoMrc-unsplash.jpg" alt="Two beer bottles clinking at sunset">
+    <figcaption><strong>Beer, About Six Dollars</strong>The median happy hour beer costs six dollars in Manhattan, Brooklyn, and Queens.</figcaption>
   </figure>
   <figure>
-    <img src="images/kevin-kelly-PPneSBqfCCU-unsplash.jpg" alt="Happy hour drinks at a bar">
-    <figcaption>Photo by Kevin Kelly on <a href="https://unsplash.com/photos/PPneSBqfCCU">Unsplash</a></figcaption>
+    <img src="images/kevin-kelly-PPneSBqfCCU-unsplash.jpg" alt="Wine being poured into a glass">
+    <figcaption><strong>Wine, About Nine</strong>A glass of wine at happy hour runs nine dollars at the median in Manhattan and Brooklyn.</figcaption>
   </figure>
   <figure>
-    <img src="images/vinicius-amnx-amano-V1zGiNVPumM-unsplash.jpg" alt="Happy hour drinks at a bar">
-    <figcaption>Photo by Vinicius Amnx Amano on <a href="https://unsplash.com/photos/V1zGiNVPumM">Unsplash</a></figcaption>
+    <img src="images/vinicius-amnx-amano-V1zGiNVPumM-unsplash.jpg" alt="A cocktail glass with ice being splashed">
+    <figcaption><strong>Cocktails, About Ten</strong>Ten dollars is the anchor for a happy hour cocktail across most neighborhoods.</figcaption>
   </figure>
 </div>
+
+<p class="photo-credit">Photos by <a href="https://unsplash.com/photos/UErWoQEoMrc">Wil Stewart</a>, <a href="https://unsplash.com/photos/PPneSBqfCCU">Kevin Kelly</a>, and <a href="https://unsplash.com/photos/V1zGiNVPumM">Vinicius Amnx Amano</a> on Unsplash.</p>
 
 ## Find a Bar <span class="bar-emoji">🥂</span>
 
