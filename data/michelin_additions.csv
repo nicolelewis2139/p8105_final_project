@@ -1,0 +1,4 @@
+name,address,location,borough,latitude,longitude,award,price,cuisine,url,website_url,green_star
+Elder,"517 W. 38th St., New York, NY, 10018, USA",Manhattan,Manhattan,40.757573,-73.998106,Selected Restaurants,$$$$,Indian,https://guide.michelin.com/us/en/new-york-state/new-york/restaurant/elder-1253266,,0
+Indienne NYC,"515 W. 38th St., New York, NY, 10018, USA",Manhattan,Manhattan,40.757550,-73.998084,Selected Restaurants,$$$$,Indian,https://guide.michelin.com/us/en/new-york-state/new-york/restaurant/indienne-nyc,,0
+Border Town,"189 Nassau Ave., Brooklyn, NY, 11222, USA",Brooklyn,Brooklyn,40.725615,-73.945579,Selected Restaurants,$$,Mexican,https://guide.michelin.com/us/en/new-york-state/brooklyn/restaurant/border-town,,0

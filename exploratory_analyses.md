@@ -35,15 +35,6 @@ michelin_df =
   )
 ```
 
-    ## Rows: 19985 Columns: 14
-    ## ── Column specification ────────────────────────────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr (10): Name, Address, Location, Price, Cuisine, Url, WebsiteUrl, Award, FacilitiesAndServices, De...
-    ## dbl  (4): Longitude, Latitude, PhoneNumber, GreenStar
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
 Counts
 
 ``` r
@@ -125,16 +116,6 @@ nyc_subway =
   select(station_name, train, entrance_latitude, entrance_longitude) |> 
   distinct()
 ```
-
-    ## Rows: 1868 Columns: 32
-    ## ── Column specification ────────────────────────────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr (22): Division, Line, Station Name, Route1, Route2, Route3, Route4, Route5, Route6, Route7, Entr...
-    ## dbl  (8): Station Latitude, Station Longitude, Route8, Route9, Route10, Route11, Entrance Latitude, ...
-    ## lgl  (2): ADA, Free Crossover
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
 ## Michelin and Subway Data
 

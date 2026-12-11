@@ -10,17 +10,15 @@ navbar:
       menu:
         - text: "Michelin Recognition"
           href: michelin.html
-        - text: "Dietary Restrictions"
-          href: dietary.html
+        - text: "Cuisine & Dining"
+          href: cuisine.html
         - text: "Happy Hour"
           href: happyhour.html
+        - text: "Dietary Restrictions"
+          href: dietary.html
     - text: "Report"
       href: report.html
-    - text: "Cuisine & Dining"
-      href: cuisine.html
   right:
-    - text: "About"
-      href: about.html
     - icon: fa-github fa-lg
       href: https://github.com/nicolelewis2139/p8105_final_project/
 output:
