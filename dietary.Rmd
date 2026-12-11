@@ -1,8 +1,10 @@
 ---
 title: "Dietary Restrictions"
-author: "Meher Walia"
-date: "2026-12-10"
-output: html_document
+output: 
+  html_document:
+     toc: true
+     toc_float: true
+     code_folding: hide
 ---
 <style>
 h1.title { margin-bottom: 1.5rem !important; }
@@ -10,9 +12,7 @@ h1.title { margin-bottom: 1.5rem !important; }
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
-```
 
-```{r}
 library(tidyverse)
 library(geosphere)
 library(leaflet)
@@ -30,6 +30,7 @@ knitr::opts_chunk$set(
 
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
+
 
 ```{r}
 diet_labels = c(
@@ -64,7 +65,7 @@ pct = function(x) round(100 * mean(x))
 
 Finding a restaurant that fits your diet can be a hard endeavor. This page looks at the dietary tags listed on the Michelin Guide website, collected by hand for `r nrow(michelin_df)` restaurants across NYC. A missing tag means none was listed. With this information, diners can see if NYC's Michelin-recognized restaurants can accommodate their dietary needs, and how those options vary by borough and Michelin status.
 
-## Distribution of each option
+## Distribution of Each Option
 
 ```{r}
 diet_overall =
