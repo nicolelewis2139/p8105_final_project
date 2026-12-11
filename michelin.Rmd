@@ -431,3 +431,88 @@ The pattern is hard to miss. Climb from one star to three and the average score 
 At the other end, Bib Gourmands score just `r mean_bib`, the lowest of any distinction and right around `$$`, which is exactly what the award promises: great food without the hefty price. Selected Restaurants land in the middle at `r mean_selected`, but they're the wildcards of the guide, with options at every price level from `$` to `$$$$`. 
 
 
+## Michelin by Subway
+
+You don't need a car to explore NYC's Michelin dining scene. Whether you're planning a special evening out or grabbing dinner after work, knowing which restaurants are within walking distance of a subway station can make planning your next meal easier.
+
+
+**How Accessible Are Michelin Restaurants?**
+
+```{r subway_numbers}
+nearest_df = 
+  walk_df |> 
+  group_by(name, address) |> 
+  summarize(nearest_min = min(walk_min)) |> 
+  ungroup()
+
+n_within_5 = 
+  nearest_df |> 
+  filter(nearest_min <= 5) |> 
+  nrow()
+
+n_within_10 = nrow(nearest_df)
+
+pct_within_5 = round(n_within_5 / n_total * 100)
+pct_within_10 = round(n_within_10 / n_total * 100)
+```
+
+<div style="display: flex; gap: 12px; margin: 20px 0;">
+<div style="flex: 1; border: 1px solid #ddd; border-radius: 12px; padding: 16px;">
+<div style="font-size: 2em; font-weight: bold; color: #A3262A;">`r pct_within_5`%</div>
+<div style="color: #666;">Within a 5-minute walk of a subway station</div>
+</div>
+<div style="flex: 1; border: 1px solid #ddd; border-radius: 12px; padding: 16px;">
+<div style="font-size: 2em; font-weight: bold; color: #A3262A;">`r pct_within_10`%</div>
+<div style="color: #666;">Within a 10-minute walk of a subway station</div>
+</div>
+</div>
+
+Getting to a Michelin meal by subway is easy. `r n_within_5` of the city's `r n_total` Michelin-recognized restaurants are within a 5-minute walk of a subway entrance, and `r n_within_10` are within 10 minutes. Only `r n_total - n_within_10` fall outside a 10-minute walk, including all three on Staten Island, which isn't served by the subway.
+
+**Which Subway Stations Offer the Most Dining Options?**
+
+Some subway stations put dozens of Michelin-recognized restaurants within easy reach. Discover which stations offer the most dining options within an estimated five-minute walk, and which trains will get you there.
+
+```{r}
+top_stations_df = 
+  station_train_df |> 
+  filter(walk_min <= 5) |> 
+  group_by(station_name, train) |> 
+  summarize(n = n_distinct(name, address)) |> 
+  group_by(station_name, n) |> 
+  summarize(trains = str_c(sort(train), collapse = " ")) |> 
+  ungroup() |> 
+  mutate(station = str_c(station_name, " (", trains, ")")) |> 
+  filter(min_rank(desc(n)) < 11) |> 
+  mutate(station = fct_reorder(station, n))
+
+station_plot = 
+  top_stations_df |> 
+  ggplot(aes(x = n, y = station, fill = station,
+             text = str_c(station_name, 
+                          "\nTrains: ", trains, 
+                          "\nRestaurants within 5 min: ", n))) + 
+  geom_col() + 
+  scale_y_discrete(labels = function(x) str_remove(x, " \\(.*\\)")) + 
+  viridis::scale_fill_viridis(discrete = TRUE) + 
+  labs(
+    title = "Top 10 Subway Stations for Michelin Dining",
+    x = "Number of michelin restaurants within a 5-minute walk",
+    y = "Subway station") + 
+  theme_minimal() + 
+  theme(legend.position = "none")
+
+ggplotly(station_plot, tooltip = "text") |> 
+  layout(hoverlabel = list(align = "left"))
+```
+
+Each bar shows how many Michelin-recognized restaurants are within an estimated five-minute walk of a subway station. Hover over a bar to see which trains stop there.
+
+If you want the most options right outside the station, head to lower Manhattan. Every station in the top 10 is in Manhattan, and most sit between Midtown and the Lower East Side, where Michelin restaurants are most densely packed. The 23rd St station on the N and R trains leads, with 19 Michelin restaurants within a five-minute walk in the Flatiron area. West 4th St (18) in Greenwich Village and 2nd Av (17) on the Lower East Side follow close behind. West 4th St is especially convenient, since seven train lines (A, B, C, D, E, F and M) stop there.
+
+You might notice that 23rd St and 14th St appear twice. That's because NYC has several stations that share a name but are served by different trains, so be sure to check which lines stop there before you head out!
+
+
+## Restaurant Features 
+
+
