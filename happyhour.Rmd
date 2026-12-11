@@ -6,11 +6,7 @@ output:
     toc_float: true
     code_folding: hide
 ---
-<style>
-#header { margin-bottom: 0 !important; }
-h1.title { margin-bottom: 0 !important; }
-h1.title + * { margin-top: 0 !important; }
-</style>
+
 ```{r setup, include = FALSE}
 library(tidyverse)
 library(DT)
@@ -27,19 +23,19 @@ knitr::opts_chunk$set(
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
 
-```{r}
+```{r}, include = FALSE}
 hh_df = 
   read_csv("./data/nyc_happy_hour_index.csv", skip = 1) |> 
   janitor::clean_names()
 ```
 
-```{r}
+```{r}, include = FALSE}
 hh_main =
   hh_df |>
   filter(borough %in% c("Manhattan", "Brooklyn", "Queens"))
 ```
 
-```{r}
+```{r}, include = FALSE}
 dining_df = 
   read_csv("./data/dining_out_nyc.csv") |> 
   janitor::clean_names()
@@ -72,6 +68,7 @@ hh_matched =
 
 n_outdoor = sum(hh_matched$matched)
 ```
+
 New York has thousands of happy hours and no central place that lists what they cost. 
 This page collects published happy hour prices for `r nrow(hh_df)` bars across the city, and looks 
 at how those prices vary by neighborhood, borough, and whether a bar has outdoor seating.
