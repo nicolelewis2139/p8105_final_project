@@ -1,0 +1,124 @@
+---
+title: "Michelin Recognition"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(geosphere)
+library(leaflet)
+library(plotly)
+
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE
+)
+```
+
+<img src="images/michelin.png" style="width:30%; float:right; margin-left:20px;">
+
+## Why Michelin?
+
+The Michelin Guide began in 1900 as a free travel handbook created by the French tire company Michelin, providing motorists with maps, hotel recommendations, and places to eat and refuel. The idea was simple: by encouraging people to explore new destinations and drive more, Michelin could increase the demand for tires. Over a century later, a Michelin star has become one of the most prestigious honours a restaurant can earn.
+
+First introduced in 1926, Michelin Stars are awarded by anonymous inspectors who evaluate restaurants based on five universal criteria: the quality of ingredients, harmony of flavours, mastery of techniques, the chef's personality as expressed through the cuisine, and consistency across the menu and over time.
+
+### Understanding Michelin Distinctions 
+
+The guide recognizes restaurants across a range of cuisines, price points, and dining styles through several distinctions:
+
+- **3 Stars**: The highest award, recognizing exceptional cuisine that elevates cooking to an art form. Worth a special journey.
+- **2 Stars**: Excellent cooking, characterized by refined and expertly crafted dishes that showcase the chef's personality and talent. Worth a detour.
+- **1 Star**: High-quality cooking, featuring top-quality ingredients, distinctive flavours, and consistently well-prepared dishes. Worth a stop.
+- **Bib Gourmand**: Restaurants offering great food at a good value
+- **Selected Restaurants**: Restaurants recommended by Michelin inspectors but not yet at the level of a Star or Bib Gourmand distinction 
+
+## Exploring Michelin in New York City
+
+New York was the first American city to get its own Michelin Guide, in 2005. From neighbourhood favourites to world-renowned fine-dining establishments, the city's Michelin-recognized restaurants reflect the diversity of its culinary landscape. In 2025, the guide recognizes **355** restaurants across the five boroughs. But where are they concentrated? What cuisines do they serve? How affordable are they, and how easy are they to reach by subway?
+
+In this section, we explore these questions to help you find Michelin dining that suits your tastes, budget, and location.
+
+
+### About the Data 
+
+Our restaurant data reflect the **2025 MICHELIN Guide New York City** selection. To see how easy each restaurant is to reach, we matched it to nearby subway stations using NYC subway entrance locations. Want the details? Click **Show** to see the code, or read the full [Report](report.html).
+
+```{r import_clean_michelin}
+michelin_df = 
+  read_csv("data/michelin_my_maps.csv") |> 
+  janitor::clean_names() |> 
+  filter(str_detect(location, "NY, USA")) |> 
+  mutate(location = str_remove(location, ", NY, USA"),
+         location = replace_values(location, "New York" ~ "Manhattan"),
+         phone_number = as.character(phone_number))|> 
+  filter(
+    location %in% c(
+      "Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island",
+      "Astoria", "Long Island City", "Woodside", "Ridgewood")) |> 
+  mutate(
+    borough = replace_values(
+      location, 
+      c("Astoria", "Long Island City", "Woodside", "Ridgewood") ~ "Queens")) |> 
+  select(name, address, location, borough, longitude, latitude, everything()) |>
+  mutate(
+    award = factor(award, levels = c("Selected Restaurants", "Bib Gourmand", "1 Star", "2 Stars", "3 Stars")),
+    price = factor(price, levels = c("$", "$$", "$$$", "$$$$"))
+  )
+```
+
+```{r import_clean_subway}
+nyc_subway = 
+  read_csv("data/nyc_transit.csv") |> 
+  janitor::clean_names() |> 
+  filter(entry == "YES") |> 
+  mutate(across(route1:route11, as.character)) |> 
+  pivot_longer(
+    route1:route11,
+    names_to = "route_num",
+    names_prefix = "route",
+    values_to = "train",
+    values_drop_na = TRUE) |> 
+  mutate(
+    train = str_to_upper(str_trim(train)),
+    train = replace_values(train, "GS" ~ "S")) |> 
+  select(station_name, train, entrance_latitude, entrance_longitude) |> 
+  distinct()
+```
+
+```{r subway_distance_df}
+
+# Walk time from each restaurant to every subway entrance; keep those within 10 min
+
+walk_df = 
+  michelin_df |> 
+  select(name, address, latitude, longitude) |> 
+  cross_join(nyc_subway) |> 
+  mutate(
+    dist_m = distHaversine(
+      cbind(longitude, latitude), 
+      cbind(entrance_longitude, entrance_latitude)),
+    walk_min = round(dist_m * 1.3 / 80)) |> 
+  filter(walk_min <= 10)
+  
+# One row per restaurant + station + train (closest entrance)
+station_train_df = 
+  walk_df |> 
+  group_by(name, address, station_name, train) |> 
+  summarize(walk_min = min(walk_min)) |> 
+  ungroup()
+```
+
+```{r full_michelin_df}
+michelin_full_df = 
+  michelin_df |> 
+  left_join(station_train_df, by = c("name", "address"))
+```
+
+
+
+
