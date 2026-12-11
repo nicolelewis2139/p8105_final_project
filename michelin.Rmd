@@ -558,4 +558,42 @@ Love dining outdoors? You're in luck! Terraces are the most common amenity on th
 
 <img src="images/dog.jpg" style="width:30%; float:right; margin-left:20px;">
 
+Planning a meal out with your furry companion? Of NYC's Michelin-recognized restaurants, `r count_amenity("Pets allowed")` are listed as pet-friendly, with `r count_amenity("Pets allowed everywhere")` welcoming pets throughout the restaurant and `r count_amenity("Pets allowed only in outdoor")` allowing them in outdoor areas only.
+
+Explore the interactive map below to find Michelin-recognized restaurants where you can dine with your furry friend. Hover over each restaurant to view its name, cuisine, price range, and pet policy. Click on the categories in the legend to customize your search based on whether pets are welcome everywhere, outdoors only, or not permitted.
+
+```{r}
+pet_df = 
+  michelin_df |> 
+  filter(str_detect(facilities_and_services, "Pets")) |> 
+  mutate(
+    pet_policy = case_when(
+      str_detect(facilities_and_services, "Pets allowed everywhere") ~ "Pets allowed everywhere",
+      str_detect(facilities_and_services, "Pets allowed only in outdoor") ~ "Pets allowed outdoors only",
+      str_detect(facilities_and_services, "Pets not allowed") ~ "Pets not allowed"),
+    pet_policy = fct_relevel(pet_policy, "Pets allowed everywhere", "Pets allowed outdoors only", "Pets not allowed"),
+    text_label = str_c("<b>", name, "</b>\n", cuisine, " · ", price, "\n", pet_policy))
+
+pet_df |> 
+  plot_ly(
+    lat = ~latitude, lon = ~longitude,
+    type = "scattermapbox", mode = "markers",
+    color = ~pet_policy, colors = c("#2E8B57", "#F0A500", "#C0392B"),
+    text = ~text_label, hoverinfo = "text",
+    marker = list(size = 10, opacity = 0.85)) |> 
+  layout(
+    title = "Pet Policies at NYC Michelin Restaurants",
+    mapbox = list(
+      style = "white-bg",
+      zoom = 10.5,
+      center = list(lat = 40.73, lon = -73.97),
+      layers = list(list(
+        below = "traces",
+        sourcetype = "raster",
+        source = list("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")))))
+```
+*Note: Pet policies may change, so we recommend confirming directly with the restaurant before your visit.*
+
+While `r count_amenity("Pets not allowed")` restaurants explicitly state that pets are not allowed, another `r n_total - count_amenity("Pets allowed") - count_amenity("Pets not allowed")` do not specify a pet policy in their Michelin listing. If you're planning to bring your four-legged friend along, it's worth confirming the restaurant's pet policy before your visit.
+
 
