@@ -5,31 +5,24 @@ output: html_document
 
 ```{r setup, include=FALSE}
 library(tidyverse)
-library(plotly)
-library(leaflet)
-library(geosphere)
-library(dplyr)
 
 knitr::opts_chunk$set(
   echo = FALSE,
   warning = FALSE,
   message = FALSE
 )
-
 ```
-
-# Explore NYC Dining
-
-New York City has an enormous and diverse restaurant landscape. This page explores how cuisine, price, ratings, location, seating options, and subway accessibility can help diners identify restaurants that fit their preferences.
+New York City has an enormous and diverse restaurant landscape. This page explores how cuisine, price, ratings, and location can help diners identify restaurants that fit their preferences. Data include all food establishments inspected by the city, including cafés and bakeries.
 
 ### Browse NYC Restaurants
 
 Use the search bar and column filters below to browse restaurants by name, borough, cuisine, ZIP code, and address.
 
 ```{r restaurant_data}
-nyc_restaurants <- readr::read_rds("data/clean/nyc_restaurants.rds")
+nyc_restaurants = readr::read_rds("data/clean/nyc_restaurants.rds") |>
+  filter(boro != "0")
 
-restaurant_preview <- nyc_restaurants |>
+restaurant_preview = nyc_restaurants |>
   transmute(
     Restaurant = dba,
     Borough = boro,
@@ -37,8 +30,7 @@ restaurant_preview <- nyc_restaurants |>
     `ZIP Code` = zipcode,
     Address = address
   ) |>
-  filter(!is.na(Restaurant)) |>
-  slice_head(n = 50)
+  filter(!is.na(Restaurant))
 
 DT::datatable(
   restaurant_preview,
@@ -70,7 +62,7 @@ cuisine_summary |>
       y = n
     )
   ) +
-  geom_col() +
+  geom_col(fill = "#B3122B") +
   coord_flip() +
   labs(
     title = "Most Common Restaurant Cuisines in NYC",
@@ -95,7 +87,7 @@ borough_summary |>
       y = n
     )
   ) +
-  geom_col() +
+  geom_col(fill = "#B3122B") +
   coord_flip() +
   labs(
     title = "Number of Restaurants by NYC Borough",
@@ -109,32 +101,37 @@ Restaurant density is highest in Manhattan, followed by Brooklyn and Queens, whi
 ## Cuisine by Borough
 
 ```{r cuisine_borough_plot}
-cuisine_borough =
+cuisine_share =
   nyc_restaurants |>
-  filter(
-    !is.na(boro),
-    boro != "0",
-    !is.na(cuisine_description)
-  ) |>
+  filter(boro != "0") |>
   count(boro, cuisine_description) |>
   group_by(boro) |>
-  slice_max(n, n = 5, with_ties = FALSE) |>
+  mutate(share = n / sum(n)) |>
   ungroup()
 
-cuisine_borough |>
-  ggplot(
-    aes(
-      x = boro,
-      y = reorder(cuisine_description, n),
-      fill = n
-    )
-  ) +
-  geom_tile() +
+top_cuisines =
+  cuisine_share |>
+  group_by(boro) |>
+  slice_max(share, n = 5, with_ties = FALSE) |>
+  pull(cuisine_description) |>
+  unique()
+
+cuisine_share |>
+  filter(cuisine_description %in% top_cuisines) |>
+  complete(boro, cuisine_description, fill = list(n = 0, share = 0)) |>
+  ggplot(aes(x = boro, y = fct_reorder(cuisine_description, share), fill = share)) +
+  geom_tile(color = "white") +
+  geom_text(
+    aes(label = scales::percent(share, accuracy = 0.1), color = share > 0.15),
+    size = 3) +
+  scale_fill_gradient(low = "#FBEFF2", high = "#6E0B1A", labels = scales::percent) +
+  scale_color_manual(values = c(`TRUE` = "white", `FALSE` = "#2B1519"), guide = "none") +
   labs(
     title = "Most Common Cuisines Across NYC Boroughs",
-    x = "Borough",
-    y = "Cuisine",
-    fill = "Restaurants"
+    subtitle = "Share of each borough's food establishments",
+    x = NULL,
+    y = NULL,
+    fill = "Share"
   ) +
   theme_minimal()
 ```
@@ -143,32 +140,28 @@ Cuisine patterns vary across boroughs, although American cuisine appears among t
 ## Ratings and Prices
 
 ```{r ratings_price_data}
-google_file =
-  list.files(
-    "data",
-    pattern = "google_maps",
-    full.names = TRUE
-  )[1]
+# NYC ZIP codes and their boroughs taken from DOHMH inspection data
+zip_boro =
+  nyc_restaurants |>
+  filter(boro != "0", !is.na(zipcode)) |>
+  count(zipcode, boro) |>
+  group_by(zipcode) |>
+  slice_max(n, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  transmute(zip = str_sub(as.character(zipcode), 1, 5), borough = boro)
 
 google_restaurants =
-  readr::read_csv(
-    google_file,
-    show_col_types = FALSE
-  ) |>
+  read_csv("data/google_maps_restaurants_clean.csv", show_col_types = FALSE) |>
   janitor::clean_names() |>
-  select(
-    name,
-    rating,
-    rating_count,
-    price_category,
-    address
-  ) |>
-filter(stringr::str_detect(address, ", NY\\s"))
+  mutate(zip = str_extract(address, "\\d{5}(?=(-\\d{4})?\\D*$)")) |>
+  inner_join(zip_boro, by = "zip") |>
+  select(name, borough, rating, rating_count, price_category, address)
 
 DT::datatable(
   google_restaurants |>
     rename(
       Restaurant = name,
+      Borough = borough,
       Rating = rating,
       `Number of Ratings` = rating_count,
       `Price Category` = price_category,
@@ -193,7 +186,8 @@ google_restaurants |>
   filter(!is.na(rating)) |>
   ggplot(aes(x = rating)) +
   geom_histogram(
-    binwidth = 0.2
+    binwidth = 0.2,
+    fill = "#B3122B"
   ) +
   labs(
     title = "Distribution of NYC Restaurant Ratings",
@@ -209,39 +203,31 @@ Restaurant ratings are concentrated toward the higher end of the scale, with mos
 ```{r rating_price_plot}
 rating_by_price =
   google_restaurants |>
-  filter(
-    !is.na(rating),
-    !is.na(price_category),
-    price_category %in% 1:4
-  ) |>
+  filter(!is.na(rating), price_category %in% 1:4) |>
   mutate(
     price_label = factor(
       price_category,
       levels = c(1, 2, 3, 4),
-      labels = c("$", "$$", "$$$", "$$$$")
-    )
-  ) |>
+      labels = c("$", "$$", "$$$", "$$$$"))) |>
   group_by(price_label) |>
   summarise(
-    average_rating = mean(rating, na.rm = TRUE),
+    average_rating = mean(rating),
+    se = sd(rating) / sqrt(n()),
     restaurants = n(),
-    .groups = "drop"
-  )
+    .groups = "drop") |>
+  mutate(
+    lower = average_rating - 1.96 * se,
+    upper = average_rating + 1.96 * se)
 
 rating_by_price |>
-  ggplot(
-    aes(
-      x = price_label,
-      y = average_rating
-    )
-  ) +
-  geom_col() +
-  scale_y_continuous(
-    limits = c(0, 5),
-    breaks = 0:5
-  ) +
+  ggplot(aes(x = price_label, y = average_rating)) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.15, color = "#6E0B1A") +
+  geom_point(size = 3, color = "#B3122B") +
+  geom_text(aes(y = upper, label = str_c("n = ", scales::comma(restaurants))),
+            vjust = -0.8, size = 3, color = "#6F5A5F") +
   labs(
     title = "Average Restaurant Rating by Price Category",
+    subtitle = "Mean Google rating with 95% confidence interval",
     x = "Price Category",
     y = "Average Rating"
   ) +
@@ -273,7 +259,7 @@ price_summary |>
       y = n
     )
   ) +
-  geom_col() +
+  geom_col(fill = "#B3122B") +
   labs(
     title = "Number of NYC Restaurants by Price Category",
     x = "Price Category",
@@ -287,6 +273,3 @@ price_summary |>
 - Manhattan contains the largest share of restaurants in the dataset, with Brooklyn and Queens also accounting for substantial portions of NYC's restaurant landscape.
 - Restaurant ratings are generally high, with most rated restaurants clustering above 4 stars.
 - Higher price categories are associated with slightly higher average ratings, although the difference is relatively small.
-
-
-

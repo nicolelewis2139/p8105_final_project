@@ -15,5 +15,124 @@ library(geosphere)
 library(leaflet)
 library(plotly)
 library(DT)
+
+knitr::opts_chunk$set(echo = TRUE, message = FALSE)
 ```
+
+```{r}
+diet_labels = c(
+  vegetarian_options = "Vegetarian options",
+  vegan_options = "Vegan options",
+  gluten_free_options = "Gluten-free options",
+  halal_options = "Halal options",
+  kosher_options = "Kosher options",
+  vegetarian_menu = "Vegetarian menu"
+)
+
+michelin_df = read_rds("data/clean/michelin_nyc.rds")
+
+diet_long =
+  michelin_df |>
+  select(name, borough, cuisine, price, award, all_of(names(diet_labels))) |>
+  pivot_longer(vegetarian_options:vegetarian_menu, names_to = "diet", values_to = "listed") |>
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels))
+
+n_none = sum(rowSums(michelin_df[names(diet_labels)]) == 0)
+```
+
+We use the dietary tags listed on the Michelin Guide website, collected by hand for `r nrow(michelin_df)` restaurants. A missing tag means none was listed. With this information, diners can see if NYC's Michelin-recognized restaurants can accomodate their dietary needs.
+
+## Distribution of each option
+
+```{r}
+diet_overall =
+diet_long |>
+  group_by(diet) |>
+  summarise(n = sum(listed), percent = 100 * mean(listed)) |>
+  mutate(diet = fct_reorder(diet, percent))
+
+diet_overall |>
+  ggplot(aes(x = percent , y = diet)) +
+  geom_col(fill = "#B3122B") +
+  geom_text(aes(label = str_c(n, " (", round(percent), "%)")), hjust = -0.1) + scale_x_continuous(limits = c(0, 80)) +
+  labs(
+    title = "Dietary Options Listed for Michelin Restaurants",
+    x = "Percent of restaurants",
+    y = NULL
+  )
+```
+Vegetarian options are the most widely listed for Michelin recognized restaurants, at 62%. This is followed by vegan (42%) and gluten-free (38%) options. Halal and kosher options are much less common at 10% and 8%, respectively.
+
+## Options by Borough
+```{r}
+diet_boroguh =
+  diet_long |>
+  filter(diet %in% c("Vegetarian options", "Vegan options", "Gluten-free options", "Halal options", "Kosker options")) |>
+  group_by(borough, diet) |>
+  summarize(n_restraunts = n(), percent = round(100* mean(listed)), .groups = "drop") |>
+  mutate(
+    borough = fct_reorder(borough, n_restraunts, .desc = TRUE),
+    text_label = str_c(borough, ":", percent, "% of", n_restraunts, "restaurants")
+  )
+
+diet_boroguh |>
+  plot_ly(
+    x = ~diet, y = ~percent, color = ~borough, text = ~text_label, type = "bar", colors = "viridis", hoverinfo = "text") |>
+  layout(
+    barmode = "group",
+    title = "Dietary options by Borough",
+    xaxis = list(title = ""),
+    yaxis = list(title = "Percent of restaurants")
+  )
+```
+
+```{r}
+michelin_df |>
+  group_by(Borough = borough) |>
+  summarize(
+    Restaurants = n(),
+    `Vegetarian (%)` = round(100 * mean(vegetarian_options)),
+    `Vegan (%)` = round(100 * mean(vegan_options)),
+    `Gluten-free (%)` = round(100 * mean(gluten_free_options)),
+    `Halal (%)` = round(100 * mean(halal_options)),
+    `Kosher (%)` = round(100 * mean(kosher_options))) |>
+  arrange(desc(Restaurants))
+```
+
+Although, as we have shown, Manhattan has the highest number of restaurants by NYC borough, Brooklyn and the Bronx have a wider variety of dietary options. This makes these boroughs a great choice for diners looking for restaurant that can satisfy their dietary needs. 
+
+## Options by Michelin Restaurants
+
+```{r}
+diet_long |>
+  filter(diet %in% c("Vegetarian options", "Vegan options", "Gluten-free options", "Halal options", "Kosker options")) |>
+  group_by(award, diet) |>
+  summarize(percent = 100 * mean(listed), .groups = "drop") |>
+  ggplot(aes(x = award, y = percent, fill = diet)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Dietary Options by Michelin Status",
+    x = NULL,
+    y = "Percent of Restaurants",
+    fill = NULL) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1)
+  )
+```
+When looking at the distribution of dietary options by Michelin status, vegetarian and vegan options are the most common dietary options among restaurants. 1 star restaurants have the lowest percentage of dietary options, and the least common option among all michelin restaurants are halal options. 
+
+## Find a Restaurant
+
+Search for restaurants by name or cuisine. Alternatively, use the filters above each column
+
+```{r}
+michelin_df |>
+  mutate(across(all_of(names(diet_labels)),
+                \(x) factor(if_else(x == 1, "Yes", "No"), levels = c("Yes", "No")))) |>
+  select(
+    Restaurant = name, Borough = borough, Cuisine = cuisine, Price = price, Award = award, all_of(setNames(names(diet_labels), diet_labels))
+  ) |>
+  datatable(filter = "top", rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
+```
+
+
 

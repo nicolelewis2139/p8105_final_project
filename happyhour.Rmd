@@ -4,6 +4,7 @@ output:
   html_document:
     toc: true
     toc_float: true
+    code_folding: hide
 ---
 
 ```{r setup, include = FALSE}
@@ -11,7 +12,7 @@ library(tidyverse)
 library(DT)
 
 knitr::opts_chunk$set(
-  echo = FALSE,
+  echo = TRUE,
   message = FALSE,
   warning = FALSE,
   fig.width = 8,
@@ -154,14 +155,19 @@ hh_main |>
   ungroup() |> 
   mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |> 
   ggplot(aes(x = neighborhood, y = cocktail_usd)) + 
-  geom_boxplot() + 
+  geom_boxplot(
+    fill = "#F5C6D2",
+    color = "#6E0B1A",
+    outlier.color = "#B3122B"
+  ) + 
   coord_flip() + 
   labs(
     title = "Happy hour cocktail prices by neighborhood",
     x = NULL,
     y = "Price (USD)",
     caption = "Neighborhoods with at least five listed cocktail prices"
-  )
+  ) +
+  theme_minimal()
 ```
 
 Ten dollars is the anchor. It is the median cocktail price in most neighborhoods on this chart, and the spread of medians across the whole city runs only from about nine dollars to twelve. The more striking pattern is how much prices vary *within* a neighborhood: a single neighborhood routinely spans six dollars to fourteen, a wider range than separates the cheapest neighborhood from the priciest. Where you drink in a neighborhood matters more than which neighborhood you pick. Tribeca and Union Square sit at the low end, Park Slope and the Lower East Side at the high end, and the Lower East Side also holds the single steepest happy hour cocktail in the data at twenty dollars.
