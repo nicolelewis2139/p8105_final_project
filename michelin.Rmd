@@ -22,15 +22,15 @@ knitr::opts_chunk$set(
 )
 ```
 
-<img src="images/michelin.png" style="width:30%; float:right; margin-left:20px;">
+<img src="images/michelin.png" style="width:100%; margin-bottom:20px">
 
-## Why Michelin?
+# Why Michelin?
 
 The Michelin Guide began in 1900 as a free travel handbook created by the French tire company Michelin, providing motorists with maps, hotel recommendations, and places to eat and refuel. The idea was simple: by encouraging people to explore new destinations and drive more, Michelin could increase the demand for tires. Over a century later, a Michelin star has become one of the most prestigious honours a restaurant can earn.
 
 First introduced in 1926, Michelin Stars are awarded by anonymous inspectors who evaluate restaurants based on five universal criteria: the quality of ingredients, harmony of flavours, mastery of techniques, the chef's personality as expressed through the cuisine, and consistency across the menu and over time.
 
-### Understanding Michelin Distinctions 
+## Understanding Michelin Distinctions 
 
 The guide recognizes restaurants across a range of cuisines, price points, and dining styles through several distinctions:
 
@@ -39,8 +39,6 @@ The guide recognizes restaurants across a range of cuisines, price points, and d
 - **1 Star**: High-quality cooking, featuring top-quality ingredients, distinctive flavours, and consistently well-prepared dishes. Worth a stop.
 - **Bib Gourmand**: Restaurants offering great food at a good value
 - **Selected Restaurants**: Restaurants recommended by Michelin inspectors but not yet at the level of a Star or Bib Gourmand distinction 
-
-
 
 # Exploring Michelin in New York City
 
@@ -125,9 +123,9 @@ michelin_full_df =
   left_join(station_train_df, by = c("name", "address"))
 ```
 
-## Overview 
+## NYC's Michelin Dining Landscape 
 
-### Michelin at a Glance
+### Michelin Distinctions in NYC
 
 NYC's 2025 Michelin Guide recognizes 355 restaurants, ranging from neighbourhood favourites to some of the world's most celebrated dining establishments.
 
@@ -178,7 +176,35 @@ michelin_df |>
 
 Of the 355 Michelin-recognized restaurants in NYC, 69 hold at least one Michelin Star, while 76 have earned a Bib Gourmand distinction. The majority (210 restaurants, or 59%) are Selected Restaurants, highlighting that Michelin dining extends well beyond its prestigious starred establishments.
 
-### Where are Michelin restaurants in NYC?
+### NYC's 3-Star Restaurants
+
+Planning a special occasion? Only five restaurants in NYC hold Michelin's highest distinction, all of them located in Manhattan. Click a photo to explore each restaurant's Michelin Guide page.
+
+```{r}
+three_star_df = 
+  michelin_df |> 
+  filter(award == "3 Stars") |> 
+  arrange(name) |> 
+  mutate(
+    name = str_replace(name, " New York", ""),
+    img = str_c("images/", str_replace_all(str_to_lower(name), " ", "_"), ".png"),
+    price_label = str_replace_all(price, "\\$", "\\\\$"))
+```
+
+::: {.no-lines}
+| <a href="`r pull(three_star_df, url)[1]`"><img src="`r pull(three_star_df, img)[1]`" style="width:100%"></a> | <a href="`r pull(three_star_df, url)[2]`"><img src="`r pull(three_star_df, img)[2]`" style="width:100%"></a> | <a href="`r pull(three_star_df, url)[3]`"><img src="`r pull(three_star_df, img)[3]`" style="width:100%"></a> |
+|:-:|:-:|:-:|
+| **`r pull(three_star_df, name)[1]`** <br> `r pull(three_star_df, cuisine)[1]` · <code>`r pull(three_star_df, price_label)[1]`</code> | **`r pull(three_star_df, name)[2]`** <br> `r pull(three_star_df, cuisine)[2]` · <code>`r pull(three_star_df, price_label)[2]`</code> | **`r pull(three_star_df, name)[3]`** <br> `r pull(three_star_df, cuisine)[3]` · <code>`r pull(three_star_df, price_label)[3]`</code> |
+| <a href="`r pull(three_star_df, url)[4]`"><img src="`r pull(three_star_df, img)[4]`" style="width:100%"></a> | <a href="`r pull(three_star_df, url)[5]`"><img src="`r pull(three_star_df, img)[5]`" style="width:100%"></a> | |
+| **`r pull(three_star_df, name)[4]`** <br> `r pull(three_star_df, cuisine)[4]` · <code>`r pull(three_star_df, price_label)[4]`</code> | **`r pull(three_star_df, name)[5]`** <br> `r pull(three_star_df, cuisine)[5]` · <code>`r pull(three_star_df, price_label)[5]`</code> | |
+:::
+
+<style>
+.no-lines td, .no-lines th, .no-lines tr { border: none !important; }
+</style>
+
+
+### Explore NYC's Michelin Restaurants
 
 ```{r}
 # each restaurant's 3 closest stations, with their trains
@@ -220,6 +246,8 @@ map_df |>
     hoverinfo = "text",
     height = 600) |> 
   layout(
+    title = "Michelin-Recognized Restaurants Across NYC",
+    margin = list(t = 60),
     mapbox = list(
       style = "white-bg",
       zoom = 10.3,
@@ -257,46 +285,11 @@ ggplotly(borough_plot, tooltip = "text")
 
 Manhattan is the center of Michelin dining in New York, home to 71% of the city's Michelin-recognized restaurants (252 of 355) and 62 of its 69 starred restaurants. Brooklyn is a distant second with 74 restaurants. However, if you're looking for good value, Brooklyn and Queens are worth exploring. Bib Gourmands make up 30% of Brooklyn's Michelin selection and just over half of Queens' (11 of 21), compared with 17% in Manhattan. Meanwhile, all Michelin-recognized restaurants in the Bronx (5) and Staten Island (3) fall under the Selected Restaurants category, with neither borough home to a starred or Bib Gourmand restaurant.
 
-
-### The Best of the Best: NYC's 3-Star Restaurants
-
-Planning a special occasion? Only five restaurants in NYC hold Michelin's highest distinction, all of them located in Manhattan. Click a photo to explore each restaurant's Michelin Guide page.
-
-```{r}
-three_star_df = 
-  michelin_df |> 
-  filter(award == "3 Stars") |> 
-  arrange(name) |> 
-  mutate(
-    name = str_remove(name, " New York"),
-    img = str_c("images/", janitor::make_clean_names(name), ".png"),
-    price = str_replace_all(as.character(price), "\\$", "\\\\$"))
-
-ts_name = pull(three_star_df, name)
-ts_cuisine = pull(three_star_df, cuisine)
-ts_price = pull(three_star_df, price)
-ts_img = pull(three_star_df, img)
-ts_url = pull(three_star_df, url)
-```
-
-::: {.no-lines}
-| [<img src="`r pull(three_star_df, img)[1]`" style="width:100%">](`r pull(three_star_df, url)[1]`) | [<img src="`r pull(three_star_df, img)[2]`" style="width:100%">](`r pull(three_star_df, url)[2]`) | [<img src="`r pull(three_star_df, img)[3]`" style="width:100%">](`r pull(three_star_df, url)[3]`) |
-|:-:|:-:|:-:|
-| **`r pull(three_star_df, name)[1]`** <br> `r pull(three_star_df, cuisine)[1]` · `r pull(three_star_df, price)[1]` | **`r pull(three_star_df, name)[2]`** <br> `r pull(three_star_df, cuisine)[2]` · `r pull(three_star_df, price)[2]` | **`r pull(three_star_df, name)[3]`** <br> `r pull(three_star_df, cuisine)[3]` · `r pull(three_star_df, price)[3]` |
-| [<img src="`r pull(three_star_df, img)[4]`" style="width:100%">](`r pull(three_star_df, url)[4]`) | [<img src="`r pull(three_star_df, img)[5]`" style="width:100%">](`r pull(three_star_df, url)[5]`) | |
-| **`r pull(three_star_df, name)[4]`** <br> `r pull(three_star_df, cuisine)[4]` · `r pull(three_star_df, price)[4]` | **`r pull(three_star_df, name)[5]`** <br> `r pull(three_star_df, cuisine)[5]` · `r pull(three_star_df, price)[5]` | |
-:::
-<style>
-.no-lines td, .no-lines th, .no-lines tr { border: none !important; }
-</style>
-
 ## Cuisine 
-
-### What Do NYC's Michelin Restaurants Serve?
 
 From Japanese omakase to Italian trattorias, NYC's Michelin Guide offers a wide range of culinary experiences. But which cuisines stand out in the city's Michelin dining scene?
 
-**NYC's Most Represented Cuisines**
+### NYC's Most Represented Cuisines
 
 ```{r}
 michelin_df |> 
@@ -313,7 +306,7 @@ michelin_df |>
 
 Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (52 restaurants) and Japanese (39 restaurants) lead the way, together accounting for over a quarter of the city's Michelin-recognized restaurants. Italian and Korean follow, with 26 restaurants each. Asian cuisines have a particularly strong presence, with Japanese, Korean, Chinese, Thai, and Indian all ranking among the top ten.
 
-**Where to Find your Favourite Cuisine**
+### Where to Find Your Favourite Cuisine
 
 The culinary landscape varies across NYC's boroughs. If you have a particular cuisine in mind, knowing which boroughs offer the most options can help narrow down your search.
 
@@ -354,11 +347,9 @@ Contemporary cuisine dominates NYC's Michelin scene, but the mix shifts from bor
 
 ## Price
 
-**Michelin Dining for Every Budget**
-
 A Michelin-recognized meal doesn't necessarily have to break the bank. From affordable neighbourhood favourites to luxurious tasting menus, the guide recognizes restaurants across a range of price points. 
 
-**Does a Higher Distinction Mean a Higher Price?**
+### Does a Higher Distinction Mean a Higher Price?
 
 ```{r price_numbers}
 price_summary_df = 
@@ -436,7 +427,7 @@ At the other end, Bib Gourmands score just `r mean_bib`, the lowest of any disti
 You don't need a car to explore NYC's Michelin dining scene. Whether you're planning a special evening out or grabbing dinner after work, knowing which restaurants are within walking distance of a subway station can make planning your next meal easier.
 
 
-**How Accessible Are Michelin Restaurants?**
+### How Accessible Are Michelin Restaurants?
 
 ```{r subway_numbers}
 nearest_df = 
@@ -469,7 +460,7 @@ pct_within_10 = round(n_within_10 / n_total * 100)
 
 Getting to a Michelin meal by subway is easy. `r n_within_5` of the city's `r n_total` Michelin-recognized restaurants are within a 5-minute walk of a subway entrance, and `r n_within_10` are within 10 minutes. Only `r n_total - n_within_10` fall outside a 10-minute walk, including all three on Staten Island, which isn't served by the subway.
 
-**Which Subway Stations Offer the Most Dining Options?**
+### Which Subway Stations Offer the Most Dining Options?
 
 Some subway stations put dozens of Michelin-recognized restaurants within easy reach. Discover which stations offer the most dining options within an estimated five-minute walk, and which trains will get you there.
 
@@ -496,8 +487,8 @@ station_plot =
   scale_y_discrete(labels = function(x) str_remove(x, " \\(.*\\)")) + 
   viridis::scale_fill_viridis(discrete = TRUE) + 
   labs(
-    title = "Top 10 Subway Stations for Michelin Dining",
-    x = "Number of michelin restaurants within a 5-minute walk",
+    title = "Top Subway Stations for Michelin Dining",
+    x = "Number of Michelin restaurants within a 5-minute walk",
     y = "Subway station") + 
   theme_minimal() + 
   theme(legend.position = "none")
@@ -595,5 +586,4 @@ pet_df |>
 *Note: Pet policies may change, so we recommend confirming directly with the restaurant before your visit.*
 
 While `r count_amenity("Pets not allowed")` restaurants explicitly state that pets are not allowed, another `r n_total - count_amenity("Pets allowed") - count_amenity("Pets not allowed")` do not specify a pet policy in their Michelin listing. If you're planning to bring your four-legged friend along, it's worth confirming the restaurant's pet policy before your visit.
-
 
