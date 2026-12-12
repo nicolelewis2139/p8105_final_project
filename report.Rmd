@@ -3,6 +3,7 @@ title: "Report"
 subtitle: "Starred in the City: A Data-Driven Guide to Dining in New York City"
 output: 
   html_document:
+    md_extensions: -tex_math_dollars
     toc: true
     toc_float: true
 ---
@@ -284,7 +285,7 @@ walk_plot =
 walk_plot
 ```
 
-This shows a sharply right-skewed distribution. Half of the restaurants are within `r median(michelin$walk_min)` minutes of a subway entrance. The long tail comes from a handful of outer-borough restaurants: `r sum(michelin$walk_min > 15)` are more than 15 minutes from any station, and the five longest walks are all on Staten Island or in Queens. Starred restaurants are not harder to reach than those not starred: the median walk is `r median(michelin$walk_min[michelin$is_starred])` minutes for starred restaurants and `r median(michelin$walk_min[!michelin$is_starred])` minutes for the others, and `r pct(michelin$walk_min[michelin$is_starred] <= 10)`% versus `r pct(michelin$walk_min[!michelin$is_starred] <= 10)`% are within 10 minutes. Walk times are based on straight-line distance, so the real walk to these restaurants may be different.
+This shows a sharply right-skewed distribution. Half of the restaurants are within `r median(michelin$walk_min)` minutes of a subway entrance. The long tail comes from a handful of outer-borough restaurants: `r sum(michelin$walk_min > 15)` are more than 15 minutes from any station, and the five longest walks are all on Staten Island or in Queens. Starred restaurants are not harder to reach than those not starred: the average walk is around `r median(michelin$walk_min[michelin$is_starred])` minutes for starred restaurants and `r median(michelin$walk_min[!michelin$is_starred])` minutes for the others, and `r pct(michelin$walk_min[michelin$is_starred] <= 10)`% versus `r pct(michelin$walk_min[!michelin$is_starred] <= 10)`% are within 10 minutes. Walk times are based on straight-line distance, so the real walk to these restaurants may be different.
 
 ### Price and Michelin Distinction
 
@@ -352,7 +353,6 @@ This is also seen by borough. About `r pct(michelin$price[michelin$borough == "M
 ### Cuisine and dining across NYC
 ### Michelin recognition
 ### Happy hour
-### Dietary restrictions
 ### Interactive guide
 ### How our approach changed
 
