@@ -49,6 +49,61 @@ Working inside those narrower scopes raised questions we had not considered at t
 
 ## Data
 
+### Data Sources
+
+Our project integrates multiple publicly available datasets and manually collected restaurant information. As no single data source contained all the variables relevant to our research questions, we combined complementary sources to examine different aspects of NYC's dining landscape.
+
+```{r}
+tibble(
+  `Data Source` = c(
+    "Michelin-My-Maps",
+    "Michelin additions",
+    "Michelin dietary options",
+    "NYC Transit",
+    "Google Maps Restaurants",
+    "NYC Happy Hour Index",
+    "Dining Out NYC",
+    "Dining Out Permits",
+    "NYC Restaurant Inspections",
+    "U.S. Census 2020 ZIP codes"
+  ),
+  `Key information` = c(
+    "Restaurant names, locations, cuisine types, price categories, Michelin distinctions, and amenities",
+    "Information on three recently listed Michelin-recognized restaurants not included in the original dataset",
+    "Dietary accommodations, including gluten-free, halal, kosher, vegan, and vegetarian options",
+    "Subway station names, subway lines, station and entrance coordinates, and accessibility information",
+    "Restaurant names, customer ratings, review counts, price categories, and geographic locations",
+    "Bar locations and happy hour prices for beer, wine, cocktails, and well drinks",
+    "Establishment names, locations, outdoor dining permit types, and license status",
+    "Outdoor dining permit information, including sidewalk and roadway permits",
+    "Restaurant names, boroughs, cuisine types, addresses, ZIP codes, and geographic locations",
+    "ZIP code boundaries for mapping restaurants by ZIP code"
+  ),
+  Source = c(
+    "[Kaggle / GitHub (ngshiheng/michelin-my-maps)](https://github.com/ngshiheng/michelin-my-maps)",
+    "",
+    "",
+    "[P8105 Course Website - Homework 2](https://p8105.com/homework_2.html)",
+    "[Kaggle (beridzeg45/nyc-restaurants)](https://www.kaggle.com/datasets/beridzeg45/nyc-restaurants)",
+    "[YaY NYC](https://yaynyc.com/nyc-happy-hour-index)",
+    "",
+    "",
+    "",
+    "U.S. Census Bureau, via the tigris R package"
+  )
+) |>
+  knitr::kable()
+```
+
+
+
+
+
+
+
+
+
+
 ## Exploratory Analysis
 
 ## Additional Analysis
