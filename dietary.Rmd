@@ -1,23 +1,36 @@
 ---
 title: "Dietary Restrictions"
-author: "Meher Walia"
-date: "2026-12-10"
-output: html_document
+output: 
+  html_document:
+     toc: true
+     toc_float: true
+     code_folding: hide
 ---
+<style>
+h1.title { margin-bottom: 1.5rem !important; }
+</style>
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
-```
 
-```{r}
 library(tidyverse)
 library(geosphere)
 library(leaflet)
 library(plotly)
 library(DT)
 
-knitr::opts_chunk$set(echo = TRUE, message = FALSE)
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 8,
+  fig.asp = .6,
+  out.width = "90%"
+)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
 ```
+
 
 ```{r}
 diet_labels = c(
@@ -29,6 +42,14 @@ diet_labels = c(
   vegetarian_menu = "Vegetarian menu"
 )
 
+diet_colors = c(
+  "Vegetarian options" = "#DD7F98",
+  "Vegan options" = "#B3122B",
+  "Gluten-free options" = "#6E0B1A",
+  "Halal options" = "#F5C6D2",
+  "Kosher options" = "#6F5A5F"
+)
+
 michelin_df = read_rds("data/clean/michelin_nyc.rds")
 
 diet_long =
@@ -38,11 +59,13 @@ diet_long =
   mutate(diet = factor(diet_labels[diet], levels = diet_labels))
 
 n_none = sum(rowSums(michelin_df[names(diet_labels)]) == 0)
+
+pct = function(x) round(100 * mean(x))
 ```
 
-We use the dietary tags listed on the Michelin Guide website, collected by hand for `r nrow(michelin_df)` restaurants. A missing tag means none was listed. With this information, diners can see if NYC's Michelin-recognized restaurants can accomodate their dietary needs.
+Finding a restaurant that fits your diet can be a hard endeavor. This page looks at the dietary tags listed on the Michelin Guide website, collected by hand for `r nrow(michelin_df)` restaurants across NYC. A missing tag means none was listed. With this information, diners can see if NYC's Michelin-recognized restaurants can accommodate their dietary needs, and how those options vary by borough and Michelin status.
 
-## Distribution of each option
+## Distribution of Each Option
 
 ```{r}
 diet_overall =
@@ -59,11 +82,15 @@ diet_overall |>
     title = "Dietary Options Listed for Michelin Restaurants",
     x = "Percent of restaurants",
     y = NULL
-  )
+  ) +
+  theme_minimal()
 ```
-Vegetarian options are the most widely listed for Michelin recognized restaurants, at 62%. This is followed by vegan (42%) and gluten-free (38%) options. Halal and kosher options are much less common at 10% and 8%, respectively.
+Vegetarian options are the most widely listed for Michelin recognized restaurants, at `r pct(michelin_df$vegetarian_options)`%. This is followed by vegan options(`r pct(michelin_df$vegan_options)`%) and gluten-free (`r pct(michelin_df$gluten_free_options)`%) options. Halal and kosher options are much less common at `r pct(michelin_df$halal_options)`% and `r pct(michelin_df$kosher_options)`%, respectively.
 
 ## Options by Borough
+
+Hover over a bar to see the exact percent of each dietary option by borough. Click a borough in the legend to hide or show it.
+
 ```{r}
 diet_boroguh =
   diet_long |>
@@ -77,12 +104,12 @@ diet_boroguh =
 
 diet_boroguh |>
   plot_ly(
-    x = ~diet, y = ~percent, color = ~borough, text = ~text_label, type = "bar", colors = "viridis", hoverinfo = "text") |>
+    x = ~diet, y = ~percent, color = ~borough, text = ~text_label, type = "bar", hoverinfo = "text", colors = c("#6E0B1A", "#B3122B", "#DD7F98", "#6F5A5F", "#F5C6D2")) |>
   layout(
     barmode = "group",
-    title = "Dietary options by Borough",
-    xaxis = list(title = ""),
-    yaxis = list(title = "Percent of restaurants")
+    title = "Dietary Options by Borough",
+    xaxis = list(title = "", categoryorder = "array", categoryarray = names(diet_colors)),
+    yaxis = list(title = "Percent of Restaurants")
   )
 ```
 
@@ -91,12 +118,13 @@ michelin_df |>
   group_by(Borough = borough) |>
   summarize(
     Restaurants = n(),
-    `Vegetarian (%)` = round(100 * mean(vegetarian_options)),
-    `Vegan (%)` = round(100 * mean(vegan_options)),
-    `Gluten-free (%)` = round(100 * mean(gluten_free_options)),
-    `Halal (%)` = round(100 * mean(halal_options)),
-    `Kosher (%)` = round(100 * mean(kosher_options))) |>
-  arrange(desc(Restaurants))
+    `Vegetarian (%)` = pct(vegetarian_options),
+    `Vegan (%)` = pct(vegan_options),
+    `Gluten-free (%)` = pct(gluten_free_options),
+    `Halal (%)` = pct(halal_options),
+    `Kosher (%)` = pct(kosher_options)) |>
+  arrange(desc(Restaurants)) |>
+  knitr::kable()
 ```
 
 Although, as we have shown, Manhattan has the highest number of restaurants by NYC borough, Brooklyn and the Bronx have a wider variety of dietary options. This makes these boroughs a great choice for diners looking for restaurant that can satisfy their dietary needs. 
@@ -105,34 +133,66 @@ Although, as we have shown, Manhattan has the highest number of restaurants by N
 
 ```{r}
 diet_long |>
-  filter(diet %in% c("Vegetarian options", "Vegan options", "Gluten-free options", "Halal options", "Kosker options")) |>
+  filter(diet %in% names(diet_colors)) |>
   group_by(award, diet) |>
   summarize(percent = 100 * mean(listed), .groups = "drop") |>
   ggplot(aes(x = award, y = percent, fill = diet)) +
-  geom_col(position = "dodge") +
+  geom_col(position = "dodge", color = "#6E0B1A", linewidth = 0.2) +
+  scale_fill_manual(values = diet_colors) +
   labs(
     title = "Dietary Options by Michelin Status",
     x = NULL,
     y = "Percent of Restaurants",
     fill = NULL) +
+  theme_minimal() +
   theme(axis.text.x = element_text(angle = 30, hjust = 1)
   )
 ```
+
 When looking at the distribution of dietary options by Michelin status, vegetarian and vegan options are the most common dietary options among restaurants. 1 star restaurants have the lowest percentage of dietary options, and the least common option among all michelin restaurants are halal options. 
 
-## Find a Restaurant
+## Find a Restaurant <span class="diet-emoji">🥗</span>
 
-Search for restaurants by name or cuisine. Alternatively, use the filters above each column
+Here you can find every Michelin recognized restaurant in the guide, with the dietary options that the restaurant lists for it. Search for restaurants by name or cuisine and filter by borough or price. You can also us the "Yes" columns to find restaurants that list the options you want. 
+
+<style>
+.diet-emoji {
+display: inline-block;
+margin-left: 0.4rem;
+transform-origin: 50% 80%;
+animation: sway 2.8s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 55%, 100% { transform: rotate(0deg) scale(1); }
+  65% { transform: rotate(-16deg) scale(1.15); }
+  75% { transform: rotate(12deg) scale(1.15); }
+  85% { transform: rotate(-6deg) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diet-emoji { animation: none; }
+}
+</style>
 
 ```{r}
 michelin_df |>
-  mutate(across(all_of(names(diet_labels)),
+  arrange(name) |>
+  mutate(name = if_else(is.na(url), name, str_c("<a href='", url, " 'target='_blank'>", name, "</a>")), across(all_of(names(diet_labels)),
                 \(x) factor(if_else(x == 1, "Yes", "No"), levels = c("Yes", "No")))) |>
   select(
     Restaurant = name, Borough = borough, Cuisine = cuisine, Price = price, Award = award, all_of(setNames(names(diet_labels), diet_labels))
   ) |>
-  datatable(filter = "top", rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
+  DT::datatable(escape = FALSE, filter = "top", rownames = FALSE, options = list(pageLength = 15, scrollX = TRUE))
 ```
 
+## About This Data
 
+Dietary options come from the restaurant listings on the Michelin Guide website. This listing marks each restaurant with dietary tags such as vegetarian options, vegan options, or gluten-free options. Our group collected these tags by hand for the `r nrow(michelin_df)` New York City restaurants in the guide. 
+
+## Limitations
+
+The Bronx (5 restaurants) and Staten Island (3 restaurants) have very low sample sizes, and halal and kosher options are listed for only `r sum(michelin_df$halal_options)` and `r sum(michelin_df$kosher_options)` restaurants, respectively. Restaurants with a tag may only offer one or two dishes of that dietary restriction, or a restaurant with no tag may still adapt dishes in these categories. Thus, these differences reflect how thoroughly each Michelin listing is filled.
+
+In addition, data for the tags were collected by hand and there may be human error in our data collection.
 
