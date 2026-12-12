@@ -350,6 +350,53 @@ However, citywide summaries may obscure geographic variation in cuisine, so we e
 
 #### Price 
 
+We next explored the affordability of Michelin-recognized restaurants, since price is often one of the main factors diners consider when choosing where to eat. In particular, we wanted to know whether higher Michelin distinctions came with higher prices, or whether some distinctions offered more affordable options.
+
+```{r}
+n_price_4 = 
+  michelin_df |> 
+  filter(price == "$$$$") |> 
+  nrow()
+
+n_price_1 = 
+  michelin_df |> 
+  filter(price == "$") |> 
+  nrow()
+
+n_three_star = 
+  michelin_df |> 
+  filter(award == "3 Stars") |> 
+  nrow()
+
+n_one_star_3 = 
+  michelin_df |> 
+  filter(award == "1 Star", price == "$$$") |> 
+  nrow()
+```
+
+We began by plotting the number of restaurants in each price category, from `$` to `$$$$`, separately for each Michelin distinction.
+
+```{r}
+michelin_df |> 
+  ggplot(aes(x = price, fill = award)) + 
+  geom_bar() + 
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.5, size = 3) + 
+  facet_grid(. ~ award, labeller = as_labeller(\(x) str_remove(x, " Restaurants"))) + 
+  scale_fill_manual(values = award_colors) + 
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + 
+  labs(
+    title = "Michelin Restaurants by Price Level and Distinction",
+    x = "Price level",
+    y = "Number of restaurants") + 
+  theme(legend.position = "none")
+```
+
+Prices were concentrated at the high end, with `r n_price_4` restaurants priced at `$$$$` and only `r n_price_1` at `$`. The panels suggested that price generally rose with distinction, as every two- and three-star restaurant was priced at `$$$$`, Bib Gourmands were mostly `$$`, and Selected Restaurants spanned all four levels.
+
+While this visualization provided an overview of the distribution of price levels across distinctions, the number of restaurants varied widely between distinctions, so we wanted to compare relative affordability more directly. We therefore converted the four ordered price categories into numerical scores (`$` = 1, `$$` = 2, `$$$` = 3, `$$$$` = 4) and calculated the average price score for each Michelin distinction. Calculating the average within each distinction allowed us to compare relative price levels across groups of substantially different sizes, ranging from `r n_selected` Selected Restaurants to just `r n_three_star` three-star restaurants. 
+
+Because the average scores were numeric, we first plotted them as a line chart. However, a line implied a continuous trend between distinctions, even though both distinction and price level are categories rather than continuous measures. We therefore switched to a bar chart on the [Michelin page](michelin.html) and labeled the y-axis with the original price symbols (`$` to `$$$$`) rather than the numeric scores so that readers could interpret the averages in familiar terms. The accompanying text provided on the page explains the scoring method and reports each numeric average, so readers can see both the exact value and what it means as a price level. Since the scores represent ordinal price categories rather than actual meal costs, they were interpreted as indicators of relative expense. As averages can also hide variation within a distinction, the page highlights the `r n_one_star_3` one-star restaurants priced at `$$$` as more affordable starred options.
+
 ### Happy hour
 ### Dietary restrictions
 ### Interactive guide
