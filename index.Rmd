@@ -2,12 +2,6 @@
 pagetitle: "Starred in the City"
 ---
 
-```{r, include = FALSE}
-
-library(tidyverse)
-
-michelin_df = read_rds("data/clean/michelin_nyc.rds")
-```
 :::: {.landing-hero}
 
 ::: {.landing-text}
@@ -38,9 +32,10 @@ Which cuisines dominate the city, and do pricier restaurants earn better ratings
 ::: {.pane}
 [03 ‧ Michelin Recognition]{.pane-index}
 
-### [Patterns & Clusters](michelin.html)
+### [Chase the Stars](michelin.html)
 
-Where are NYC's Michelin-recognized restaurants, and how does recognition relate to price? 
+From three-star icons to selected gems, where can you find Michelin dining in NYC?
+
 :::
 ::: {.pane}
 [04 ‧ Happy Hour]{.pane-index}
@@ -48,14 +43,5 @@ Where are NYC's Michelin-recognized restaurants, and how does recognition relate
 ### [Best-Value Drinks](happyhour.html)
 
 Where are the best-value happy hours? 
-:::
-::::
-
-## Data at a Glance
-
-:::: {.stats}
-::: {.stat}
-[`r nrow(michelin_df)`]{.stat-number}
-[Michelin-recognized restaurants]{.stat-label}
 :::
 ::::

@@ -515,18 +515,18 @@ Looking for a specific setting? Use the dropdown above the Amenity column to fil
 ```{r}
 michelin_df |> 
      mutate(
-    `Outdoor dining` = str_detect(facilities_and_services, "Terrace"),
+    `Terrace` = str_detect(facilities_and_services, "Terrace"),
     `Chef's counter` = str_detect(facilities_and_services, "Counter dining"),
     `Wine selection` = str_detect(facilities_and_services, "Interesting wine list"),
     `Great view` = str_detect(facilities_and_services, "Great view"),
     `Wheelchair access` = str_detect(facilities_and_services, "Wheelchair access"),
     `Cash only` = str_detect(facilities_and_services, "Cash only|Credit cards not accepted")) |> 
   pivot_longer(
-    c(`Outdoor dining`, `Chef's counter`, `Wine selection`, `Great view`, `Wheelchair access`, `Cash only`),
+    c(`Terrace`, `Chef's counter`, `Wine selection`, `Great view`, `Wheelchair access`, `Cash only`),
     names_to = "amenity",
     values_to = "has_amenity") |>
   filter(has_amenity) |> 
-  mutate(amenity = factor(amenity)) |> 
+  mutate(amenity = fct_infreq(amenity)) |>
   arrange(amenity, name) |> 
   select(Restaurant = name, Amenity = amenity) |> 
   DT::datatable(
