@@ -15,7 +15,7 @@ navbar:
         - text: "Happy Hour"
           href: happyhour.html
         - text: "Dietary Restrictions"
-          href: dietary.html
+          href: dietaryrestrictions.html
     - text: "Report"
       href: report.html
   right:
