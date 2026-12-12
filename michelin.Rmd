@@ -262,7 +262,11 @@ borough_df =
     n_bib = sum(award == "Bib Gourmand"),
     pct_bib = round(n_bib / n * 100))
 
-get_b = function(boro, col) borough_df[[col]][borough_df$borough == boro]
+get_b = function(boro, col) {
+  borough_df |> 
+    filter(borough == boro) |> 
+    pull({{ col }})
+}
 ```
 
 Manhattan is the center of Michelin dining in New York, home to `r round(get_b("Manhattan", "n") / n_total * 100)`% of the city's Michelin-recognized restaurants (`r get_b("Manhattan", "n")` of `r n_total`) and `r get_b("Manhattan", "n_starred")` of its `r n_starred` starred restaurants. Brooklyn is a distant second with `r get_b("Brooklyn", "n")` restaurants. If you're looking for good value, though, Brooklyn and Queens are worth exploring: Bib Gourmands make up `r get_b("Brooklyn", "pct_bib")`% of Brooklyn's Michelin selection and just over half of Queens' (`r get_b("Queens", "n_bib")` of `r get_b("Queens", "n")`), compared with `r get_b("Manhattan", "pct_bib")`% in Manhattan. All of the Michelin-recognized restaurants in the Bronx (`r get_b("Bronx", "n")`) and Staten Island (`r get_b("Staten Island", "n")`) are Selected Restaurants.

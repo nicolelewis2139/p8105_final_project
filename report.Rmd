@@ -182,7 +182,174 @@ Our exploratory analysis aimed to identify patterns in New York City's dining la
 As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
 
 ### Cuisine and dining across NYC
+
 ### Michelin recognition
+
+Our exploratory analysis of Michelin-recognized restaurants focused on their geographic distribution, cuisine, affordability, subway accessibility, and amenities.
+
+#### Initial data checks 
+
+```{r}
+michelin_df = read_rds("data/clean/michelin_nyc.rds")
+
+n_restaurants = nrow(michelin_df)
+
+price_counts = michelin_df |> count(price)
+n_price_4 = price_counts |> filter(price == "$$$$") |> pull(n)
+n_price_3 = price_counts |> filter(price == "$$$") |> pull(n)
+n_price_2 = price_counts |> filter(price == "$$") |> pull(n)
+n_price_1 = price_counts |> filter(price == "$") |> pull(n)
+
+n_cuisines = michelin_df |> distinct(cuisine) |> nrow()
+```
+
+Before making any visualizations, we examined the structure and completeness of the cleaned Michelin data. Our initial analysis used the 355 restaurants in Michelin-My-Maps, but after finding three restaurants listed in the Michelin Guide that were missing from the dataset, we added them and repeated our analyses with all `r n_restaurants` restaurants. All `r n_restaurants` restaurants had a distinction, price level, cuisine, and coordinates, so every restaurant could be included in the maps and summaries and matched to nearby subway entrances using the entrance coordinates in the subway data. As shown in the table below, missing values were limited to non-essential variables such as phone numbers, websites, and listed facilities and services, which were also missing for the three restaurants added by hand.
+
+```{r n_miss}
+michelin_df |> 
+  select(name:description) |> 
+  summarize(across(everything(), \(x) sum(is.na(x)))) |> 
+  pivot_longer(
+    everything(), 
+    names_to = "Variable", 
+    values_to = "Missing") |> 
+  filter(Missing > 0) |> 
+  arrange(desc(Missing)) |> 
+  mutate(Variable = str_to_sentence(str_replace_all(Variable, "_", " "))) |>
+  knitr::kable(caption = "Variables with missing values in the Michelin data")
+```
+
+#### Michelin distinctions and geographic distribution
+
+We first examined the distribution of Michelin distinctions to better understand the composition of NYC's Michelin dining landscape, and explored whether Michelin-recognized restaurants were evenly distributed across NYC. Using restaurant coordinates, we created an interactive map, shown on the Michelin page, to identify areas of geographic concentration. We then used a bar chart, faceted by borough, to compare the number of restaurants in each of the five distinctions within each borough.
+
+```{r}
+n_starred = 
+  michelin_df |> 
+  filter(award %in% c("1 Star", "2 Stars", "3 Stars")) |> 
+  nrow()
+n_bib = 
+  michelin_df |> 
+  filter(award == "Bib Gourmand") |> 
+  nrow()
+n_selected = 
+  michelin_df |> 
+  filter(award == "Selected Restaurants") |> 
+  nrow()
+
+n_manhattan = 
+  michelin_df |> 
+  filter(borough == "Manhattan") |> 
+  nrow()
+
+pct_manhattan = round(n_manhattan / n_restaurants * 100)
+
+manhattan_starred = 
+  michelin_df |> 
+  filter(borough == "Manhattan", 
+         award %in% c("1 Star", "2 Stars", "3 Stars")) |> 
+  nrow()
+
+bib_queens = 
+  michelin_df |> 
+  filter(borough == "Queens") |> 
+  summarize(
+    n_bib = sum(award == "Bib Gourmand"),
+    n_total = n(),
+    pct = round(n_bib / n_total * 100)) |> 
+  pull(pct)
+
+bib_brooklyn = 
+  michelin_df |> 
+  filter(borough == "Brooklyn") |> 
+  summarize(
+    n_bib = sum(award == "Bib Gourmand"),
+    n_total = n(),
+    pct = round(n_bib / n_total * 100)) |> 
+  pull(pct)
+
+bib_manhattan = 
+  michelin_df |> 
+  filter(borough == "Manhattan") |> 
+  summarize(
+    n_bib = sum(award == "Bib Gourmand"),
+    n_total = n(),
+    pct = round(n_bib / n_total * 100)) |> 
+  pull(pct)
+```
+
+```{r}
+michelin_df |> 
+  count(borough, award) |> 
+  mutate(
+    award = fct_rev(award),
+    borough = fct_reorder(borough, n, sum, .desc = TRUE)) |> 
+  ggplot(aes(x = award, y = n, fill = award)) + 
+  geom_col() + 
+  geom_text(aes(label = n), vjust = -0.5, size = 3) + 
+  facet_grid(. ~ borough) + 
+  scale_fill_manual(
+    values = award_colors,
+    labels = c("Selected Restaurants" = "Selected")) + 
+  scale_x_discrete(labels = c("Selected Restaurants" = "Selected")) + 
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + 
+  guides(fill = guide_legend(nrow = 2)) + 
+  labs(
+    title = "Michelin Restaurants by Distinction and Borough",
+    x = "Michelin distinction", 
+    y = "Number of restaurants",
+    fill = "Distinction") + 
+  theme(
+    legend.position = "bottom",
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+```
+
+Of the `r n_restaurants` Michelin-recognized restaurants, `r n_starred` held at least one Michelin Star, `r n_bib` were Bib Gourmands, and `r n_selected` were Selected Restaurants. Mapping the restaurants showed a heavy concentration in Manhattan, which had `r pct_manhattan`% of all Michelin-recognized restaurants and `r manhattan_starred` of the `r n_starred` starred restaurants, including every three-star restaurant in the city.
+
+Because Manhattan was so large, raw counts made the other boroughs hard to compare, so we also looked at the share of each distinction within each borough. When looking at the composition within each borough, Bib Gourmands made up a larger share of restaurants in Queens (`r bib_queens`%) and Brooklyn (`r bib_brooklyn`%) than in Manhattan (`r bib_manhattan`%), suggesting that Queens and Brooklyn may offer more affordable Michelin dining.
+
+#### Cuisine 
+
+```{r}
+cuisine_df = 
+  michelin_df |> 
+  count(cuisine) |> 
+  arrange(desc(n))
+
+n_cuisines = nrow(cuisine_df)
+
+n_single = 
+  cuisine_df |> 
+  filter(n == 1) |> 
+  nrow()
+
+pct_top10 = 
+  cuisine_df |> 
+  filter(min_rank(desc(n)) < 11) |> 
+  summarize(pct = round(sum(n) / n_restaurants * 100)) |> 
+  pull(pct)
+```
+
+We next explored the types of cuisine represented in NYC's Michelin Guide. The data contained `r n_cuisines` cuisine categories, so we first plotted every category to see how restaurants were distributed across them.
+
+```{r all_cuisines_plot, fig.height = 10}
+cuisine_df |> 
+  mutate(cuisine = fct_reorder(cuisine, n)) |> 
+  ggplot(aes(x = n, y = cuisine)) + 
+  geom_col(fill = "#6E0B1A") + 
+  labs(
+    title = "All Cuisines Among NYC Michelin Restaurants",
+    x = "Number of restaurants",
+    y = NULL) + 
+  theme(axis.text.y = element_text(size = 6))
+```
+
+The distribution was heavily skewed, with a long right tail. A few cuisines, led by Contemporary and Japanese, accounted for many restaurants, while `r n_single` cuisines had only one restaurant each. Given the large number of cuisine categories, we restricted the visualization on the Michelin page to the ten most frequently represented cuisines to facilitate interpretation. Together, these made up `r pct_top10`% of all restaurants. 
+
+However, citywide summaries may obscure geographic variation in cuisine, so we examined cuisine frequencies by borough. Because boroughs are large and Manhattan alone covers many neighborhoods, we moved to a finer level and identified the most common cuisine within each ZIP code. Mapping every cuisine produced too many colors to read, so we kept the six most common and grouped the rest into "Other," shown in a choropleth map on the [Michelin page](michelin.html).
+
+#### Price 
+
 ### Happy hour
 ### Dietary restrictions
 ### Interactive guide
