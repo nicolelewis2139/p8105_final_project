@@ -44,4 +44,14 @@ From three-star icons to selected gems, where can you find Michelin dining in NY
 
 Where are the best-value happy hours? 
 :::
+
+::: {.pane}
+[05 ‧ Dietary Restrictions]{.pane-index}
+
+### [Dining Your Way](dietary.html)
+
+Which Michelin restaurants can accommodate your dietary needs?
+:::
 ::::
+
+

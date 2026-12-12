@@ -8,10 +8,10 @@ navbar:
       href: explore.html 
     - text: "Findings"
       menu:
-        - text: "Michelin Recognition"
-          href: michelin.html
         - text: "Cuisine & Dining"
           href: cuisine.html
+        - text: "Michelin Recognition"
+          href: michelin.html
         - text: "Happy Hour"
           href: happyhour.html
         - text: "Dietary Restrictions"
