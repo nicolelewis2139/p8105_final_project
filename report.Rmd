@@ -46,6 +46,85 @@ Working inside those narrower scopes raised questions we had not considered at t
 
 ## Exploratory Analysis
 
+###Dietary Options
+Dietary information was the least standard portion of our data as no dataset records it for every restaurant. Therefore, we utilized the tags listed on the Michelin guide website for the available dietary options, and recorded this data by hand. Using this data, we looked at the tags overall, and how the options differed by borough and by restaurant.
+
+```{r}
+diet_labels = c(
+  vegetarian_options = "Vegetarian options",
+  vegan_options = "Vegan options",
+  gluten_free_options = "Gluten-free options",
+  halal_options = "Halal options",
+  kosher_options = "Kosher options",
+  vegetarian_menu = "Vegetarian menu"
+)
+
+diet_overall =
+  michelin |>
+  pivot_longer(all_of(names(diet_labels)), names_to ="diet", values_to = "listed") |>
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |>
+  group_by(diet) |>
+  summarize(n=sum(listed), percent = round(100 * mean(listed), 1), .groups = "drop")
+
+dp = function(d) diet_overall$percent[diet_overall$diet == d]
+dn = function(d) diet_overall$n[diet_overall$diet == d]
+
+diet_overall |>
+  mutate(diet = fct_reorder(diet, percent)) |>
+  ggplot(aes(x = diet, y = percent)) +
+  geom_col(fill = red, alpha = 0.9) +
+  geom_text(aes(label = str_c(percent, "%")), hjust = -0.15, color = ink, size = 3.5) + coord_flip(ylim = c(0, 100)) +
+  labs(
+    title = "Dietary Options Frequency",
+    x = NULL, y = "Percent of Restaurants")
+```
+Of the`r nrow(michelin)` Michelin recognized restaurants, `r pct(michelin$any_diet, 1)`% (`r sum(michelin$any_diet)`) list at least one dietary tag. Vegetarian options are the most common tag at `r dp("Vegetarian options")`% (`r dn("Vegetarian options")` restaurants). This is followed by vegan options at `r dp("Vegan options")`% (`r dn("Vegan options")` restaurants) and gluten-free options at `r dp("Gluten-free options")`% (`r dn("Gluten_free options")` restaurants). Halal, kosher, and vegetarian are the least frequent options at `r dp("Halal options")`% (`r dn("Halal options")` restaurants), `r dp("Kosher options")`% (`r dn("Kosher options")` restaurants), `r dp("Vegetarian options")`% (`r dn("Vegetarian options")` restaurants), respectively.
+
+```{r}
+diet_boroguh =
+  michelin |>
+  filter(!is.na(borough)) |>
+  pivot_longer(all_of(names(diet_labels)), names_to = "diet", values_to = "listed") |> 
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels), borough = fct_relevel(borough, "Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island")) |>
+  group_by(borough, diet) |>
+  summarise(percent = round(100 * mean(listed), 1), .groups = "drop")
+
+db = function(x, y) diet_boroguh$percent[diet_boroguh$borough == x & diet_boroguh$diet == y]
+
+diet_boroguh |>
+  ggplot(aes(x = borough, y = percent, fill = diet)) +
+  geom_col(position = "dodge", color = wine, linewidth = 0.2, alpha = 0.9) +
+  scale_fill_manual(values = c("Vegetarian options" = blush, "Vegan options" = blush_deep, "Gluten-free options" = red, "Halal options" = wine, "Kosher options" = ink, "Vegetarian menu" = muted)) +
+  labs(
+    title = "Dietary Options by Borough",
+    x = NULL, y = "Percent of Restaurants", fill = NULL
+  )
+```
+
+Looking at the the dietary options by borough, vegetarian options are most common and frequent. Brooklyn has a large percentage of vegetarian options at `r db("Brooklyn", "Vegetarian options")`%. Looking at the percentage of vegetarian options in other boroughs, Manhattan has `r db("Manhattan", "Vegetarian options")`%, Queens has `r db("Queens", "Vegetarian options")`%, Bronx has `r db("Bronx", "Vegetarian options")`%, and Staten Island has `r db("Staten Island", "Vegetarian options")`%. Vegan options are the next most frequent for each borough, and Manhattan has similar percentage of vegan and gluten-free options at `r db("Manhattan", "Vegan options")`% and `r db("Manhattan", "Gluten-free options")`%, respectively. Staten Island has the lowest variety of dietary options as data only includes vegetarian options. Vegan and halal have low frequency across all boroughs.
+
+```{r}
+diet_award =
+  michelin |>
+  pivot_longer(all_of(names(diet_labels)), names_to = "diet", values_to = "listed") |>
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |>
+  group_by(award, diet) |>
+  summarise(percent = round(100 * mean(listed), 1), .groups = "drop")
+
+dg = function(a,b) diet_award$percent[diet_award$group == a & diet_award$diet == b]
+
+award_colors = c("Selected Restaurants" = blush, "Bib Gourmand" = blush_deep, "1 Star" = red, "2 Stars" = wine, "3 Stars" = ink)
+
+diet_award |>
+  ggplot(aes(x = diet, y = percent, fill = award)) +
+  geom_col(position = "dodge", color = wine, linewidth = 0.2, alpha = 0.9) +
+  scale_fill_manual(values = award_colors) +
+  labs(
+    title = "Dietary Options by Restaurant Status",
+    x = NULL, y = "Percent of Restaurants", fill = NULL)
+```
+Looking at the dietary options by restaurant status, most restaurants include vegetarian, vegan, and gluten-free options. Other selected restaurants have a vegetarian option percentage of `r dg("Selected Restauarants", "Vegetarian options")`% and similar percentage of vegan and gluten-free options. This same trend applies for each type of restaurant. In addition, Halal and Kosher options are quite uncommon across all types of restaurants. However, a limitation of this data is that while three-star restaurants appear to have a high percentage of vegetarian, vegan, and gluten-free options at 80%, this is calculated from a small number of total restaurants (4 of 5). 
+
 ## Additional Analysis
 
 ## Discussion

@@ -129,7 +129,7 @@ michelin_df |>
 
 Although, as we have shown, Manhattan has the highest number of restaurants by NYC borough, Brooklyn and the Bronx have a wider variety of dietary options. This makes these boroughs a great choice for diners looking for restaurant that can satisfy their dietary needs. 
 
-## Options by Michelin Restaurants
+## Options by Michelin Status
 
 ```{r}
 diet_long |>
@@ -153,7 +153,7 @@ When looking at the distribution of dietary options by Michelin status, vegetari
 
 ## Find a Restaurant <span class="diet-emoji">🥗</span>
 
-Here you can find every Michelin recognized restaurant in the guide, with the dietary options that the restaurant lists for it. Search for restaurants by name or cuisine and filter by borough or price. You can also us the "Yes" columns to find restaurants that list the options you want. 
+Here you can find every Michelin recognized restaurant in the guide, with the dietary options that the restaurant lists for it. Search for restaurants by name or cuisine and filter by borough or price. You can also use the "Yes" columns to find restaurants that list the options you want. 
 
 <style>
 .diet-emoji {
