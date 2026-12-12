@@ -17,6 +17,25 @@ knitr::opts_chunk$set(
 )
 ```
 
+```{r google_restaurants, include = FALSE}
+nyc_restaurants = read_rds("data/clean/nyc_restaurants.rds")
+
+zip_boro =
+  nyc_restaurants |>
+  filter(boro != "0", !is.na(zipcode)) |>
+  count(zipcode, boro) |>
+  group_by(zipcode) |>
+  slice_max(n, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  transmute(zip = str_sub(as.character(zipcode), 1, 5), borough = boro)
+
+google_restaurants =
+  read_csv("data/google_maps_restaurants_clean.csv", show_col_types = FALSE) |>
+  janitor::clean_names() |>
+  mutate(zip = str_extract(address, "\\d{5}(?=(-\\d{4})?\\D*$)")) |>
+  inner_join(zip_boro, by = "zip")
+```
+
 **Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
 
 ## Motivation
@@ -65,31 +84,31 @@ tibble(
     "Dining Out NYC",
     "Dining Out Permits",
     "NYC Restaurant Inspections",
-    "U.S. Census 2020 ZIP codes"
+    "U.S. Census 2020 ZIP Code Tabulation Areas"
   ),
-  `Key information` = c(
+  `Key Information` = c(
     "Restaurant names, locations, cuisine types, price categories, Michelin distinctions, and amenities",
-    "Information on three recently listed Michelin-recognized restaurants not included in the original dataset",
-    "Dietary accommodations, including gluten-free, halal, kosher, vegan, and vegetarian options",
+    "Three recently listed Michelin-recognized restaurants missing from the original dataset (collected manually)",
+    "Michelin-tagged dietary options: gluten-free, halal, kosher, vegan, and vegetarian (collected manually)",
     "Subway station names, subway lines, station and entrance coordinates, and accessibility information",
-    "Restaurant names, customer ratings, review counts, price categories, and geographic locations",
+    "Restaurant names, customer ratings, review counts, price categories, and addresses",
     "Bar locations and happy hour prices for beer, wine, cocktails, and well drinks",
-    "Establishment names, locations, outdoor dining permit types, and license status",
+    "Establishment names, locations, outdoor dining license types, and license status",
     "Outdoor dining permit information, including sidewalk and roadway permits",
-    "Restaurant names, boroughs, cuisine types, addresses, ZIP codes, and geographic locations",
-    "ZIP code boundaries for mapping restaurants by ZIP code"
+    "Restaurant names, boroughs, cuisine types, addresses, ZIP codes, and coordinates",
+    "ZIP code area boundaries for mapping restaurants by ZIP code"
   ),
   Source = c(
-    "[Kaggle / GitHub (ngshiheng/michelin-my-maps)](https://github.com/ngshiheng/michelin-my-maps)",
-    "",
-    "",
-    "[P8105 Course Website - Homework 2](https://p8105.com/homework_2.html)",
+    "[GitHub (ngshiheng/michelin-my-maps)](https://github.com/ngshiheng/michelin-my-maps)",
+    "[Michelin Guide](https://guide.michelin.com/us/en/restaurants)",
+    "[Michelin Guide](https://guide.michelin.com/us/en/restaurants)",
+    "[P8105 Course Website, Homework 2](https://p8105.com/homework_2.html)",
     "[Kaggle (beridzeg45/nyc-restaurants)](https://www.kaggle.com/datasets/beridzeg45/nyc-restaurants)",
-    "[YaY NYC](https://yaynyc.com/nyc-happy-hour-index)",
-    "",
-    "",
-    "",
-    "U.S. Census Bureau, via the tigris R package"
+    "[YaY NYC (CC BY 4.0)](https://yaynyc.com/nyc-happy-hour-index)",
+    "[NYC Open Data](https://data.cityofnewyork.us/Transportation/Dining-Out-NYC-Locations/fpeh-f7ci/about_data)",
+    "[NYC Open Data](https://data.cityofnewyork.us/Transportation/Dining-Out-NYC-Locations/fpeh-f7ci/about_data)",
+    "[NYC Department of Health and Mental Hygiene](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data)",
+    "U.S. Census Bureau, via the [tigris](https://cran.r-project.org/package=tigris) R package"
   )
 ) |>
   knitr::kable()
@@ -97,33 +116,72 @@ tibble(
 
 ### Michelin restaurant data
 
-Michelin data was obtained from Michelin-My-Maps, a publicly available dataset of every restaurant in the Michelin Guide, available on GitHub and Kaggle, and reflects the 2025 Michelin Guide selection. The original dataset contained 19,985 restaurants worldwide. After the variable names were converted to snake case using `janitor::clean_names()`, the data was filtered to restaurants in New York State (n = 379) by keeping those whose `location` included "NY, USA". The ", NY, USA" ending was then removed from each location, leaving only the city or neighbourhood name.
+Michelin restaurant data came from Michelin-My-Maps, a publicly available dataset on GitHub (also mirrored on Kaggle) that is scraped from the Michelin Guide website and lists every restaurant in the guide worldwide. The original file contained 19,985 restaurants. After converting variable names to snake case with `janitor::clean_names()`, we kept restaurants whose `location` included "NY, USA" (n = 379) and removed that suffix, leaving only the city or neighborhood name.
 
-Because the original location variable listed cities and neighbourhoods rather than boroughs, a borough variable was created. "New York" in the `location` variable was re-labelled as Manhattan, since all of these restaurants had Manhattan ZIP codes. Restaurants in Astoria, Long Island City, Woodside, and Ridgewood were grouped with Queens. The data was then filtered to the five boroughs of New York City, removing 24 restaurants in 18 locations outside the city such as Tarrytown, Scarsdale, Rye, and New Rochelle. The final Michelin dataset contained 355 restaurants: 252 in Manhattan, 74 in Brooklyn, 21 in Queens, 5 in the Bronx, and 3 in Staten Island.
+Because `location` recorded cities and neighborhoods rather than boroughs, we created a `borough` variable. "New York" was relabeled as Manhattan, since every restaurant with that location had a Manhattan ZIP code, and Astoria, Long Island City, Woodside, and Ridgewood were grouped with Queens. We then kept only restaurants in the five boroughs, removing 24 restaurants in 18 Westchester County towns such as Tarrytown, Scarsdale, Rye, and New Rochelle. This left 355 restaurants: 252 in Manhattan, 74 in Brooklyn, 21 in Queens, 5 in the Bronx, and 3 in Staten Island.
 
-The cleaned dataset kept all original variables, with the key identifying and location variables (`name`, `address`, `location`, `borough`, `longitude`, and `latitude`) moved to the front. Restaurant characteristics included `cuisine`, `price`, and `facilities_and_services` (a list of restaurant amenities), and links to each restaurant's Michelin Guide page (`url`) and website (`website_url`). Several variables were converted to more appropriate data types to reflect the nature of the information they represent. `price` and `award` were converted from character variables to ordered factors. `price` ranges from `$` to `$$$$`, reflecting relative price categories from least to most expensive, and `award` ranges from lowest to highest distinction (Selected Restaurants, Bib Gourmand, 1 Star, 2 Stars, 3 Stars). `phone_number` was converted from numeric to character. Missing data was limited: `website_url` was missing for 11 restaurants, `phone_number` for 30, and `facilities_and_services` for 3.
+While collecting dietary information from the live Michelin Guide website (described below), we found three restaurants listed in the guide but missing from Michelin-My-Maps: Elder and Indienne NYC in Manhattan and Border Town in Brooklyn. We recorded their name, address, borough, award, cuisine, price, and Michelin Guide link by hand, took their coordinates from Google Maps, and appended them, bringing the final dataset to 358 restaurants (254 in Manhattan and 75 in Brooklyn).
 
-
+The cleaned dataset kept all original variables, with the identifying and location variables (`name`, `address`, `location`, `borough`, `longitude`, and `latitude`) moved to the front. Restaurant characteristics include `cuisine`, `price`, `facilities_and_services` (a comma-separated list of amenities), `green_star` (Michelin's sustainability distinction), and links to each restaurant's Michelin Guide page (`url`) and its own website (`website_url`). We converted `price` and `award` from character variables to factors with levels in their natural order: `price` from `$` to `$$$$`, and `award` from Selected Restaurants through Bib Gourmand, 1 Star, and 2 Stars to 3 Stars. We stored `phone_number` as character rather than numeric, since phone numbers are identifiers, not quantities. Among the 355 restaurants from Michelin-My-Maps, `website_url` was missing for 11, `phone_number` for 30, and `facilities_and_services` for 3; the three restaurants added by hand have only the fields we collected.
 
 ### NYC restaurant inspection and Google Maps data
 
+To describe the wider restaurant landscape beyond Michelin, we used two sources. The first is the NYC Department of Health and Mental Hygiene (DOHMH) Restaurant Inspection Results from NYC Open Data. The raw data contain one row for each violation cited at each inspection, so a restaurant appears many times; we kept one row per establishment using its unique identifier (`camis`) [confirm against the cleaning script], giving 27,372 establishments. We kept the establishment name (`dba`), borough (`boro`), building number and street (combined into `address`), ZIP code, cuisine category (`cuisine_description`, 90 categories), and coordinates. Because the city inspects every food service establishment, the data include cafés, bakeries, and juice bars as well as restaurants, so we refer to "food establishments" where relevant. We excluded 22 records with a borough code of "0" (unknown borough). Coordinates were missing for 235 establishments and recorded as 0 for 352, so these would be excluded from any mapping.
+
+The second source, a Google Maps restaurant dataset from Kaggle, provided customer ratings, review counts, and price categories (coded 1 to 4, which we relabeled `$` to `$$$$`). The file had no ZIP code or borough variable, so we needed a reliable way to keep only New York City restaurants and assign boroughs. Filtering on borough names in the address does not work: Google lists Manhattan addresses as "New York, NY" and Queens addresses by neighborhood (for example, "Flushing, NY"), so such a filter excludes many Manhattan and Queens restaurants. Instead, we extracted each restaurant's ZIP code from its address and kept only restaurants whose ZIP code appears in the inspection data, assigning each ZIP code to the borough where most of its inspected establishments are located. This retained `r scales::comma(nrow(google_restaurants))` restaurants across all five boroughs.
+
 ### Subway accessibility data
+
+Subway data came from the NYC Transit Subway Entrance and Exit dataset distributed with P8105 Homework 2. Each row is one station entrance or exit, with up to 11 route columns listing the trains that serve the station. We kept entrances that allow entry (`entry == "YES"`), converted the route columns to character (some were read as numeric), and reshaped them with `pivot_longer()` so that each row is one entrance–train combination. We standardized train names by trimming whitespace and converting to upper case, and recoded the 42nd Street shuttle (GS) as S so that shuttle service shares one label. After keeping the station name, train, and entrance coordinates and removing duplicate rows, the dataset contained 1,868 entrance–train rows.
+
+To measure accessibility, we paired every Michelin restaurant with every subway entrance and computed the straight-line (Haversine) distance between them with `geosphere::distHaversine()`. We converted distance to an estimated walking time by multiplying by 1.3, a detour factor for walking along streets rather than in a straight line, and dividing by an average walking speed of 80 meters per minute (about 3 miles per hour). For each restaurant, we kept the nearest entrance for each train line, the single nearest entrance overall, and a list of trains within a 10-minute walk, which appears in the map popups.
+
+These estimates have two limitations. The dataset does not include the Staten Island Railway, so the nearest station for the three Staten Island restaurants is across New York Harbor and their walking times are not meaningful. Walking times also ignore actual street layouts beyond the detour factor.
 
 ### Happy hour data
 
-### Dietary restriction data 
+Happy hour prices came from the YayNYC Happy Hour Index (CC BY 4.0), which records the cheapest advertised happy hour price for beer, wine, cocktails, and well drinks at bars across New York City, taken from each bar's own menu, before tax and tip. We read the file skipping its title row and cleaned the variable names, giving [440] bars. Not every bar lists a price for every drink type, so coverage varies: cocktail prices are the most complete and well drink prices the least. Because the Bronx and Staten Island had only four and two bars, respectively, we excluded them from comparisons after the borough summary.
 
+Happy hour times and deals were part of our original plan, but no public dataset records them; YayNYC lists them only on individual bar pages, which we did not collect in the time available. Ratings were also unavailable, since only nine bars overlapped with the Google Maps data.
+
+To compare prices at bars with and without outdoor seating, we matched bars to the Dining Out NYC Locations dataset from NYC Open Data, which lists establishments licensed by the NYC Department of Transportation for sidewalk or roadway dining. We downloaded this file once and saved it locally rather than querying the city's server each time the site was built. Because the two sources share no identifier, we matched on standardized names (lowercase, "&" replaced with "and", punctuation removed, extra spaces collapsed) together with borough, keeping one license record per name and borough. Bars without a match were labeled as having no sidewalk or roadway license. This does not rule out other outdoor space, such as a backyard or rooftop, and bars licensed under a different business name are missed, so the outdoor count is approximate.
+
+### Dietary restriction data
+
+No public dataset records restaurants' dietary accommodations. The Michelin Guide website, however, lets users filter restaurants by six dietary tags: gluten-free options, halal options, kosher options, vegan options, vegetarian options, and vegetarian menu. We created a spreadsheet template listing the 355 cleaned Michelin restaurants with one column per tag, then, on December 10, 2026, applied each filter to New York City restaurants on the website and marked each tagged restaurant with a 1. Blank cells, meaning the restaurant was not tagged, were converted to 0. This step also surfaced the three restaurants missing from Michelin-My-Maps, which we added to both datasets.
+
+We joined the tags to the Michelin data by restaurant name and address, and the cleaning script checks that all 358 restaurants are present and matched. For the Interactive Guide, we combined each restaurant's tags into a readable list and created Yes/No indicators for vegetarian (options or menu), vegan, and gluten-free dining. These tags reflect what Michelin lists, not every restaurant's full menu: an untagged restaurant may still accommodate a diet, so we describe results as restaurants "tagged by Michelin." The data also cover only Michelin-recognized restaurants.
 
 ### Summary of analytic datasets
 
+All cleaning for the Michelin, subway, and dietary data runs in `code/clean_data.R`, which saves the analytic datasets to `data/clean/`. Each page of the site reads these files rather than repeating the cleaning, so every page works from identical data. The Google Maps ratings subset and the matched happy hour data are built within their own pages.
 
+```{r}
+analytic_files = c(
+  "data/clean/michelin_nyc.rds",
+  "data/clean/michelin_nearest.rds",
+  "data/clean/subway_entrances.rds",
+  "data/clean/guide.rds",
+  "data/clean/nyc_restaurants.rds")
+
+tibble(
+  File = basename(analytic_files),
+  Contents = c(
+    "One row per Michelin restaurant, with location, award, price, cuisine, and dietary tags",
+    "Nearest subway entrance and estimated walking time for each Michelin restaurant",
+    "One row per subway entrance and train line",
+    "Interactive Guide data: restaurants with map popups, dietary labels, and walking times",
+    "One row per food establishment from DOHMH inspection records"),
+  Rows = map_int(analytic_files, \(f) nrow(read_rds(f)))
+) |>
+  knitr::kable(format.args = list(big.mark = ","))
+```
 
 ## Exploratory Analysis
 
 ## Additional Analysis
 
 ## Discussion
-
 
 ## References
 
