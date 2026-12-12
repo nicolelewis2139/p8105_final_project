@@ -49,7 +49,12 @@ In this section, we explore these questions to help you find Michelin dining tha
 
 ### About the Data 
 
-Our restaurant data come from the Michelin Guide's New York City listings as of [download date], plus three recent additions we collected by hand. To see how easy each restaurant is to reach, we matched it to nearby subway stations using NYC subway entrance locations. Want the details? Click **Show** to see the code, or read the full [Report](report.html).
+Our restaurant data come from the 2025 Michelin Guide New York City selection, plus three recent additions we collected by hand. To see how easy each restaurant is to reach, we matched it to nearby subway stations using NYC subway entrance locations. Want the details? Read about our data in the [Report](report.html#michelin-restaurant-data).
+
+```{r}
+michelin_df = read_rds("data/clean/michelin_nyc.rds")
+nyc_subway = read_rds("data/clean/subway_entrances.rds")
+```
 
 ```{r subway_distance_df}
 # Walk time from each restaurant to every subway entrance; keep those within 10 min
@@ -121,6 +126,7 @@ michelin_df |>
   geom_col() + 
   geom_text(aes(label = n), vjust = -0.5) + 
   scale_fill_manual(values = award_colors) + 
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + 
   labs(
     title = "NYC Michelin Restaurants by Distinction",
     x = "Michelin distinction", 
@@ -201,7 +207,10 @@ map_df |>
     hoverinfo = "text",
     height = 600) |> 
   layout(
-    title = "Michelin-Recognized Restaurants Across NYC",
+    title = list(
+      text = "<b>Michelin-Recognized Restaurants Across NYC</b>",
+      font = list(color = "#6E0B1A", size = 20),
+      x = 0.02, xanchor = "left"),
     margin = list(t = 60),
     mapbox = list(
       style = "white-bg",
@@ -228,11 +237,19 @@ borough_plot =
     labels = c("Selected Restaurants" = "Selected")) + 
   guides(fill = guide_legend(reverse = TRUE)) + 
   labs(
-    title = "Michelin Restaurants by Borough and Award",
     x = "Number of restaurants", 
     y = "Borough", fill = NULL)
 
-ggplotly(borough_plot, tooltip = "text")
+ggplotly(borough_plot, tooltip = "text") |> 
+  layout(
+    margin = list(t = 60),
+    annotations = list(
+      text = "<b>Michelin Restaurants by Borough and Distinction</b>",
+      x = -0.2, y = 1.08,
+      xref = "paper", yref = "paper",
+      xanchor = "left",
+      showarrow = FALSE,
+      font = list(color = "#6E0B1A", size = 20)))
 ```
 
 ```{r borough_numbers}
@@ -263,7 +280,11 @@ michelin_df |>
   mutate(cuisine = fct_reorder(cuisine, n)) |> 
   plot_ly(x = ~cuisine, y = ~n, type = "bar", marker = list(color = site_red)) |> 
   layout(
-    title = "Top 10 Cuisines Among NYC's Michelin Restaurants",
+    title = list(
+      text = "<b>Top 10 Cuisines Among NYC Michelin Restaurants</b>",
+      font = list(color = "#6E0B1A", size = 20),
+      x = 0.02, xanchor = "left"),
+    margin = list(t = 60),
     xaxis = list(title = "Cuisine"),
     yaxis = list(title = "Number of restaurants"),
     showlegend = FALSE)
@@ -305,8 +326,9 @@ zip_map =
     na.value = "grey92") + 
   labs(
     title = "Most Common Michelin Cuisine by Zip Code",
-    fill = "Most common cuisine") + 
-  theme_void()
+    fill = "Cuisine") + 
+  theme_void() + 
+  theme(plot.title = element_text(color = "#6E0B1A", face = "bold"))
 
 ggplotly(zip_map, tooltip = "text")
 ```
@@ -330,25 +352,25 @@ mean_one_star =
   price_summary_df |> 
   filter(award == "1 Star") |> 
   pull(mean_price) |> 
-  round(2)
+  round(1)
 
 mean_three_star = 
   price_summary_df |> 
   filter(award == "3 Stars") |> 
   pull(mean_price) |> 
-  round(2)
+  round(1)
 
 mean_bib = 
   price_summary_df |> 
   filter(award == "Bib Gourmand") |> 
   pull(mean_price) |> 
-  round(2)
+  round(1)
 
 mean_selected = 
   price_summary_df |> 
   filter(award == "Selected Restaurants") |> 
   pull(mean_price) |> 
-  round(2)
+  round(1)
 
 n_one_star_cheap = 
   michelin_df |> 
@@ -427,7 +449,7 @@ Getting to a Michelin meal by subway is easy. `r n_within_5` of the city's `r n_
 
 ### Which Subway Stations Offer the Most Dining Options?
 
-Some subway stations put dozens of Michelin-recognized restaurants within easy reach. Discover which stations offer the most dining options within an estimated five-minute walk, and which trains will get you there.
+Some subway stations put close to 20 Michelin-recognized restaurants within easy reach. Discover which stations offer the most dining options within an estimated five-minute walk, and which trains will get you there.
 
 ```{r}
 top_stations_df = 
@@ -451,17 +473,25 @@ station_plot =
   geom_col(fill = site_red) + 
   scale_y_discrete(labels = function(x) str_remove(x, " \\(.*\\)")) + 
   labs(
-    title = "Top Subway Stations for Michelin Dining",
     x = "Number of Michelin restaurants within a 5-minute walk",
     y = "Subway station")
 
 ggplotly(station_plot, tooltip = "text") |> 
-  layout(hoverlabel = list(align = "left"))
+  layout(
+    hoverlabel = list(align = "left"),
+    margin = list(t = 60),
+    annotations = list(
+      text = "<b>Top Subway Stations for Michelin Dining</b>",
+      x = -0.2, y = 1.08,
+      xref = "paper", yref = "paper",
+      xanchor = "left",
+      showarrow = FALSE,
+      font = list(color = "#6E0B1A", size = 20)))
 ```
 
 Each bar shows how many Michelin-recognized restaurants are within an estimated five-minute walk of a subway station. Hover over a bar to see which trains stop there.
 
-If you want the most options right outside the station, head to lower Manhattan. Every station in the top 10 is in Manhattan, and most sit between Midtown and the Lower East Side, where Michelin restaurants are most densely packed. The 23rd St station on the N and R trains leads, with 19 Michelin restaurants within a five-minute walk in the Flatiron area. West 4th St (18) in Greenwich Village and 2nd Av (17) on the Lower East Side follow close behind. West 4th St is especially convenient, since seven train lines (A, B, C, D, E, F and M) stop there.
+If you want the most options right outside the station, head to lower Manhattan. Every station in the top 10 (11, with Union Square and 34th St tied for 10th) is in Manhattan, and most sit between Midtown and the Lower East Side, where Michelin restaurants are most densely packed. The 23rd St station on the N and R trains leads, with 19 Michelin restaurants within a five-minute walk in the Flatiron area. West 4th St (18) in Greenwich Village and 2nd Av (17) on the Lower East Side follow close behind. West 4th St is especially convenient, since seven train lines (A, B, C, D, E, F and M) stop there.
 
 You might notice that 23rd St and 14th St appear twice. That's because NYC has several stations that share a name but are served by different trains, so be sure to check which lines stop there before you head out!
 
@@ -545,7 +575,5 @@ pet_df |>
         sourcetype = "raster",
         source = list("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")))))
 ```
-*Note: Pet policies may change, so we recommend confirming directly with the restaurant before your visit.*
 
-While `r count_amenity("Pets not allowed")` restaurants explicitly state that pets are not allowed, another `r n_total - count_amenity("Pets allowed") - count_amenity("Pets not allowed")` do not specify a pet policy in their Michelin listing. If you're planning to bring your four-legged friend along, it's worth confirming the restaurant's pet policy before your visit.
-
+While `r count_amenity("Pets not allowed")` restaurants explicitly state that pets are not allowed, another `r n_total - count_amenity("Pets allowed") - count_amenity("Pets not allowed")` do not specify a pet policy in their Michelin listing. Since policies can change, we recommend confirming directly with the restaurant before bringing your four-legged friend along.
