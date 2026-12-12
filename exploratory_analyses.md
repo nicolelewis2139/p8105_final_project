@@ -36,7 +36,7 @@ michelin_df =
 ```
 
     ## Rows: 19985 Columns: 14
-    ## ── Column specification ───────────────────────────────────────
+    ## ── Column specification ───────────────────────────────────────────────────────────────────────────────────────
     ## Delimiter: ","
     ## chr (10): Name, Address, Location, Price, Cuisine, Url, WebsiteUrl, Award, F...
     ## dbl  (4): Longitude, Latitude, PhoneNumber, GreenStar
@@ -127,7 +127,7 @@ nyc_subway =
 ```
 
     ## Rows: 1868 Columns: 32
-    ## ── Column specification ───────────────────────────────────────
+    ## ── Column specification ───────────────────────────────────────────────────────────────────────────────────────
     ## Delimiter: ","
     ## chr (22): Division, Line, Station Name, Route1, Route2, Route3, Route4, Rout...
     ## dbl  (8): Station Latitude, Station Longitude, Route8, Route9, Route10, Rout...
