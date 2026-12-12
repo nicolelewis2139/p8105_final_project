@@ -99,13 +99,38 @@ h2::after {
 .section.level2 { margin-top: 3.5rem; }
 .section.level3 { margin-top: 1.75rem; }
 
-/* comfortable line length for reading */
-p, li { max-width: 72ch; }
-
 a { color: var(--red); }
 a:hover, a:focus { color: var(--wine); }
 
 ::selection { background: var(--blush); color: var(--wine); }
+
+
+/* page titles and section rhythm, identical on every page */
+#header { margin: 2rem 0 1.5rem; }
+h4 { font-size: 1.1rem; }
+
+/* charts, images and widgets: rounded corners and consistent spacing */
+.main-container img,
+.main-container .plotly.html-widget {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.main-container .plotly.html-widget { overflow: hidden; }
+.main-container .html-widget { margin-bottom: 2rem; }
+
+/* knitr::kable tables match the DT tables */
+.main-container table.table {
+  font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.6);
+}
+.main-container table.table > thead > tr > th {
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--wine);
+  border-bottom: 2px solid var(--wine);
+}
 
 
 /* ---- 3. Frosted glass ----------------------------------------- */
@@ -390,6 +415,30 @@ a:hover, a:focus { color: var(--wine); }
   border-color: var(--red);
 }
 
+/* filter layout: fixed spans on a 6-column grid (desktop only) */
+@media (min-width: 768px) {
+  .filter-panel {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.5rem 1.75rem;
+    padding: 1.5rem 1.75rem 0.75rem;
+  }
+
+  .filter-panel .crosstalk-input-select { grid-column: span 3; }  /* borough, cuisine */
+  .filter-panel #award                  { grid-column: span 4; }  /* 5 options fit on one line */
+  .filter-panel #price                  { grid-column: span 2; }
+  .filter-panel #veg,
+  .filter-panel #vegan,
+  .filter-panel #gf                     { grid-column: span 2; }
+  .filter-panel .crosstalk-input-slider { grid-column: 1 / -1; }  /* full width */
+}
+
+/* even spacing between side-by-side checkbox options */
+.crosstalk-input .checkbox-inline,
+.crosstalk-input .checkbox-inline + .checkbox-inline {
+  margin: 0 1.1rem 0.35rem 0;
+}
+
 /* map */
 .leaflet-container {
   font-family: var(--f-body);
@@ -453,29 +502,6 @@ table.dataTable thead th {
   border-radius: 8px;
 }
 
-/* filter layout: fixed spans on a 6-column grid (desktop only) */
-@media (min-width: 768px) {
-  .filter-panel {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    align-items: start;
-    gap: 0.5rem 1.75rem;
-    padding: 1.5rem 1.75rem 0.75rem;
-  }
-
-  .filter-panel .crosstalk-input-select { grid-column: span 3; }  /* borough, cuisine */
-  .filter-panel #award,
-  .filter-panel #price                  { grid-column: span 3; }
-  .filter-panel #veg,
-  .filter-panel #vegan,
-  .filter-panel #gf                     { grid-column: span 2; }
-  .filter-panel .crosstalk-input-slider { grid-column: 1 / -1; }  /* full width */
-}
-
-/* even spacing between side-by-side checkbox options */
-.crosstalk-input .checkbox-inline,
-.crosstalk-input .checkbox-inline + .checkbox-inline {
-  margin: 0 1.1rem 0.35rem 0;
-}
 
 /* ---- 7. Report & code ----------------------------------------- */
 
@@ -489,6 +515,22 @@ table.dataTable thead th {
   box-shadow: var(--shadow);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
+}
+
+/* keep the TOC inside its column (rmarkdown fixes it at 20% of the window) */
+@media (min-width: 768px) {
+  .main-container > .row { display: flex; }
+  .main-container > .row::before,
+  .main-container > .row::after { display: none; }
+
+  #TOC.tocify {
+    position: sticky;
+    top: 80px;
+    width: auto;
+    max-width: none;
+    margin-left: 0;
+    max-height: calc(100vh - 110px);
+  }
 }
 
 .tocify .list-group-item.active,
@@ -514,10 +556,8 @@ pre {
 
 /* ---- 8. Footer ------------------------------------------------ */
 
-/* full-bleed: stretch past the centered page container */
+/* footer.html moves the footer to the end of <body>, so it spans the page on its own */
 footer {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
   margin-top: 5rem;
   padding: 3.5rem max(1.5rem, calc(50vw - 545px)) 2rem;
   color: rgba(251, 246, 241, 0.80);
@@ -581,6 +621,13 @@ footer {
 
 .footer-links a:hover,
 .footer-links a:focus { color: #fff; }
+
+.footer-bot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
 
 .footer-fine {
   font-size: 0.72rem;

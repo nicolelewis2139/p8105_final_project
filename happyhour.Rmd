@@ -14,16 +14,7 @@ h1.title { margin-bottom: 1.5rem !important; }
 library(tidyverse)
 library(DT)
 
-knitr::opts_chunk$set(
-  echo = TRUE,
-  message = FALSE,
-  warning = FALSE,
-  fig.width = 8,
-  fig.asp = .6,
-  out.width = "90%"
-)
-
-theme_set(theme_minimal() + theme(legend.position = "bottom"))
+source("code/site_setup.R")
 ```
 
 ```{r, include = FALSE}

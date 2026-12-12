@@ -10,11 +10,7 @@ output:
 ```{r setup, include = FALSE}
 library(tidyverse)
 
-knitr::opts_chunk$set(
-  echo = FALSE,
-  message = FALSE,
-  warning = FALSE
-)
+source("code/site_setup.R")
 ```
 
 ```{r google_restaurants, include = FALSE}
