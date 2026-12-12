@@ -35,7 +35,7 @@ google_restaurants =
 **Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
 
 ## Motivation
-If you ate at a different restaurant every day and never went back to the same one twice, "it would take 22.7 years to eat at every New York City restaurant" (Hines, 2017). With that many options, deciding where to eat can be overwhelming. 
+If you ate at a different restaurant every day and never went back to the same one twice, "it would take 22.7 years to eat at every New York City restaurant" (Hines, 2021). With that many options, deciding where to eat can be overwhelming. 
 
 While NYC is renowned for its diverse culinary landscape, the availability, variety, and affordability of dining options differ across its five boroughs. Choosing a restaurant also involves considering factors beyond cuisine, such as price, location, restaurant ratings, subway accessibility, dietary restrictions, and personal preferences. With this information often scattered across multiple platforms, finding a restaurant that meets one's needs can be challenging.
 
@@ -177,9 +177,43 @@ tibble(
 
 ## Exploratory Analysis
 
+Our exploratory analysis aimed to identify patterns in New York City's dining landscape and present them in a way that would help diners choose where to eat. Because each data source covered a different set of establishments and answered a different question, we explored each one separately before combining the Michelin, dietary, and subway data in the Interactive Guide. We chose summaries and visualizations to suit each question: bar charts and frequency tables for comparing categories, a histogram to examine the distribution of ratings, proportions and a heatmap rather than raw counts when groups differed in size, medians to summarize prices, maps and boxplots to show geographic patterns and spread, and confidence intervals where small sample sizes made differences uncertain. We also built interactive maps and searchable tables so that readers could explore individual restaurants and bars themselves.
+
+As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
+
+### Cuisine and dining across NYC
+### Michelin recognition
+### Happy hour
+### Dietary restrictions
+### Interactive guide
+### How our approach changed
+
+
 ## Additional Analysis
 
+Most of our project was descriptive, since our goal was to build a guide rather than to test hypotheses. We used formal statistical methods in two places, where we wanted to know whether an apparent difference between groups was larger than we would expect by chance.
+
+### Restaurant ratings by price category
+### Outdoor seating and happy hour prices
+
+### Why we did not fit further models
+
+For the Michelin and dietary analyses, we did not fit regression models. Our questions were descriptive (where restaurants are, what they serve, and what they cost), and several groups were too small for reliable modeling, such as five three-star restaurants and eight restaurants in the Bronx and Staten Island combined. Michelin price levels are also ordinal categories rather than actual prices, so we summarized them with average scores and distributions instead of treating them as continuous outcomes.
+
+
 ## Discussion
+
+### Findings 
+
+#### Geographic distribution of NYC dining
+
+#### Affordability, ratings, and Michelin recognition
+
+#### Accessibility and individual dining needs
+
+### Expected and Unexpected Findings
+### Implications 
+
 
 ## References
 
