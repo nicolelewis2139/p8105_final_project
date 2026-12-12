@@ -36,7 +36,7 @@ google_restaurants =
 **Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
 
 ## Motivation
-If you ate at a different restaurant every day and never went back to the same one twice, "it would take 22.7 years to eat at every New York City restaurant" (Hines, 2017). With that many options, deciding where to eat can be overwhelming. 
+If you ate at a different restaurant every day and never went back to the same one twice, "it would take 22.7 years to eat at every New York City restaurant" (Hines, 2021). With that many options, deciding where to eat can be overwhelming. 
 
 While NYC is renowned for its diverse culinary landscape, the availability, variety, and affordability of dining options differ across its five boroughs. Choosing a restaurant also involves considering factors beyond cuisine, such as price, location, restaurant ratings, subway accessibility, dietary restrictions, and personal preferences. With this information often scattered across multiple platforms, finding a restaurant that meets one's needs can be challenging.
 
@@ -153,7 +153,7 @@ We joined the tags to the Michelin data by restaurant name and address, and the 
 
 ### Summary of analytic datasets
 
-All cleaning for the Michelin, subway, and dietary data runs in `code/clean_data.R`, which saves the analytic datasets to `data/clean/`. Each page of the site reads these files rather than repeating the cleaning, so every page works from identical data. The Google Maps ratings subset and the matched happy hour data are built within their own pages.
+All cleaning for the Michelin, subway, and dietary data runs in [`code/clean_data.R`](https://github.com/nicolelewis2139/p8105_final_project/blob/main/code/clean_data.R), which saves the analytic datasets to `data/clean/`. Each page of the site reads these files rather than repeating the cleaning, so every page works from identical data. The restaurant inspection file (`nyc_restaurants.rds`) is read directly by the Cuisine & Dining page, while the Google Maps ratings subset and the matched happy hour data are built within their own pages.
 
 ```{r}
 analytic_files = c(
@@ -178,6 +178,9 @@ tibble(
 
 ## Exploratory Analysis
 
+Our exploratory analysis aimed to identify patterns in New York City's dining landscape and present them in a way that would help diners choose where to eat. Because each data source covered a different set of establishments and answered a different question, we explored each one separately before combining the Michelin, dietary, and subway data in the Interactive Guide. We chose summaries and visualizations to suit each question: bar charts and frequency tables for comparing categories, a histogram to examine the distribution of ratings, proportions and a heatmap rather than raw counts when groups differed in size, medians to summarize prices, maps and boxplots to show geographic patterns and spread, and confidence intervals where small sample sizes made differences uncertain. We also built interactive maps and searchable tables so that readers could explore individual restaurants and bars themselves.
+
+As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
 
 ### Dietary Options
 Dietary information was the least standard portion of our data as no dataset records it for every restaurant. Therefore, we utilized the tags listed on the Michelin guide website for the available dietary options, and recorded this data by hand. Using this data, we looked at the tags overall, and how the options differed by borough and by restaurant.
@@ -344,9 +347,41 @@ These figures show a clear association between price and distinction. The share 
 
 This is also seen by borough. About `r pct(michelin$price[michelin$borough == "Manhattan"] == "$$$$", 0)`% of Manhattan restaurants are in the top price tier, compared with `r pct(michelin$price[michelin$borough == "Brooklyn"] == "$$$$", 0)`% in Brooklyn and `r pct(michelin$price[michelin$borough == "Queens"] == "$$$$", 0)`% in Queens. Because price rises with distinction, Manhattan's higher prices likely reflect its larger share of starred restaurants. One limitation, however, of this analysis is that the two- and three-star groups are small (`r sum(michelin$award == "2 Stars")` and `r sum(michelin$award == "3 Stars")` restaurants).
 
+
+
+### Cuisine and dining across NYC
+### Michelin recognition
+### Happy hour
+### Dietary restrictions
+### Interactive guide
+### How our approach changed
+
+
 ## Additional Analysis
 
+Most of our project was descriptive, since our goal was to build a guide rather than to test hypotheses. We used formal statistical methods in two places, where we wanted to know whether an apparent difference between groups was larger than we would expect by chance.
+
+### Restaurant ratings by price category
+### Outdoor seating and happy hour prices
+
+### Why we did not fit further models
+
+For the Michelin and dietary analyses, we did not fit regression models. Our questions were descriptive (where restaurants are, what they serve, and what they cost), and several groups were too small for reliable modeling, such as five three-star restaurants and eight restaurants in the Bronx and Staten Island combined. Michelin price levels are also ordinal categories rather than actual prices, so we summarized them with average scores and distributions instead of treating them as continuous outcomes.
+
+
 ## Discussion
+
+### Findings 
+
+#### Geographic distribution of NYC dining
+
+#### Affordability, ratings, and Michelin recognition
+
+#### Accessibility and individual dining needs
+
+### Expected and Unexpected Findings
+### Implications 
+
 
 ## References
 
