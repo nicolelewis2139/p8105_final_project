@@ -568,6 +568,64 @@ code</td>
 </tbody>
 </table>
 </div>
+<div id="michelin-restaurant-data" class="section level3">
+<h3>Michelin restaurant data</h3>
+<p>Michelin data was obtained from Michelin-My-Maps, a publicly
+available dataset of every restaurant in the Michelin Guide, available
+on GitHub and Kaggle, and reflects the 2025 Michelin Guide selection.
+The original dataset contained 19,985 restaurants worldwide. After the
+variable names were converted to snake case using
+<code>janitor::clean_names()</code>, the data was filtered to
+restaurants in New York State (n = 379) by keeping those whose
+<code>location</code> included “NY, USA”. The “, NY, USA” ending was
+then removed from each location, leaving only the city or neighbourhood
+name.</p>
+<p>Because the original location variable listed cities and
+neighbourhoods rather than boroughs, a borough variable was created.
+“New York” in the <code>location</code> variable was re-labelled as
+Manhattan, since all of these restaurants had Manhattan ZIP codes.
+Restaurants in Astoria, Long Island City, Woodside, and Ridgewood were
+grouped with Queens. The data was then filtered to the five boroughs of
+New York City, removing 24 restaurants in 18 locations outside the city
+such as Tarrytown, Scarsdale, Rye, and New Rochelle. The final Michelin
+dataset contained 355 restaurants: 252 in Manhattan, 74 in Brooklyn, 21
+in Queens, 5 in the Bronx, and 3 in Staten Island.</p>
+<p>The cleaned dataset kept all original variables, with the key
+identifying and location variables (<code>name</code>,
+<code>address</code>, <code>location</code>, <code>borough</code>,
+<code>longitude</code>, and <code>latitude</code>) moved to the front.
+Restaurant characteristics included <code>cuisine</code>,
+<code>price</code>, and <code>facilities_and_services</code> (a list of
+restaurant amenities), and links to each restaurant’s Michelin Guide
+page (<code>url</code>) and website (<code>website_url</code>). Several
+variables were converted to more appropriate data types to reflect the
+nature of the information they represent. <code>price</code> and
+<code>award</code> were converted from character variables to ordered
+factors. <code>price</code> ranges from <code>$</code> to
+<code>$$$$</code>, reflecting relative price categories from least to
+most expensive, and <code>award</code> ranges from lowest to highest
+distinction (Selected Restaurants, Bib Gourmand, 1 Star, 2 Stars, 3
+Stars). <code>phone_number</code> was converted from numeric to
+character. Missing data was limited: <code>website_url</code> was
+missing for 11 restaurants, <code>phone_number</code> for 30, and
+<code>facilities_and_services</code> for 3.</p>
+</div>
+<div id="nyc-restaurant-inspection-and-google-maps-data"
+class="section level3">
+<h3>NYC restaurant inspection and Google Maps data</h3>
+</div>
+<div id="subway-accessibility-data" class="section level3">
+<h3>Subway accessibility data</h3>
+</div>
+<div id="happy-hour-data" class="section level3">
+<h3>Happy hour data</h3>
+</div>
+<div id="dietary-restriction-data" class="section level3">
+<h3>Dietary restriction data</h3>
+</div>
+<div id="summary-of-analytic-datasets" class="section level3">
+<h3>Summary of analytic datasets</h3>
+</div>
 </div>
 <div id="exploratory-analysis" class="section level2">
 <h2>Exploratory Analysis</h2>

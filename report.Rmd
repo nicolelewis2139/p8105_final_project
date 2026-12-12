@@ -95,12 +95,26 @@ tibble(
   knitr::kable()
 ```
 
+### Michelin restaurant data
+
+Michelin data was obtained from Michelin-My-Maps, a publicly available dataset of every restaurant in the Michelin Guide, available on GitHub and Kaggle, and reflects the 2025 Michelin Guide selection. The original dataset contained 19,985 restaurants worldwide. After the variable names were converted to snake case using `janitor::clean_names()`, the data was filtered to restaurants in New York State (n = 379) by keeping those whose `location` included "NY, USA". The ", NY, USA" ending was then removed from each location, leaving only the city or neighbourhood name.
+
+Because the original location variable listed cities and neighbourhoods rather than boroughs, a borough variable was created. "New York" in the `location` variable was re-labelled as Manhattan, since all of these restaurants had Manhattan ZIP codes. Restaurants in Astoria, Long Island City, Woodside, and Ridgewood were grouped with Queens. The data was then filtered to the five boroughs of New York City, removing 24 restaurants in 18 locations outside the city such as Tarrytown, Scarsdale, Rye, and New Rochelle. The final Michelin dataset contained 355 restaurants: 252 in Manhattan, 74 in Brooklyn, 21 in Queens, 5 in the Bronx, and 3 in Staten Island.
+
+The cleaned dataset kept all original variables, with the key identifying and location variables (`name`, `address`, `location`, `borough`, `longitude`, and `latitude`) moved to the front. Restaurant characteristics included `cuisine`, `price`, and `facilities_and_services` (a list of restaurant amenities), and links to each restaurant's Michelin Guide page (`url`) and website (`website_url`). Several variables were converted to more appropriate data types to reflect the nature of the information they represent. `price` and `award` were converted from character variables to ordered factors. `price` ranges from `$` to `$$$$`, reflecting relative price categories from least to most expensive, and `award` ranges from lowest to highest distinction (Selected Restaurants, Bib Gourmand, 1 Star, 2 Stars, 3 Stars). `phone_number` was converted from numeric to character. Missing data was limited: `website_url` was missing for 11 restaurants, `phone_number` for 30, and `facilities_and_services` for 3.
 
 
 
+### NYC restaurant inspection and Google Maps data
+
+### Subway accessibility data
+
+### Happy hour data
+
+### Dietary restriction data 
 
 
-
+### Summary of analytic datasets
 
 
 
