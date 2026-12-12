@@ -1,5 +1,6 @@
 ---
 title: "Report"
+subtitle: "Starred in the City: A Data-Driven Guide to Dining in New York City"
 output: 
   html_document:
     toc: true
@@ -19,9 +20,13 @@ knitr::opts_chunk$set(
 **Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
 
 ## Motivation
-The goal of this project is to explore restaurant options across New York City and make it easier for diners to understand how restaurant availability and cuisine types differ by borough. New York City has a large and diverse restaurant scene, but the number and types of restaurants available are not distributed evenly across Manhattan, Brooklyn, Queens, the Bronx, and Staten Island. Our project focuses on identifying these differences through data analysis and visualization.
+If you ate at a different restaurant every day and never went back to the same one twice, "it would take 22.7 years to eat at every New York City restaurant" (Hines, 2017). With that many options, deciding where to eat can be overwhelming. 
 
-We were particularly interested in looking at how many restaurants are located in each borough and which cuisines are most common in different parts of the city. These findings can help someone decide where to dine depending on both their location and the type of food they are looking for. More broadly, the project allowed us to use real-world restaurant data to practice data cleaning, exploratory analysis, visualization, and interpretation in R.
+While NYC is renowned for its diverse culinary landscape, the availability, variety, and affordability of dining options differ across its five boroughs. Choosing a restaurant also involves considering factors beyond cuisine, such as price, location, restaurant ratings, subway accessibility, dietary restrictions, and personal preferences. With this information often scattered across multiple platforms, finding a restaurant that meets one's needs can be challenging.
+
+Our project, *Starred in the City*, was motivated by a desire to simplify this decision-making process while gaining a better understanding of NYC's restaurant scene. By integrating multiple data sources, we sought to examine the geographic distribution of restaurants and patterns in cuisine, pricing, Michelin recognition, happy hour offerings, and dietary accommodations, as well as assess restaurant accessibility by public transportation.
+
+This project provided an opportunity to apply the skills developed throughout this course, including data collection, cleaning, integration, exploratory analysis, visualization, and interpretation in R, to a real-world question with practical relevance. Our ultimate goal was to translate our findings into an interactive, data-driven dining guide that enables both residents and visitors to explore NYC's restaurant scene and discover dining experiences that align with their preferences, budgets, and needs.
 
 ## Related Work
 Our project was inspired by restaurant discovery platforms such as Yelp and Google Maps, where users commonly search for restaurants based on location and cuisine. However, these platforms usually focus on individual restaurant recommendations rather than showing broader patterns across New York City. We wanted to take a more data-driven approach by comparing restaurant availability and cuisine trends across all five boroughs.
@@ -49,3 +54,9 @@ Working inside those narrower scopes raised questions we had not considered at t
 ## Additional Analysis
 
 ## Discussion
+
+
+## References
+
+Hines, N. (2021, September 17). It would take 22.7 years to eat at every New York City restaurant. VinePair. https://vinepair.com/booze-news/new-york-restaurants-eat-at-every-on/ 
+
