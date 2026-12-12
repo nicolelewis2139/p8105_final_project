@@ -35,6 +35,9 @@
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple_touch_icon" href="images/apple_touch_icon.png">
 
 <style type="text/css">
   code{white-space: pre-wrap;}
@@ -260,10 +263,10 @@ $(document).ready(function () {
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="michelin.html">Michelin Recognition</a>
+      <a href="cuisine.html">Cuisine &amp; Dining</a>
     </li>
     <li>
-      <a href="cuisine.html">Cuisine &amp; Dining</a>
+      <a href="michelin.html">Michelin Recognition</a>
     </li>
     <li>
       <a href="happyhour.html">Happy Hour</a>
@@ -340,10 +343,10 @@ better ratings?</p>
 </div>
 <div class="pane">
 <p><span class="pane-index">03 ‧ Michelin Recognition</span></p>
-<div id="patterns-clusters" class="section level3">
-<h3><a href="michelin.html">Patterns &amp; Clusters</a></h3>
-<p>Where are NYC’s Michelin-recognized restaurants, and how does
-recognition relate to price?</p>
+<div id="chase-the-stars" class="section level3">
+<h3><a href="michelin.html">Chase the Stars</a></h3>
+<p>From three-star icons to selected gems, where can you find Michelin
+dining in NYC?</p>
 </div>
 </div>
 <div class="pane">
@@ -353,14 +356,12 @@ recognition relate to price?</p>
 <p>Where are the best-value happy hours?</p>
 </div>
 </div>
+<div class="pane">
+<p><span class="pane-index">05 ‧ Dietary Restrictions</span></p>
+<div id="dining-your-way" class="section level3">
+<h3><a href="dietary.html">Dining Your Way</a></h3>
+<p>Which Michelin restaurants can accommodate your dietary needs?</p>
 </div>
-</div>
-<div id="data-at-a-glance" class="section level2">
-<h2>Data at a Glance</h2>
-<div class="stats">
-<div class="stat">
-<p><span class="stat-number">358</span> <span
-class="stat-label">Michelin-recognized restaurants</span></p>
 </div>
 </div>
 </div>
@@ -369,7 +370,7 @@ class="stat-label">Michelin-recognized restaurants</span></p>
   <div class="footer-top">
 
     <div>
-      <div class="footer-logo"><span class="footer-logo-dot"></span>Starred in the City</div>
+      <div class="footer-logo"><img src="images/logo_mark.svg" alt="" class="footer-logo-mark">Starred in the City</div>
       <p class="footer-copy">
         A guide to eating and drinking in New York City, built for P8105 Data Science I
         at the Columbia University Mailman School of Public Health.
@@ -415,6 +416,12 @@ class="stat-label">Michelin-recognized restaurants</span></p>
     </p>
   </div>
 </footer>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = document.querySelector("footer");
+    if (f) document.body.appendChild(f);
+  });
+</script>
 
 
 

@@ -10,13 +10,7 @@ library(crosstalk)
 
 guide_df = read_rds("data/clean/guide.rds")
 
-award_colors = c(
-  "Selected Restaurants" = "#D98299",
-  "Bib Gourmand"         = "#C04760",
-  "1 Star"               = "#9E1027",
-  "2 Stars"              = "#6E0B1A",
-  "3 Stars"              = "#3A0510"
-)
+source("code/site_setup.R")
 
 guide_shared = SharedData$new(guide_df)
 ```
@@ -52,7 +46,7 @@ filter_slider("walk", "Walk to nearest subway (min)", guide_shared, ~walk_min)
 pal = colorFactor(palette = unname(award_colors), levels = names(award_colors))
 
 guide_shared |>
-  leaflet(height = 600) |>
+  leaflet(height = 600, width = "100%") |>
   addProviderTiles(providers$Esri.WorldGrayCanvas) |>
   addCircleMarkers(
     lng = ~longitude,
@@ -72,10 +66,13 @@ guide_shared |>
     title = "Michelin distinction")
 ```
 
+### Restaurant List
+
 ```{r}
 show_cols = c("name", "borough", "cuisine", "award", "price", "dietary_tags",
-              "nearest_station", "nearest_train", "walk_min", "address")
+              "nearest_station", "walk_min", "address")
 hidden_cols = setdiff(names(guide_df), show_cols)
+diet_col = match("dietary_tags", names(guide_df)) - 1
 
 guide_shared |>
   datatable(
@@ -94,9 +91,11 @@ guide_shared |>
     options = list(
       pageLength = 10,
       scrollX = TRUE,
-      columnDefs = list(list(
-        visible = FALSE,
-        targets = match(hidden_cols, names(guide_df)) - 1))))
+      autoWidth = TRUE,
+      columnDefs = list(
+        list(visible = FALSE, targets = match(hidden_cols, names(guide_df)) - 1),
+        list(width = "240px", targets = diet_col)))
+  )
 ```
 
-*Walking times are estimates based on straight-line distance to the nearest subway entrance. Staten Island restaurants show long times because the subway data does not include the Staten Island Railway.*
+***Walking times are estimates based on straight-line distance to the nearest subway entrance. Staten Island restaurants show long times because the subway data does not include the Staten Island Railway.***
