@@ -313,6 +313,27 @@ This analysis combines New York City restaurant inspection data with restaurant 
 
 The code below documents the main cleaning and preparation steps used for the Cuisine & Dining analysis.
 
+The restaurant file used throughout this page was built from the DOHMH New York 
+City Restaurant Inspection Results dataset on NYC Open Data. That file contains one 
+row per violation per inspection, so establishments appear many times over. The 
+cleaning step below reduces it to one row per establishment, identified by CAMIS, 
+and builds a single address field from the building number and street. The raw 
+download is too large to store in this repository, so the code is shown but not run.
+
+```{r eval = FALSE}
+nyc_restaurants = 
+  read_csv("https://data.cityofnewyork.us/api/views/43nn-pn8j/rows.csv?accessType=DOWNLOAD") |> 
+  janitor::clean_names() |> 
+  select(
+    camis, dba, boro, building, street, zipcode, 
+    cuisine_description, latitude, longitude
+  ) |> 
+  distinct(camis, .keep_all = TRUE) |> 
+  mutate(address = str_squish(str_c(building, " ", street)))
+
+write_rds(nyc_restaurants, "data/clean/nyc_restaurants.rds")
+```
+
 ```{r cuisine_data_cleaning}
 nyc_restaurants <- readr::read_rds("data/clean/nyc_restaurants.rds")
 
