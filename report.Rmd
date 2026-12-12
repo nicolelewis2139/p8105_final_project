@@ -95,12 +95,18 @@ tibble(
   knitr::kable()
 ```
 
+### Michelin restaurant data
+
+### NYC restaurant inspection and Google Maps data
+
+### Subway accessibility data
+
+### Happy hour data
+
+### Dietary restriction data 
 
 
-
-
-
-
+### Summary of analytic datasets
 
 
 
