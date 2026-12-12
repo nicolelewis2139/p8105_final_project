@@ -484,6 +484,45 @@ manually collected restaurant information. As no single data source
 contained all the variables relevant to our research questions, we
 combined complementary sources to examine different aspects of NYC’s
 dining landscape.</p>
+<pre class="r"><code>tibble(
+  `Data Source` = c(
+    &quot;Michelin-My-Maps&quot;,
+    &quot;Michelin additions&quot;,
+    &quot;Michelin dietary options&quot;,
+    &quot;NYC Transit&quot;,
+    &quot;Google Maps Restaurants&quot;,
+    &quot;NYC Happy Hour Index&quot;,
+    &quot;Dining Out NYC&quot;,
+    &quot;Dining Out Permits&quot;,
+    &quot;NYC Restaurant Inspections&quot;,
+    &quot;U.S. Census 2020 ZIP Code Tabulation Areas&quot;
+  ),
+  `Key Information` = c(
+    &quot;Restaurant names, locations, cuisine types, price categories, Michelin distinctions, and amenities&quot;,
+    &quot;Three recently listed Michelin-recognized restaurants missing from the original dataset (collected manually)&quot;,
+    &quot;Michelin-tagged dietary options: gluten-free, halal, kosher, vegan, and vegetarian (collected manually)&quot;,
+    &quot;Subway station names, subway lines, station and entrance coordinates, and accessibility information&quot;,
+    &quot;Restaurant names, customer ratings, review counts, price categories, and addresses&quot;,
+    &quot;Bar locations and happy hour prices for beer, wine, cocktails, and well drinks&quot;,
+    &quot;Establishment names, locations, outdoor dining license types, and license status&quot;,
+    &quot;Outdoor dining permit information, including sidewalk and roadway permits&quot;,
+    &quot;Restaurant names, boroughs, cuisine types, addresses, ZIP codes, and coordinates&quot;,
+    &quot;ZIP code area boundaries for mapping restaurants by ZIP code&quot;
+  ),
+  Source = c(
+    &quot;[GitHub (ngshiheng/michelin-my-maps)](https://github.com/ngshiheng/michelin-my-maps)&quot;,
+    &quot;[Michelin Guide](https://guide.michelin.com/us/en/restaurants)&quot;,
+    &quot;[Michelin Guide](https://guide.michelin.com/us/en/restaurants)&quot;,
+    &quot;[P8105 Course Website, Homework 2](https://p8105.com/homework_2.html)&quot;,
+    &quot;[Kaggle (beridzeg45/nyc-restaurants)](https://www.kaggle.com/datasets/beridzeg45/nyc-restaurants)&quot;,
+    &quot;[YaY NYC (CC BY 4.0)](https://yaynyc.com/nyc-happy-hour-index)&quot;,
+    &quot;[NYC Open Data](https://data.cityofnewyork.us/Transportation/Dining-Out-NYC-Locations/fpeh-f7ci/about_data)&quot;,
+    &quot;[NYC Open Data](https://data.cityofnewyork.us/Transportation/Dining-Out-NYC-Locations/fpeh-f7ci/about_data)&quot;,
+    &quot;[NYC Department of Health and Mental Hygiene](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data)&quot;,
+    &quot;U.S. Census Bureau, via the [tigris](https://cran.r-project.org/package=tigris) R package&quot;
+  )
+) |&gt;
+  knitr::kable()</code></pre>
 <table>
 <colgroup>
 <col width="21%" />
@@ -748,6 +787,24 @@ Michelin-recognized restaurants.</p>
 than repeating the cleaning, so every page works from identical data.
 The Google Maps ratings subset and the matched happy hour data are built
 within their own pages.</p>
+<pre class="r"><code>analytic_files = c(
+  &quot;data/clean/michelin_nyc.rds&quot;,
+  &quot;data/clean/michelin_nearest.rds&quot;,
+  &quot;data/clean/subway_entrances.rds&quot;,
+  &quot;data/clean/guide.rds&quot;,
+  &quot;data/clean/nyc_restaurants.rds&quot;)
+
+tibble(
+  File = basename(analytic_files),
+  Contents = c(
+    &quot;One row per Michelin restaurant, with location, award, price, cuisine, and dietary tags&quot;,
+    &quot;Nearest subway entrance and estimated walking time for each Michelin restaurant&quot;,
+    &quot;One row per subway entrance and train line&quot;,
+    &quot;Interactive Guide data: restaurants with map popups, dietary labels, and walking times&quot;,
+    &quot;One row per food establishment from DOHMH inspection records&quot;),
+  Rows = map_int(analytic_files, \(f) nrow(read_rds(f)))
+) |&gt;
+  knitr::kable(format.args = list(big.mark = &quot;,&quot;))</code></pre>
 <table style="width:100%;">
 <colgroup>
 <col width="18%" />
@@ -862,6 +919,12 @@ class="uri">https://vinepair.com/booze-news/new-york-restaurants-eat-at-every-on
     </p>
   </div>
 </footer>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = document.querySelector("footer");
+    if (f) document.body.appendChild(f);
+  });
+</script>
 
 
 </div>
