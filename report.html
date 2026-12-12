@@ -805,12 +805,14 @@ Michelin-recognized restaurants.</p>
 </div>
 <div id="summary-of-analytic-datasets" class="section level3">
 <h3>Summary of analytic datasets</h3>
-<p>All cleaning for the Michelin, subway, and dietary data runs in
-<code>code/clean_data.R</code>, which saves the analytic datasets to
-<code>data/clean/</code>. Each page of the site reads these files rather
-than repeating the cleaning, so every page works from identical data.
-The Google Maps ratings subset and the matched happy hour data are built
-within their own pages.</p>
+<p>All cleaning for the Michelin, subway, and dietary data runs in <a
+href="https://github.com/nicolelewis2139/p8105_final_project/blob/main/code/clean_data.R"><code>code/clean_data.R</code></a>,
+which saves the analytic datasets to <code>data/clean/</code>. Each page
+of the site reads these files rather than repeating the cleaning, so
+every page works from identical data. The restaurant inspection file
+(<code>nyc_restaurants.rds</code>) is read directly by the Cuisine &amp;
+Dining page, while the Google Maps ratings subset and the matched happy
+hour data are built within their own pages.</p>
 <pre class="r"><code>analytic_files = c(
   &quot;data/clean/michelin_nyc.rds&quot;,
   &quot;data/clean/michelin_nearest.rds&quot;,
