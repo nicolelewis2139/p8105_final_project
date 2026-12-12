@@ -3,7 +3,6 @@ title: "Report"
 subtitle: "Starred in the City: A Data-Driven Guide to Dining in New York City"
 output: 
   html_document:
-    md_extensions: -tex_math_dollars
     toc: true
     toc_float: true
 ---
@@ -292,6 +291,7 @@ This shows a sharply right-skewed distribution. Half of the restaurants are with
 ```{r}
 distinction_cols = c("Starred" = wine, "Bib Gourmand" = blush_deep, "Selected" = blush)
 
+
 price1 =
   michelin |>
   count(price, group) |>
@@ -320,6 +320,8 @@ price1 + price2
 ```
 
 ```{r}
+esc = function(x) str_replace_all(x, "\\$", "&#36;")
+
 by_price =
   michelin |>
   group_by(Category = price) |>
@@ -344,7 +346,7 @@ price_award_table |>
 ```
 
 
-These figures show a clear association between price and distinction. The share of starred restaurants is `r pa("Starred", "$$")`% in the \$\$ tier, `r pa("Starred", "$$$")`% in the \$\$\$ tier, and `r pa("Starred", "$$$$")`% in \$\$\$\$. In addition, `r pa("Top price tier ($$$$)", "1 Star")`% of one-star restaurants are in the top price tier, as are all two- and three-star restaurants. Looking at Bib Gourmand restaurants, none are in the \$\$\$\$ tier, and `r pct(michelin$price[michelin$award == "Bib Gourmand"] %in% c("$", "$$"))`% are priced at \$ or \$\$.
+These figures show a clear association between price and distinction. The share of starred restaurants is `r pa("Starred", "$$")`% in the &#36;&#36; tier, `r pa("Starred", "$$$")`% in the &#36;&#36;&#36; tier, and `r pa("Starred", "$$$$")`% in &#36;&#36;&#36;&#36;. In addition, `r pa("Top price tier ($$$$)", "1 Star")`% of one-star restaurants are in the top price tier, as are all two- and three-star restaurants. Looking at Bib Gourmand restaurants, none are in the &#36;&#36;&#36;&#36; tier, and `r pct(michelin$price[michelin$award == "Bib Gourmand"] %in% c("$", "$$"))`% are priced at &#36; or &#36;&#36;.
 
 This is also seen by borough. About `r pct(michelin$price[michelin$borough == "Manhattan"] == "$$$$", 0)`% of Manhattan restaurants are in the top price tier, compared with `r pct(michelin$price[michelin$borough == "Brooklyn"] == "$$$$", 0)`% in Brooklyn and `r pct(michelin$price[michelin$borough == "Queens"] == "$$$$", 0)`% in Queens. Because price rises with distinction, Manhattan's higher prices likely reflect its larger share of starred restaurants. One limitation, however, of this analysis is that the two- and three-star groups are small (`r sum(michelin$award == "2 Stars")` and `r sum(michelin$award == "3 Stars")` restaurants).
 
