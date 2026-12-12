@@ -26,6 +26,7 @@ output:
     theme: simplex
     css: styles.css
     includes:
+      in_header: header.html
       after_body: footer.html
     fig_caption: false
     code_folding: hide

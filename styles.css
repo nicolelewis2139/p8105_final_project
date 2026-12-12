@@ -226,6 +226,24 @@ h4 { font-size: 1.1rem; }
   background: rgba(245, 198, 210, 0.45);
 }
 
+/* logo mark before the site title, centered in the bar */
+.navbar-inverse .navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1;
+}
+
+.navbar-inverse .navbar-brand::before {
+  content: "";
+  flex: none;
+  width: 17px;
+  height: 24px;
+  background: url("images/logo_mark.svg") no-repeat center / contain;
+}
 
 /* ---- 5. Home page --------------------------------------------- */
 
@@ -636,6 +654,12 @@ footer {
   color: rgba(251, 246, 241, 0.45);
 }
 
+.footer-logo-mark {
+  height: 2.2rem;
+  width: auto;
+  border-radius: 0;
+  box-shadow: none;
+}
 
 /* ---- 9. Mobile ------------------------------------------------ */
 
