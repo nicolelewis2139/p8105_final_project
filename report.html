@@ -691,17 +691,18 @@ two sources. The first is the NYC Department of Health and Mental
 Hygiene (DOHMH) Restaurant Inspection Results from NYC Open Data. The
 raw data contain one row for each violation cited at each inspection, so
 a restaurant appears many times; we kept one row per establishment using
-its unique identifier (<code>camis</code>) [confirm against the cleaning
-script], giving 27,372 establishments. We kept the establishment name
-(<code>dba</code>), borough (<code>boro</code>), building number and
-street (combined into <code>address</code>), ZIP code, cuisine category
+its unique identifier (<code>camis</code>), giving 27,372
+establishments. We kept the establishment name (<code>dba</code>),
+borough (<code>boro</code>), building number and street (combined into
+<code>address</code>), ZIP code, cuisine category
 (<code>cuisine_description</code>, 90 categories), and coordinates.
 Because the city inspects every food service establishment, the data
 include cafés, bakeries, and juice bars as well as restaurants, so we
 refer to “food establishments” where relevant. We excluded 22 records
-with a borough code of “0” (unknown borough). Coordinates were missing
-for 235 establishments and recorded as 0 for 352, so these would be
-excluded from any mapping.</p>
+with a borough code of “0” (unknown borough), leaving 27,350
+establishments for analysis. Coordinates were missing for 235
+establishments and recorded as 0 for 352, so these would be excluded
+from any mapping.</p>
 <p>The second source, a Google Maps restaurant dataset from Kaggle,
 provided customer ratings, review counts, and price categories (coded 1
 to 4, which we relabeled <code>$</code> to <code>$$$$</code>). The file
@@ -757,11 +758,11 @@ the detour factor.</p>
 which records the cheapest advertised happy hour price for beer, wine,
 cocktails, and well drinks at bars across New York City, taken from each
 bar’s own menu, before tax and tip. We read the file skipping its title
-row and cleaned the variable names, giving [440] bars. Not every bar
-lists a price for every drink type, so coverage varies: cocktail prices
-are the most complete and well drink prices the least. Because the Bronx
-and Staten Island had only four and two bars, respectively, we excluded
-them from comparisons after the borough summary.</p>
+row and cleaned the variable names, giving 440 bars. Not every bar lists
+a price for every drink type, so coverage varies: cocktail prices are
+the most complete and well drink prices the least. Because the Bronx and
+Staten Island had only four and two bars, respectively, we excluded them
+from comparisons after the borough summary.</p>
 <p>Happy hour times and deals were part of our original plan, but no
 public dataset records them; YayNYC lists them only on individual bar
 pages, which we did not collect in the time available. Ratings were also
@@ -1640,6 +1641,13 @@ interval for this difference ranged from -0.1 to 1.14 USD. Because the
 interval includes zero, the data are consistent with no price
 difference, but they cannot rule out a small premium of up to about 1.14
 USD.</p>
+<p>This analysis has several limitations. Bars were matched by name, so
+bars licensed under a different business name were missed, and bars with
+outdoor space that does not require a city license, such as backyards or
+rooftops, were classified as indoor. The index includes only bars that
+publish happy hour prices, which may not represent all bars in the city.
+Finally, with only 105 bars in the outdoor group, the test may not have
+been large enough to detect a small difference.</p>
 </div>
 <div id="why-we-did-not-fit-further-models" class="section level3">
 <h3>Why we did not fit further models</h3>
@@ -1736,11 +1744,11 @@ wine and well drinks than both Manhattan and Brooklyn. The citywide
 median cocktail price was $10, with neighborhood medians ranging from
 approximately $9 to $12. However, variation in cocktail prices was often
 greater within neighborhoods than between them, with prices within
-individual neighborhoods frequently ranging from $6 to $14.Additionally,
-outdoor seating permits were not clearly associated with higher cocktail
-prices, with cocktails averaging $10.53 at bars with a sidewalk or
-roadway permit and $10.01 at bars without a matched permit, but the
-confidence interval for this difference included zero.</p>
+individual neighborhoods frequently ranging from $6 to $14.
+Additionally, outdoor seating permits were not clearly associated with
+higher cocktail prices, with cocktails averaging $10.53 at bars with a
+sidewalk or roadway permit and $10.01 at bars without a matched permit,
+but the confidence interval for this difference included zero.</p>
 <p>These findings suggest that higher prices do not necessarily
 correspond to higher customer ratings and that geographic location alone
 may not be a reliable indicator of affordability, highlighting the
