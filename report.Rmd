@@ -478,7 +478,36 @@ For pets, `r n_pets` restaurants allowed them and `r n_no_pets` did not, while `
 
 ### Happy hour
 
+Happy hour prices came from 440 bars, of which 434 are in Manhattan, Brooklyn, and 
+Queens. We summarized prices with medians rather than means, since a small number of 
+expensive bars pulls the average up and the median better reflects what a typical 
+happy hour costs. Coverage also differs by drink: 291 bars list a cocktail price but 
+only 113 list a well drink, so cocktails carry most of the comparisons below.
 
+At the borough level, Manhattan and Brooklyn are indistinguishable at the median: six 
+dollars for a beer, nine for a glass of wine, and ten for a cocktail. The common 
+assumption that Brooklyn is the cheaper borough does not hold for happy hour. Queens 
+is lower on wine and well drinks, though on fewer bars. The Bronx and Staten Island 
+appear with four and two bars respectively, too few to compare, and were excluded 
+from everything after the borough summary.
+
+To look below the borough level, we plotted cocktail prices by neighborhood as 
+boxplots, restricted to neighborhoods with at least five listed cocktail prices. We 
+chose boxplots rather than bar charts of averages because the spread within each 
+neighborhood turned out to be the more interesting feature. Ten dollars is the 
+citywide anchor: it is the median cocktail price in most neighborhoods, and the 
+medians range only from about nine to twelve dollars. Within a single neighborhood, 
+however, prices routinely span six to fourteen dollars, a wider range than separates 
+the cheapest neighborhood from the priciest. Where you drink within a neighborhood 
+matters more than which neighborhood you choose. Tribeca and Union Square sit at the 
+low end, Park Slope and the Lower East Side at the high end, and the Lower East Side 
+also holds the single steepest happy hour cocktail in the data at twenty dollars.
+
+Finally, we used the Dining Out NYC permit match to classify bars by seating type. Of 
+the 434 bars in the three main boroughs, 105 (24 percent) hold a sidewalk or roadway 
+license. This is an approximate count: a bar may have outdoor space that needs no 
+license, such as a backyard or rooftop, and a bar licensed under a different business 
+name is missed by the match.
 
 
 ### Dietary restrictions
