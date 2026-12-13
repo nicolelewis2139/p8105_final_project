@@ -1272,6 +1272,142 @@ walking times to nearby restaurants, we kept them separate to ensure
 that estimated walking times and nearby restaurant counts accurately
 reflected each station’s location.</p>
 </div>
+<div id="amenities-and-pet-policies" class="section level4">
+<h4>Amenities and pet policies</h4>
+<p>Finally, we explored restaurant amenities. Since these were recorded
+as a single text list rather than separate variables, we first split
+each list into separate amenities and counted how many restaurants
+listed each one, as shown in the table below.</p>
+<pre class="r"><code>michelin_df |&gt; 
+  drop_na(facilities_and_services) |&gt; 
+  separate_longer_delim(facilities_and_services, delim = &quot;,&quot;) |&gt; 
+  mutate(facilities_and_services = str_trim(facilities_and_services)) |&gt; 
+  count(facilities_and_services, name = &quot;Restaurants&quot;) |&gt; 
+  arrange(desc(Restaurants)) |&gt; 
+  rename(Amenity = facilities_and_services) |&gt; 
+  knitr::kable(caption = &quot;Number of Michelin restaurants listing each amenity&quot;)</code></pre>
+<table>
+<caption>Number of Michelin restaurants listing each amenity</caption>
+<colgroup>
+<col width="82%" />
+<col width="17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Amenity</th>
+<th align="right">Restaurants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Air conditioning</td>
+<td align="right">328</td>
+</tr>
+<tr class="even">
+<td align="left">Pets not allowed</td>
+<td align="right">131</td>
+</tr>
+<tr class="odd">
+<td align="left">Terrace</td>
+<td align="right">115</td>
+</tr>
+<tr class="even">
+<td align="left">Interesting wine list</td>
+<td align="right">105</td>
+</tr>
+<tr class="odd">
+<td align="left">Wheelchair access</td>
+<td align="right">86</td>
+</tr>
+<tr class="even">
+<td align="left">Counter dining</td>
+<td align="right">71</td>
+</tr>
+<tr class="odd">
+<td align="left">Pets allowed only in outdoor dining areas
+(patio/terrace)</td>
+<td align="right">70</td>
+</tr>
+<tr class="even">
+<td align="left">Brunch</td>
+<td align="right">49</td>
+</tr>
+<tr class="odd">
+<td align="left">Pets allowed everywhere</td>
+<td align="right">22</td>
+</tr>
+<tr class="even">
+<td align="left">Notable sake list</td>
+<td align="right">16</td>
+</tr>
+<tr class="odd">
+<td align="left">Great view</td>
+<td align="right">11</td>
+</tr>
+<tr class="even">
+<td align="left">Credit cards not accepted</td>
+<td align="right">9</td>
+</tr>
+<tr class="odd">
+<td align="left">Valet parking</td>
+<td align="right">5</td>
+</tr>
+<tr class="even">
+<td align="left">Garden or park</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">Bring your own bottle</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">Car park</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">Cash only</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">No alcohol served</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">Shoes must be removed</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<p>Some amenities, such as air conditioning, were so common that they
+would not help diners choose between restaurants. We therefore looked
+for amenities that appeared often enough to be useful and that we
+thought diners would care about when choosing where to eat, ultimately
+selecting <code>Terrace</code>, <code>Interesting wine list</code>,
+<code>Counter dining</code>, <code>Great view</code>,
+<code>Wheelchair access</code>, and <code>Cash only</code> payment.</p>
+<p>We then used keyword searches to flag each restaurant that listed one
+of these features, which we used to build the searchable amenity table
+on the Michelin page. A restaurant was counted only if the amenity
+appeared in its Michelin listing. Because “Cash only” and “Credit cards
+not accepted” were listed with different wording but mean the same thing
+for diners, we combined them into a single cash-only category.</p>
+<pre class="r"><code>n_pets = 
+  michelin_df |&gt; 
+  filter(str_detect(facilities_and_services, &quot;Pets allowed&quot;)) |&gt; 
+  nrow()
+
+n_no_pets = 
+  michelin_df |&gt; 
+  filter(str_detect(facilities_and_services, &quot;Pets not allowed&quot;)) |&gt; 
+  nrow()</code></pre>
+<p>For pets, 92 restaurants allowed them and 131 did not, while 135 did
+not list a policy, so we treated these as unknown rather than “not
+allowed.” We first summarized pet policies with a bar chart, but
+switched to a map on the <a
+href="michelin.html#bringing-your-four-legged-friend">Michelin page</a>
+because diners are more likely to want to know where pet-friendly
+restaurants are than how many there are.</p>
+</div>
 </div>
 <div id="happy-hour" class="section level3">
 <h3>Happy hour</h3>

@@ -439,8 +439,38 @@ Our first version of the interactive map also produced long, repetitive popups, 
 
 However, some station names appear twice because NYC has several stations with the same name at different locations along the same street. For example, 23rd St appears once for the N and R trains and once for the 6 train, and 14th St appears once for the L train and once for the 1, 2, 3, F, and M trains. Since these stations had different walking times to nearby restaurants, we kept them separate to ensure that estimated walking times and nearby restaurant counts accurately reflected each station's location.
 
+#### Amenities and pet policies
 
+Finally, we explored restaurant amenities. Since these were recorded as a single text list rather than separate variables, we first split each list into separate amenities and counted how many restaurants listed each one, as shown in the table below.
 
+```{r}
+michelin_df |> 
+  drop_na(facilities_and_services) |> 
+  separate_longer_delim(facilities_and_services, delim = ",") |> 
+  mutate(facilities_and_services = str_trim(facilities_and_services)) |> 
+  count(facilities_and_services, name = "Restaurants") |> 
+  arrange(desc(Restaurants)) |> 
+  rename(Amenity = facilities_and_services) |> 
+  knitr::kable(caption = "Number of Michelin restaurants listing each amenity")
+```
+
+Some amenities, such as air conditioning, were so common that they would not help diners choose between restaurants. We therefore looked for amenities that appeared often enough to be useful and that we thought diners would care about when choosing where to eat, ultimately selecting `Terrace`, `Interesting wine list`, `Counter dining`, `Great view`, `Wheelchair access`, and `Cash only` payment. 
+
+We then used keyword searches to flag each restaurant that listed one of these features, which we used to build the searchable amenity table on the Michelin page. A restaurant was counted only if the amenity appeared in its Michelin listing. Because "Cash only" and "Credit cards not accepted" were listed with different wording but mean the same thing for diners, we combined them into a single cash-only category.
+
+```{r}
+n_pets = 
+  michelin_df |> 
+  filter(str_detect(facilities_and_services, "Pets allowed")) |> 
+  nrow()
+
+n_no_pets = 
+  michelin_df |> 
+  filter(str_detect(facilities_and_services, "Pets not allowed")) |> 
+  nrow()
+```
+
+For pets, `r n_pets` restaurants allowed them and `r n_no_pets` did not, while `r n_restaurants - n_pets - n_no_pets` did not list a policy, so we treated these as unknown rather than "not allowed." We first summarized pet policies with a bar chart, but switched to a map on the [Michelin page](michelin.html#bringing-your-four-legged-friend) because diners are more likely to want to know where pet-friendly restaurants are than how many there are.
 
 ### Happy hour
 
