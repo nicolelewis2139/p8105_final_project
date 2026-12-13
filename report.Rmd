@@ -491,6 +491,19 @@ is lower on wine and well drinks, though on fewer bars. The Bronx and Staten Isl
 appear with four and two bars respectively, too few to compare, and were excluded 
 from everything after the borough summary.
 
+```{r hh_borough_table}
+hh_df |> 
+  group_by(borough) |> 
+  summarize(
+    Bars = n(),
+    Beer = median(beer_usd, na.rm = TRUE),
+    Wine = median(wine_usd, na.rm = TRUE),
+    Cocktail = median(cocktail_usd, na.rm = TRUE),
+    `Well drink` = median(well_usd, na.rm = TRUE)) |> 
+  rename(Borough = borough) |> 
+  knitr::kable(digits = 2)
+```
+
 To look below the borough level, we plotted cocktail prices by neighborhood as 
 boxplots, restricted to neighborhoods with at least five listed cocktail prices. We 
 chose boxplots rather than bar charts of averages because the spread within each 
@@ -509,6 +522,21 @@ license. This is an approximate count: a bar may have outdoor space that needs n
 license, such as a backyard or rooftop, and a bar licensed under a different business 
 name is missed by the match.
 
+```{r hh_neighborhood_plot, fig.asp = 1}
+hh_main |> 
+  group_by(neighborhood) |> 
+  filter(sum(!is.na(cocktail_usd)) >= 5) |> 
+  ungroup() |> 
+  mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |> 
+  ggplot(aes(x = neighborhood, y = cocktail_usd)) + 
+  geom_boxplot(fill = "#B3122B", alpha = 0.7, color = "#6E0B1A") + 
+  coord_flip() + 
+  labs(
+    title = "Happy hour cocktail prices by neighborhood",
+    x = NULL,
+    y = "Price (USD)",
+    caption = "Neighborhoods with at least five listed cocktail prices")
+```
 
 ### Dietary restrictions
 
