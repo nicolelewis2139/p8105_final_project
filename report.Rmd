@@ -13,7 +13,7 @@ library(patchwork)
 
 source("code/site_setup.R")
 
-pct = function(x, digits = 1) round(100* mean(x), digits)
+pct = function(x, digits = 1) round(100 * mean(x), digits)
 ```
 
 ```{r google_restaurants, include = FALSE}
@@ -184,74 +184,6 @@ Our exploratory analysis aimed to identify patterns in New York City's dining la
 
 As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
 
- 
-
-
-### Price and Michelin Distinction
-
-```{r}
-distinction_cols = c("Starred" = wine, "Bib Gourmand" = blush_deep, "Selected" = blush)
-
-
-price1 =
-  michelin |>
-  count(price, group) |>
-  ggplot(aes(x = price, y = n, fill = group)) +
-  geom_col(color = "white", alpha = 0.9) +
-  scale_fill_manual(values = distinction_cols) +
-  labs(
-    title = "Restaurants by Price Tier",
-    x = "Price Tier", y = "Restaurant Count", fill = "Distinction")
-
-price2 =
-  michelin |>
-  filter(borough %in% c("Manhattan", "Brooklyn", "Queens", "Staten Island", "Bronx")) |>
-  count(borough, price) |>
-  group_by(borough) |>
-  mutate(percent = 100 * n / sum(n)) |>
-  ungroup() |>
-  ggplot(aes(x = borough, y = percent, fill = price)) +
-  geom_col(color = "white", alpha = 0.9) +
-  scale_fill_manual(values = c("$" = blush, "$$" = blush_deep, "$$$" = red, "$$$$" = wine)) +
-  labs(
-    title = "Price Tier by Borough",
-    x = NULL, y = "Percent of Restaurants", fill = "Price Tier")
-
-price1 + price2
-```
-
-```{r}
-tier_labels = c("$" = "Tier 1", "$$" = "Tier 2", "$$$" = "Tier 3", "$$$$" = "Tier 4")
-
-by_price =
-  michelin |>
-  group_by(Category = price) |>
-  summarise(N = n(), `Percent (%)` = round(mean(is_starred) * 100, 1), .groups = "drop") |>
-  mutate(Category = unname(tier_labels[as.character(Category)]), Measure = "Starred")
-
-by_award =
-  michelin |>
-  group_by(Category = award) |>
-  summarise(N = n(), `Percent (%)` = round(mean(price == "$$$$") * 100, 1), .groups = "drop") |>
-  mutate(Category = as.character(Category), Measure = "Tier 4 Price")
-
-price_award_table =
-  bind_rows(by_price, by_award) |>
-  select(Measure, Category, N, `Percent (%)`)
-
-pa = function(measure, category) price_award_table$`Percent (%)`[price_award_table$Measure == measure & price_award_table$Category == category]
-
-price_award_table |> 
-  mutate(Measure = esc(Measure), Category = esc(Category)) |> 
-  knitr::kable(caption = "Frequency (N) and Percent (%) of Starred and Top Tier Price Restaurants by Category")
-```
-
-
-These figures show an association between price and distinction. A lower tier correlates to cheaper prices, while higher tiers are more expensive prices. The share of starred restaurants is `r pa("Starred", "Tier 2")`% in Tier 2, `r pa("Starred", "Tier 3")`% in Tier 3, and `r pa("Starred", "Tier 4")`% in Tier 4, the highest price tier. In addition, `r pa("Tier 4 Price", "1 Star")`% of one-star restaurants are in the top price tier, as are all two- and three-star restaurants. Looking at Bib Gourmand restaurants, none are in the tier 4 price range, and `r pct(michelin$price[michelin$award == "Bib Gourmand"] %in% c("$", "$$"))`% are in the lower tiers (tier 1 and tier 2).
-
-This is also seen by borough. About `r pct(michelin$price[michelin$borough == "Manhattan"] == "$$$$", 0)`% of Manhattan restaurants are in the top price tier, compared with `r pct(michelin$price[michelin$borough == "Brooklyn"] == "$$$$", 0)`% in Brooklyn and `r pct(michelin$price[michelin$borough == "Queens"] == "$$$$", 0)`% in Queens. Because price rises with distinction, Manhattan's higher prices likely reflect its larger share of starred restaurants. One limitation, however, of this analysis is that the two- and three-star groups are small (`r sum(michelin$award == "2 Stars")` and `r sum(michelin$award == "3 Stars")` restaurants).
-
-
 ### Cuisine and dining across NYC
 
 ### Michelin recognition
@@ -377,7 +309,7 @@ michelin_df |>
 
 Of the `r n_restaurants` Michelin-recognized restaurants, `r n_starred` held at least one Michelin Star, `r n_bib` were Bib Gourmands, and `r n_selected` were Selected Restaurants. Mapping the restaurants showed a heavy concentration in Manhattan, which had `r pct_manhattan`% of all Michelin-recognized restaurants and `r manhattan_starred` of the `r n_starred` starred restaurants, including every three-star restaurant in the city.
 
-Because Manhattan was so large, raw counts made the other boroughs hard to compare, so we also looked at the share of each distinction within each borough. When looking at the composition within each borough, Bib Gourmands made up a larger share of restaurants in Queens (`r bib_queens`%) and Brooklyn (`r bib_brooklyn`%) than in Manhattan (`r bib_manhattan`%), suggesting that Queens and Brooklyn may offer more affordable Michelin dining.
+Because Manhattan was so large, raw counts made the other boroughs hard to compare, so we also looked at the share of each distinction within each borough. When looking at the composition within each borough, Bib Gourmands made up a larger share of restaurants in Queens (`r bib_queens`%) and Brooklyn (`r bib_brooklyn`%) than in Manhattan (`r bib_manhattan`%), suggesting that Queens and Brooklyn may offer more affordable Michelin dining. In addition, as prices rise with higher distinction, Manhattan's larger share of starred restaurants suggest higher prices and less affordable options compared to other boroughs.
 
 #### Cuisine 
 
@@ -466,7 +398,8 @@ Prices were concentrated at the high end, with `r n_price_4` restaurants priced 
 
 While this visualization provided an overview of the distribution of price levels across distinctions, the number of restaurants varied widely between distinctions, so we wanted to compare relative affordability more directly. We therefore converted the four ordered price categories into numerical scores (`$` = 1, `$$` = 2, `$$$` = 3, `$$$$` = 4) and calculated the average price score for each Michelin distinction. Calculating the average within each distinction allowed us to compare relative price levels across groups of substantially different sizes, ranging from `r n_selected` Selected Restaurants to just `r n_three_star` three-star restaurants. 
 
-Because the average scores were numeric, we first plotted them as a line chart. However, a line implied a continuous trend between distinctions, even though both distinction and price level are categories rather than continuous measures. We therefore switched to a bar chart on the [Michelin page](michelin.html) and labeled the y-axis with the original price symbols (`$` to `$$$$`) rather than the numeric scores so that readers could interpret the averages in familiar terms. The accompanying text provided on the page explains the scoring method and reports each numeric average, so readers can see both the exact value and what it means as a price level. Since the scores represent ordinal price categories rather than actual meal costs, they were interpreted as indicators of relative expense. As averages can also hide variation within a distinction, the page highlights the `r n_one_star_3` one-star restaurants priced at `$$$` as more affordable starred options.
+Because the average scores were numeric, we first plotted them as a line chart. However, a line implied a continuous trend between distinctions, even though both distinction and price level are categories rather than continuous measures. We therefore switched to a bar chart on the [Michelin page](michelin.html) and labeled the y-axis with the original price symbols (`$` to `$$$$`) rather than the numeric scores so that readers could interpret the averages in familiar terms. The accompanying text provided on the page explains the scoring method and reports each numeric average, so readers can see both the exact value and what it means as a price level. Since the scores represent ordinal price categories rather than actual meal costs, they were interpreted as indicators of relative expense. As averages can also hide variation within a distinction, the page highlights the `r n_one_star_3` one-star restaurants priced at `$$$` as more affordable starred options. 
+
 
 #### Subway accessibility
 

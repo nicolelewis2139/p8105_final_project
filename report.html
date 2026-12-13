@@ -898,143 +898,6 @@ themselves.</p>
 Some were narrowed because the data we hoped for did not exist, and
 others emerged only after seeing the results. We describe these changes
 at the end of this section.</p>
-<div id="price-and-michelin-distinction" class="section level3">
-<h3>Price and Michelin Distinction</h3>
-<pre class="r"><code>distinction_cols = c(&quot;Starred&quot; = wine, &quot;Bib Gourmand&quot; = blush_deep, &quot;Selected&quot; = blush)
-
-
-price1 =
-  michelin |&gt;
-  count(price, group) |&gt;
-  ggplot(aes(x = price, y = n, fill = group)) +
-  geom_col(color = &quot;white&quot;, alpha = 0.9) +
-  scale_fill_manual(values = distinction_cols) +
-  labs(
-    title = &quot;Restaurants by Price Tier&quot;,
-    x = &quot;Price Tier&quot;, y = &quot;Restaurant Count&quot;, fill = &quot;Distinction&quot;)
-
-price2 =
-  michelin |&gt;
-  filter(borough %in% c(&quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;, &quot;Bronx&quot;)) |&gt;
-  count(borough, price) |&gt;
-  group_by(borough) |&gt;
-  mutate(percent = 100 * n / sum(n)) |&gt;
-  ungroup() |&gt;
-  ggplot(aes(x = borough, y = percent, fill = price)) +
-  geom_col(color = &quot;white&quot;, alpha = 0.9) +
-  scale_fill_manual(values = c(&quot;$&quot; = blush, &quot;$$&quot; = blush_deep, &quot;$$$&quot; = red, &quot;$$$$&quot; = wine)) +
-  labs(
-    title = &quot;Price Tier by Borough&quot;,
-    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = &quot;Price Tier&quot;)
-
-price1 + price2</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-3-1.png" alt="" width="100%" /></p>
-<pre class="r"><code>tier_labels = c(&quot;$&quot; = &quot;Tier 1&quot;, &quot;$$&quot; = &quot;Tier 2&quot;, &quot;$$$&quot; = &quot;Tier 3&quot;, &quot;$$$$&quot; = &quot;Tier 4&quot;)
-
-by_price =
-  michelin |&gt;
-  group_by(Category = price) |&gt;
-  summarise(N = n(), `Percent (%)` = round(mean(is_starred) * 100, 1), .groups = &quot;drop&quot;) |&gt;
-  mutate(Category = unname(tier_labels[as.character(Category)]), Measure = &quot;Starred&quot;)
-
-by_award =
-  michelin |&gt;
-  group_by(Category = award) |&gt;
-  summarise(N = n(), `Percent (%)` = round(mean(price == &quot;$$$$&quot;) * 100, 1), .groups = &quot;drop&quot;) |&gt;
-  mutate(Category = as.character(Category), Measure = &quot;Tier 4 Price&quot;)
-
-price_award_table =
-  bind_rows(by_price, by_award) |&gt;
-  select(Measure, Category, N, `Percent (%)`)
-
-pa = function(measure, category) price_award_table$`Percent (%)`[price_award_table$Measure == measure &amp; price_award_table$Category == category]
-
-price_award_table |&gt; 
-  mutate(Measure = esc(Measure), Category = esc(Category)) |&gt; 
-  knitr::kable(caption = &quot;Frequency (N) and Percent (%) of Starred and Top Tier Price Restaurants by Category&quot;)</code></pre>
-<table>
-<caption>Frequency (N) and Percent (%) of Starred and Top Tier Price
-Restaurants by Category</caption>
-<thead>
-<tr class="header">
-<th align="left">Measure</th>
-<th align="left">Category</th>
-<th align="right">N</th>
-<th align="right">Percent (%)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">Starred</td>
-<td align="left">Tier 1</td>
-<td align="right">15</td>
-<td align="right">0.0</td>
-</tr>
-<tr class="even">
-<td align="left">Starred</td>
-<td align="left">Tier 2</td>
-<td align="right">108</td>
-<td align="right">0.0</td>
-</tr>
-<tr class="odd">
-<td align="left">Starred</td>
-<td align="left">Tier 3</td>
-<td align="right">105</td>
-<td align="right">6.7</td>
-</tr>
-<tr class="even">
-<td align="left">Starred</td>
-<td align="left">Tier 4</td>
-<td align="right">130</td>
-<td align="right">47.7</td>
-</tr>
-<tr class="odd">
-<td align="left">Tier 4 Price</td>
-<td align="left">Selected Restaurants</td>
-<td align="right">213</td>
-<td align="right">31.9</td>
-</tr>
-<tr class="even">
-<td align="left">Tier 4 Price</td>
-<td align="left">Bib Gourmand</td>
-<td align="right">76</td>
-<td align="right">0.0</td>
-</tr>
-<tr class="odd">
-<td align="left">Tier 4 Price</td>
-<td align="left">1 Star</td>
-<td align="right">50</td>
-<td align="right">86.0</td>
-</tr>
-<tr class="even">
-<td align="left">Tier 4 Price</td>
-<td align="left">2 Stars</td>
-<td align="right">14</td>
-<td align="right">100.0</td>
-</tr>
-<tr class="odd">
-<td align="left">Tier 4 Price</td>
-<td align="left">3 Stars</td>
-<td align="right">5</td>
-<td align="right">100.0</td>
-</tr>
-</tbody>
-</table>
-<p>These figures show an association between price and distinction. A
-lower tier correlates to cheaper prices, while higher tiers are more
-expensive prices. The share of starred restaurants is 0% in Tier 2, 6.7%
-in Tier 3, and 47.7% in Tier 4, the highest price tier. In addition, 86%
-of one-star restaurants are in the top price tier, as are all two- and
-three-star restaurants. Looking at Bib Gourmand restaurants, none are in
-the tier 4 price range, and 88.2% are in the lower tiers (tier 1 and
-tier 2).</p>
-<p>This is also seen by borough. About 45% of Manhattan restaurants are
-in the top price tier, compared with 19% in Brooklyn and 5% in Queens.
-Because price rises with distinction, Manhattan’s higher prices likely
-reflect its larger share of starred restaurants. One limitation,
-however, of this analysis is that the two- and three-star groups are
-small (14 and 5 restaurants).</p>
-</div>
 <div id="cuisine-and-dining-across-nyc" class="section level3">
 <h3>Cuisine and dining across NYC</h3>
 </div>
@@ -1193,7 +1056,7 @@ bib_manhattan =
   theme(
     legend.position = &quot;bottom&quot;,
     axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-7-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /></p>
 <p>Of the 358 Michelin-recognized restaurants, 69 held at least one
 Michelin Star, 76 were Bib Gourmands, and 213 were Selected Restaurants.
 Mapping the restaurants showed a heavy concentration in Manhattan, which
@@ -1204,7 +1067,10 @@ hard to compare, so we also looked at the share of each distinction
 within each borough. When looking at the composition within each
 borough, Bib Gourmands made up a larger share of restaurants in Queens
 (52%) and Brooklyn (29%) than in Manhattan (17%), suggesting that Queens
-and Brooklyn may offer more affordable Michelin dining.</p>
+and Brooklyn may offer more affordable Michelin dining. In addition, as
+prices rise with higher distinction, Manhattan’s larger share of starred
+restaurants suggest higher prices and less affordable options compared
+to other boroughs.</p>
 </div>
 <div id="cuisine" class="section level4">
 <h4>Cuisine</h4>
@@ -1294,7 +1160,7 @@ Michelin distinction.</p>
     x = &quot;Price level&quot;,
     y = &quot;Number of restaurants&quot;) + 
   theme(legend.position = &quot;none&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-10-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-8-1.png" alt="" width="100%" /></p>
 <p>Prices were concentrated at the high end, with 130 restaurants priced
 at <code>$$$$</code> and only 15 at <code>$</code>. The panels suggested
 that price generally rose with distinction, as every two- and three-star
@@ -1427,7 +1293,7 @@ walk_plot =
     y = &quot;Number of Restaurants&quot;,
     fill = NULL)
 walk_plot</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-12-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-10-1.png" alt="" width="100%" /></p>
 <p>This shows a sharply right-skewed distribution. Half of the
 restaurants are within 3 minutes of a subway entrance. The long tail
 comes from a handful of outer-borough restaurants: 10 are more than 15
@@ -1611,7 +1477,7 @@ diet_overall |&gt;
   labs(
     title = &quot;Dietary Options Frequency&quot;,
     x = NULL, y = &quot;Percent of Restaurants&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" />
+<p><img src="report_files/figure-html/unnamed-chunk-13-1.png" alt="" width="100%" />
 Of the 358 Michelin recognized restaurants, 68.4% (245) list at least
 one dietary tag. Vegetarian options are the most common tag at 62.3%
 (223 restaurants). This is followed by vegan options at 41.9% (150
@@ -1637,7 +1503,7 @@ diet_borough |&gt;
     title = &quot;Dietary Options by Borough&quot;,
     x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL
   )</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-16-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-14-1.png" alt="" width="100%" /></p>
 <p>Looking at the dietary options by borough, vegetarian options are
 most common and frequent. Brooklyn has a large percentage of vegetarian
 options at 81.3%. Looking at the percentage of vegetarian options in
@@ -1665,7 +1531,7 @@ diet_award |&gt;
   labs(
     title = &quot;Dietary Options by Restaurant Status&quot;,
     x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-17-1.png" alt="" width="100%" />
+<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" />
 Looking at the dietary options by restaurant status, most restaurants
 include vegetarian, vegan, and gluten-free options. Other selected
 restaurants have a vegetarian option percentage of 62% and similar
