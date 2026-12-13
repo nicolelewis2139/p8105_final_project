@@ -1412,6 +1412,246 @@ restaurants are than how many there are.</p>
 </div>
 <div id="happy-hour" class="section level3">
 <h3>Happy hour</h3>
+<p>Before making any visualizations, we examined the structure of the
+happy hour data. The file contained 440 bars, one row per location, with
+each bar’s neighborhood, borough, the cheapest advertised happy hour
+price for beer, wine, cocktails, and well drinks, and the date the price
+was checked (September to November 2026). Many bars listed only one to
+three drink prices, and a few prices were extreme, such as wine at 30
+USD and a well drink at 1 USD. Since these extreme values reflected
+actual menu prices rather than data entry errors, we kept them in the
+data but summarized prices using medians, which are less sensitive to
+extreme values than means.</p>
+<pre class="r"><code>hh_df = 
+  read_csv(&quot;data/nyc_happy_hour_index.csv&quot;, skip = 1, show_col_types = FALSE) |&gt; 
+  janitor::clean_names()
+
+hh_summary = 
+  hh_df |&gt; 
+  pivot_longer(beer_usd:well_usd, names_to = &quot;Drink&quot;, values_to = &quot;price&quot;) |&gt; 
+  group_by(Drink) |&gt; 
+  summarize(
+    `Bars listing a price` = sum(!is.na(price)),
+    Minimum = min(price, na.rm = TRUE),
+    Median = median(price, na.rm = TRUE),
+    Maximum = max(price, na.rm = TRUE)) |&gt; 
+  mutate(Drink = str_to_sentence(str_remove(Drink, &quot;_usd&quot;))) |&gt; 
+  arrange(desc(`Bars listing a price`))
+
+hh_summary |&gt; 
+  knitr::kable(caption = &quot;Happy hour price coverage and range by drink (USD)&quot;)</code></pre>
+<table>
+<caption>Happy hour price coverage and range by drink (USD)</caption>
+<thead>
+<tr class="header">
+<th align="left">Drink</th>
+<th align="right">Bars listing a price</th>
+<th align="right">Minimum</th>
+<th align="right">Median</th>
+<th align="right">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cocktail</td>
+<td align="right">291</td>
+<td align="right">3</td>
+<td align="right">10</td>
+<td align="right">20.00</td>
+</tr>
+<tr class="even">
+<td align="left">Wine</td>
+<td align="right">266</td>
+<td align="right">3</td>
+<td align="right">9</td>
+<td align="right">30.00</td>
+</tr>
+<tr class="odd">
+<td align="left">Beer</td>
+<td align="right">255</td>
+<td align="right">3</td>
+<td align="right">6</td>
+<td align="right">20.62</td>
+</tr>
+<tr class="even">
+<td align="left">Well</td>
+<td align="right">113</td>
+<td align="right">1</td>
+<td align="right">8</td>
+<td align="right">16.00</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>get_hh = function(drink, col) {
+  hh_summary |&gt; 
+    filter(Drink == drink) |&gt; 
+    pull({{ col }})
+}</code></pre>
+<p>Cocktail prices were the most commonly listed (291 bars), while well
+drink prices were the least (113 bars), so we focused later comparisons
+on cocktails and beer. Median prices ranged from 6 USD for beer to 10
+USD for a cocktail. For every drink, the maximum was far above the
+median (for example, wine had a median of 9 USD but a maximum of 30
+USD), while the minimum was much closer to it, indicating that prices
+were right-skewed by a small number of expensive bars. This further
+motivated our decision to summarize prices with medians.</p>
+<p>With medians established as our summary measure, we next compared
+prices by borough to test the common assumption that Brooklyn is cheaper
+than Manhattan. The table below shows the number of bars, median price,
+and mean price for each drink in each borough.</p>
+<pre class="r"><code>hh_df |&gt; 
+  pivot_longer(c(beer_usd, wine_usd, cocktail_usd), names_to = &quot;Drink&quot;, values_to = &quot;price&quot;) |&gt; 
+  filter(!is.na(price)) |&gt; 
+  mutate(Drink = str_to_sentence(str_remove(Drink, &quot;_usd&quot;))) |&gt; 
+  group_by(Drink, borough) |&gt; 
+  summarize(
+    Bars = n(),
+    Median = median(price),
+    Mean = round(mean(price), 2),
+    .groups = &quot;drop&quot;) |&gt; 
+  rename(Borough = borough) |&gt; 
+  knitr::kable(caption = &quot;Median and mean happy hour prices by drink and borough (USD)&quot;)</code></pre>
+<table>
+<caption>Median and mean happy hour prices by drink and borough
+(USD)</caption>
+<thead>
+<tr class="header">
+<th align="left">Drink</th>
+<th align="left">Borough</th>
+<th align="right">Bars</th>
+<th align="right">Median</th>
+<th align="right">Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Beer</td>
+<td align="left">Brooklyn</td>
+<td align="right">43</td>
+<td align="right">6.0</td>
+<td align="right">7.79</td>
+</tr>
+<tr class="even">
+<td align="left">Beer</td>
+<td align="left">Manhattan</td>
+<td align="right">185</td>
+<td align="right">6.0</td>
+<td align="right">7.03</td>
+</tr>
+<tr class="odd">
+<td align="left">Beer</td>
+<td align="left">Queens</td>
+<td align="right">24</td>
+<td align="right">6.0</td>
+<td align="right">6.13</td>
+</tr>
+<tr class="even">
+<td align="left">Beer</td>
+<td align="left">Staten Island</td>
+<td align="right">1</td>
+<td align="right">8.0</td>
+<td align="right">8.00</td>
+</tr>
+<tr class="odd">
+<td align="left">Beer</td>
+<td align="left">The Bronx</td>
+<td align="right">2</td>
+<td align="right">5.5</td>
+<td align="right">5.50</td>
+</tr>
+<tr class="even">
+<td align="left">Cocktail</td>
+<td align="left">Brooklyn</td>
+<td align="right">63</td>
+<td align="right">10.0</td>
+<td align="right">10.12</td>
+</tr>
+<tr class="odd">
+<td align="left">Cocktail</td>
+<td align="left">Manhattan</td>
+<td align="right">204</td>
+<td align="right">10.0</td>
+<td align="right">10.23</td>
+</tr>
+<tr class="even">
+<td align="left">Cocktail</td>
+<td align="left">Queens</td>
+<td align="right">19</td>
+<td align="right">10.0</td>
+<td align="right">9.16</td>
+</tr>
+<tr class="odd">
+<td align="left">Cocktail</td>
+<td align="left">Staten Island</td>
+<td align="right">2</td>
+<td align="right">8.0</td>
+<td align="right">8.00</td>
+</tr>
+<tr class="even">
+<td align="left">Cocktail</td>
+<td align="left">The Bronx</td>
+<td align="right">3</td>
+<td align="right">8.0</td>
+<td align="right">8.00</td>
+</tr>
+<tr class="odd">
+<td align="left">Wine</td>
+<td align="left">Brooklyn</td>
+<td align="right">53</td>
+<td align="right">9.0</td>
+<td align="right">9.16</td>
+</tr>
+<tr class="even">
+<td align="left">Wine</td>
+<td align="left">Manhattan</td>
+<td align="right">190</td>
+<td align="right">9.0</td>
+<td align="right">8.93</td>
+</tr>
+<tr class="odd">
+<td align="left">Wine</td>
+<td align="left">Queens</td>
+<td align="right">19</td>
+<td align="right">7.0</td>
+<td align="right">8.79</td>
+</tr>
+<tr class="even">
+<td align="left">Wine</td>
+<td align="left">Staten Island</td>
+<td align="right">1</td>
+<td align="right">4.0</td>
+<td align="right">4.00</td>
+</tr>
+<tr class="odd">
+<td align="left">Wine</td>
+<td align="left">The Bronx</td>
+<td align="right">3</td>
+<td align="right">8.0</td>
+<td align="right">7.67</td>
+</tr>
+</tbody>
+</table>
+<p>As seen in the table, the Bronx and Staten Island had only one to
+three bars per drink, so their summaries reflected individual bars
+rather than the borough. We therefore limited further comparisons to
+Manhattan, Brooklyn, and Queens, which each had at least 19 bars per
+drink.</p>
+<p>Among these three boroughs, Manhattan and Brooklyn had identical
+medians for every drink: 6 USD for beer, 9 USD for wine, and 10 USD for
+a cocktail. Because the medians were the same, we also looked at the
+means, which is why they are included in the table even though the
+median is our main summary measure. Since the mean takes every price
+into account, it could reveal differences among the more expensive bars
+that the median would miss. Interestingly, the means showed the same
+pattern. Brooklyn was not cheaper than Manhattan, and its mean beer and
+wine prices (7.79 and 9.16 USD) were actually slightly higher than
+Manhattan’s (7.03 and 8.93 USD), pulled upward by a few expensive
+Brooklyn bars. We therefore continued to use medians for the rest of our
+analysis.</p>
+<p>Queens had the lowest prices overall, including a median wine price
+of 7 USD, but with only 19 to 24 bars per drink, its estimates were less
+certain than those for Manhattan and Brooklyn, which had 185 to 204 and
+43 to 63 bars, respectively.</p>
 </div>
 <div id="dietary-restrictions" class="section level3">
 <h3>Dietary restrictions</h3>
@@ -1541,7 +1781,7 @@ highest)</caption>
     subtitle = &quot;Mean Google rating with 95% confidence interval&quot;,
     x = &quot;Price category (1 = lowest, 4 = highest)&quot;,
     y = &quot;Average rating&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-13-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-14-1.png" alt="" width="100%" /></p>
 <p>Among the 300 restaurants with both a rating and a price category,
 mean ratings rose from 4.06 in the lowest category (n = 101) to 4.33 in
 the second (n = 174). Because these confidence intervals did not
@@ -1628,7 +1868,7 @@ cocktail_test |&gt;
     title = &quot;Difference in Average Happy Hour Cocktail Price&quot;,
     x = &quot;Price difference (USD)&quot;, y = NULL,
     caption = &quot;Point is the difference in means; line is the 95% confidence interval&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-16-1.png" alt="" width="100%" /></p>
 <pre class="r"><code>mean_outdoor = cocktail_test |&gt; pull(estimate1) |&gt; round(2)
 mean_indoor  = cocktail_test |&gt; pull(estimate2) |&gt; round(2)
 mean_diff    = cocktail_test |&gt; pull(estimate) |&gt; round(2)

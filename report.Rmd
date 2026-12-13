@@ -478,7 +478,59 @@ For pets, `r n_pets` restaurants allowed them and `r n_no_pets` did not, while `
 
 ### Happy hour
 
+Before making any visualizations, we examined the structure of the happy hour data. The file contained 440 bars, one row per location, with each bar's neighborhood, borough, the cheapest advertised happy hour price for beer, wine, cocktails, and well drinks, and the date the price was checked (September to November 2026). Many bars listed only one to three drink prices, and a few prices were extreme, such as wine at 30 USD and a well drink at 1 USD. Since these extreme values reflected actual menu prices rather than data entry errors, we kept them in the data but summarized prices using medians, which are less sensitive to extreme values than means.
 
+```{r hh_checks}
+hh_df = 
+  read_csv("data/nyc_happy_hour_index.csv", skip = 1, show_col_types = FALSE) |> 
+  janitor::clean_names()
+
+hh_summary = 
+  hh_df |> 
+  pivot_longer(beer_usd:well_usd, names_to = "Drink", values_to = "price") |> 
+  group_by(Drink) |> 
+  summarize(
+    `Bars listing a price` = sum(!is.na(price)),
+    Minimum = min(price, na.rm = TRUE),
+    Median = median(price, na.rm = TRUE),
+    Maximum = max(price, na.rm = TRUE)) |> 
+  mutate(Drink = str_to_sentence(str_remove(Drink, "_usd"))) |> 
+  arrange(desc(`Bars listing a price`))
+
+hh_summary |> 
+  knitr::kable(caption = "Happy hour price coverage and range by drink (USD)")
+
+get_hh = function(drink, col) {
+  hh_summary |> 
+    filter(Drink == drink) |> 
+    pull({{ col }})
+}
+```
+
+Cocktail prices were the most commonly listed (`r get_hh("Cocktail", "Bars listing a price")` bars), while well drink prices were the least (`r get_hh("Well", "Bars listing a price")` bars), so we focused later comparisons on cocktails and beer. Median prices ranged from `r get_hh("Beer", "Median")` USD for beer to `r get_hh("Cocktail", "Median")` USD for a cocktail. For every drink, the maximum was far above the median (for example, wine had a median of `r get_hh("Wine", "Median")` USD but a maximum of `r get_hh("Wine", "Maximum")` USD), while the minimum was much closer to it, indicating that prices were right-skewed by a small number of expensive bars. This further motivated our decision to summarize prices with medians.
+
+With medians established as our summary measure, we next compared prices by borough to test the common assumption that Brooklyn is cheaper than Manhattan. The table below shows the number of bars, median price, and mean price for each drink in each borough.
+
+```{r}
+hh_df |> 
+  pivot_longer(c(beer_usd, wine_usd, cocktail_usd), names_to = "Drink", values_to = "price") |> 
+  filter(!is.na(price)) |> 
+  mutate(Drink = str_to_sentence(str_remove(Drink, "_usd"))) |> 
+  group_by(Drink, borough) |> 
+  summarize(
+    Bars = n(),
+    Median = median(price),
+    Mean = round(mean(price), 2),
+    .groups = "drop") |> 
+  rename(Borough = borough) |> 
+  knitr::kable(caption = "Median and mean happy hour prices by drink and borough (USD)")
+```
+
+As seen in the table, the Bronx and Staten Island had only one to three bars per drink, so their summaries reflected individual bars rather than the borough. We therefore limited further comparisons to Manhattan, Brooklyn, and Queens, which each had at least 19 bars per drink.
+
+Among these three boroughs, Manhattan and Brooklyn had identical medians for every drink: 6 USD for beer, 9 USD for wine, and 10 USD for a cocktail. Because the medians were the same, we also looked at the means, which is why they are included in the table even though the median is our main summary measure. Since the mean takes every price into account, it could reveal differences among the more expensive bars that the median would miss. Interestingly, the means showed the same pattern. Brooklyn was not cheaper than Manhattan, and its mean beer and wine prices (7.79 and 9.16 USD) were actually slightly higher than Manhattan's (7.03 and 8.93 USD), pulled upward by a few expensive Brooklyn bars. We therefore continued to use medians for the rest of our analysis.
+
+Queens had the lowest prices overall, including a median wine price of 7 USD, but with only 19 to 24 bars per drink, its estimates were less certain than those for Manhattan and Brooklyn, which had 185 to 204 and 43 to 63 bars, respectively.
 
 
 ### Dietary restrictions
