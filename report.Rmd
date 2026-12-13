@@ -509,7 +509,7 @@ boxplots, restricted to neighborhoods with at least five listed cocktail prices.
 chose boxplots rather than bar charts of averages because the spread within each 
 neighborhood turned out to be the more interesting feature. Ten dollars is the 
 citywide anchor: it is the median cocktail price in most neighborhoods, and the 
-medians range only from about nine to twelve dollars. Within a single neighborhood, 
+medians range only from about nine to eleven dollars. Within a single neighborhood, 
 however, prices routinely span six to fourteen dollars, a wider range than separates 
 the cheapest neighborhood from the priciest. Where you drink within a neighborhood 
 matters more than which neighborhood you choose. Tribeca and Union Square sit at the 
