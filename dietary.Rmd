@@ -127,7 +127,7 @@ michelin_df |>
   knitr::kable()
 ```
 
-Although, as we have shown, Manhattan has the highest number of restaurants by NYC borough, Brooklyn and the Bronx have a wider variety of dietary options. This makes these boroughs a great choice for diners looking for restaurant that can satisfy their dietary needs. 
+Although, as we have shown, Manhattan has the highest number of restaurants by NYC borough, Brooklyn and the Bronx have a wider overall percentage of variety in terms of dietary options. This makes these boroughs a great choice for diners looking for restaurants that can satisfy their dietary needs. 
 
 ## Options by Michelin Status
 
@@ -149,7 +149,7 @@ diet_long |>
   )
 ```
 
-When looking at the distribution of dietary options by Michelin status, vegetarian and vegan options are the most common dietary options among restaurants. 1 star restaurants have the lowest percentage of dietary options, and the least common option among all michelin restaurants are halal options. 
+When looking at the distribution of dietary options by Michelin status, vegetarian and vegan options are the most common dietary options among restaurants. Halal and kosher are the least common dietary options among these restaurants. Interestingly, 1 star restaurants have the lowest percentage of dietary options.
 
 ## Find a Restaurant <span class="diet-emoji">🥗</span>
 
@@ -192,7 +192,7 @@ Dietary options come from the restaurant listings on the Michelin Guide website.
 
 ## Limitations
 
-The Bronx (5 restaurants) and Staten Island (3 restaurants) have very low sample sizes, and halal and kosher options are listed for only `r sum(michelin_df$halal_options)` and `r sum(michelin_df$kosher_options)` restaurants, respectively. Restaurants with a tag may only offer one or two dishes of that dietary restriction, or a restaurant with no tag may still adapt dishes in these categories. Thus, these differences reflect how thoroughly each Michelin listing is filled.
-
+The Bronx (5 restaurants) and Staten Island (3 restaurants) have very low sample sizes, and halal and kosher options are listed for only `r sum(michelin_df$halal_options)` and `r sum(michelin_df$kosher_options)` restaurants, respectively. 
+Restaurants with a tag may only offer one or two dishes of that dietary restriction, or a restaurant with no tag may still adapt dishes in these categories. Thus, these differences reflect how thoroughly each Michelin listing is filled.
 In addition, data for the tags were collected by hand and there may be human error in our data collection.
 
