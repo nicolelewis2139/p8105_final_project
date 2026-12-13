@@ -1652,6 +1652,40 @@ analysis.</p>
 of 7 USD, but with only 19 to 24 bars per drink, its estimates were less
 certain than those for Manhattan and Brooklyn, which had 185 to 204 and
 43 to 63 bars, respectively.</p>
+<p>Because the borough medians were so similar, we next looked below the
+borough level and plotted cocktail prices by neighborhood as boxplots,
+restricted to neighborhoods with at least five listed cocktail prices.
+We chose boxplots rather than bar charts of medians because they show
+both the typical price and how widely prices spread within each
+neighborhood.</p>
+<pre class="r"><code>hh_df |&gt; 
+  filter(borough %in% c(&quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;)) |&gt; 
+  group_by(neighborhood) |&gt; 
+  filter(sum(!is.na(cocktail_usd)) &gt;= 5) |&gt; 
+  ungroup() |&gt; 
+  mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |&gt; 
+  ggplot(aes(x = cocktail_usd, y = neighborhood)) + 
+  geom_boxplot(fill = &quot;#F5C6D2&quot;, color = &quot;#6E0B1A&quot;, outlier.color = &quot;#B3122B&quot;) + 
+  labs(
+    title = &quot;Happy Hour Cocktail Prices by Neighborhood&quot;,
+    x = &quot;Cocktail price (USD)&quot;, y = NULL,
+    caption = &quot;Neighborhoods with at least five listed cocktail prices&quot;)</code></pre>
+<p><img src="report_files/figure-html/hh_neighborhood_plot-1.png" alt="" width="100%" /></p>
+<p>Ten dollars is the citywide anchor: it is the median cocktail price
+in most neighborhoods, and the medians range only from about nine to
+twelve dollars. Within a single neighborhood, however, prices routinely
+span six to fourteen dollars, a wider range than separates the cheapest
+neighborhood from the priciest. This suggests that where you drink
+within a neighborhood matters more than which neighborhood you choose.
+Tribeca and Union Square sit at the low end, Park Slope and the Lower
+East Side at the high end, and the Lower East Side also holds the single
+steepest happy hour cocktail in the data at twenty dollars.</p>
+<p>Finally, we used the Dining Out NYC permit match to classify bars by
+seating type. Of the 434 bars in the three main boroughs, 105 (24
+percent) hold a sidewalk or roadway license. This is an approximate
+count: a bar may have outdoor space that needs no license, such as a
+backyard or rooftop, and a bar licensed under a different business name
+is missed by the match.</p>
 </div>
 <div id="dietary-restrictions" class="section level3">
 <h3>Dietary restrictions</h3>
