@@ -898,134 +898,6 @@ themselves.</p>
 Some were narrowed because the data we hoped for did not exist, and
 others emerged only after seeing the results. We describe these changes
 at the end of this section.</p>
-<div id="dietary-options" class="section level3">
-<h3>Dietary Options</h3>
-<p>Dietary information was the least standard portion of our data as no
-dataset records it for every restaurant. Therefore, we utilized the tags
-listed on the Michelin guide website for the available dietary options,
-and recorded this data by hand. Using this data, we looked at the tags
-overall, and how the options differed by borough and by restaurant.</p>
-<pre class="r"><code>diet_labels = c(
-  vegetarian_options = &quot;Vegetarian options&quot;,
-  vegan_options = &quot;Vegan options&quot;,
-  gluten_free_options = &quot;Gluten-free options&quot;,
-  halal_options = &quot;Halal options&quot;,
-  kosher_options = &quot;Kosher options&quot;,
-  vegetarian_menu = &quot;Vegetarian menu&quot;
-)
-
-diet_overall =
-  michelin |&gt;
-  pivot_longer(all_of(names(diet_labels)), names_to =&quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
-  group_by(diet) |&gt;
-  summarize(n=sum(listed), percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
-
-dp = function(d) diet_overall$percent[diet_overall$diet == d]
-dn = function(d) diet_overall$n[diet_overall$diet == d]
-
-pct = function(x, digits =1) round(100 * mean(x), digits)
-
-diet_overall |&gt;
-  mutate(diet = fct_reorder(diet, percent)) |&gt;
-  ggplot(aes(x = diet, y = percent)) +
-  geom_col(fill = red, alpha = 0.9) +
-  geom_text(aes(label = str_c(percent, &quot;%&quot;)), hjust = -0.15, color = ink, size = 3.5) + coord_flip(ylim = c(0, 100)) +
-  labs(
-    title = &quot;Dietary Options Frequency&quot;,
-    x = NULL, y = &quot;Percent of Restaurants&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-3-1.png" alt="" width="100%" />
-Of the 358 Michelin recognized restaurants, 68.4% (245) list at least
-one dietary tag. Vegetarian options are the most common tag at 62.3%
-(223 restaurants). This is followed by vegan options at 41.9% (150
-restaurants) and gluten-free options at % ( restaurants). Halal, kosher,
-and a vegetarian menu are the least frequent options at 10.3% (37
-restaurants), 8.4% (30 restaurants), % ( restaurants), respectively.</p>
-<pre class="r"><code>diet_borough =
-  michelin |&gt;
-  filter(!is.na(borough)) |&gt;
-  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt; 
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels), borough = fct_relevel(borough, &quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;, &quot;Bronx&quot;, &quot;Staten Island&quot;)) |&gt;
-  group_by(borough, diet) |&gt;
-  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
-
-db = function(x, y) diet_boroguh$percent[diet_boroguh$borough == x &amp; diet_boroguh$diet == y]
-
-diet_boroguh |&gt;
-  ggplot(aes(x = borough, y = percent, fill = diet)) +
-  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
-  scale_fill_manual(values = c(&quot;Vegetarian options&quot; = blush, &quot;Vegan options&quot; = blush_deep, &quot;Gluten-free options&quot; = red, &quot;Halal options&quot; = wine, &quot;Kosher options&quot; = ink, &quot;Vegetarian menu&quot; = muted)) +
-  labs(
-    title = &quot;Dietary Options by Borough&quot;,
-    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL
-  )</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-4-1.png" alt="" width="100%" /></p>
-<p>Looking at the the dietary options by borough, vegetarian options are
-most common and frequent. Brooklyn has a large percentage of vegetarian
-options at 81%. Looking at the percentage of vegetarian options in other
-boroughs, Manhattan has 58%, Queens has 48%, Bronx has 60%, and Staten
-Island has 33%. Vegan options are the next most frequent for each
-borough, and Manhattan has similar percentage of vegan and gluten-free
-options at 38% and 38%, respectively. Staten Island has the lowest
-variety of dietary options as data only includes vegetarian options.
-Halal and kosher have low frequency across all boroughs.</p>
-<pre class="r"><code>diet_award =
-  michelin |&gt;
-  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
-  group_by(award, diet) |&gt;
-  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
-
-dg = function(a,b) diet_award$percent[diet_award$award == a &amp; diet_award$diet == b]
-
-award_colors = c(&quot;Selected Restaurants&quot; = blush, &quot;Bib Gourmand&quot; = blush_deep, &quot;1 Star&quot; = red, &quot;2 Stars&quot; = wine, &quot;3 Stars&quot; = ink)
-
-diet_award |&gt;
-  ggplot(aes(x = diet, y = percent, fill = award)) +
-  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
-  scale_fill_manual(values = award_colors) +
-  labs(
-    title = &quot;Dietary Options by Restaurant Status&quot;,
-    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" />
-Looking at the dietary options by restaurant status, most restaurants
-include vegetarian, vegan, and gluten-free options. Other selected
-restaurants have a vegetarian option percentage of 62% and similar
-percentage of vegan and gluten-free options. This same trend applies for
-each type of restaurant. In addition, Halal and Kosher options are quite
-uncommon across all types of restaurants. However, a limitation of this
-data is that while three-star restaurants appear to have a high
-percentage of vegetarian, vegan, and gluten-free options at 80%, this is
-calculated from a small number of total restaurants (4 of 5).</p>
-</div>
-<div id="walk-time-to-the-subway" class="section level3">
-<h3>Walk Time to the Subway</h3>
-<pre class="r"><code>n_far = sum(michelin$walk_min &gt; 30)
-
-walk_plot =
-  michelin |&gt;
-  mutate(star_label = if_else(is_starred, &quot;Starred&quot;, &quot;Not starred&quot;)) |&gt;
-  ggplot(aes(x = walk_min, fill = star_label)) +
-  geom_histogram(binwidth = 1, center = 0, alpha = 0.7, color = &quot;white&quot;, position = &quot;identity&quot;) +
-  scale_fill_manual(values = c(&quot;Starred&quot; = wine, &quot;Not starred&quot; = blush_deep)) +
-  coord_cartesian(xlim = c(0, 30)) +
-  labs(
-    title = &quot;Walk Time to the Nearest Subway Entrance&quot;,
-    x = &quot;Estimated walk (minutes)&quot;,
-    y = &quot;Number of Restaurants&quot;,
-    fill = NULL)
-walk_plot</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-6-1.png" alt="" width="100%" /></p>
-<p>This shows a sharply right-skewed distribution. Half of the
-restaurants are within 3 minutes of a subway entrance. The long tail
-comes from a handful of outer-borough restaurants: 10 are more than 15
-minutes from any station, and the five longest walks are all on Staten
-Island or in Queens. Starred restaurants are not harder to reach than
-those not starred: the average walk is around 3 minutes for starred
-restaurants and 3 minutes for the others, and 95.7% versus 95.2% are
-within 10 minutes. Walk times are based on straight-line distance, so
-the real walk to these restaurants may be different.</p>
-</div>
 <div id="price-and-michelin-distinction" class="section level3">
 <h3>Price and Michelin Distinction</h3>
 <pre class="r"><code>distinction_cols = c(&quot;Starred&quot; = wine, &quot;Bib Gourmand&quot; = blush_deep, &quot;Selected&quot; = blush)
@@ -1056,110 +928,106 @@ price2 =
     x = NULL, y = &quot;Percent of Restaurants&quot;, fill = &quot;Price Tier&quot;)
 
 price1 + price2</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-7-1.png" alt="" width="100%" /></p>
-<pre class="r"><code>esc = function(x) str_replace_all(x, &quot;\\$&quot;, &quot;&amp;#36;&quot;)
+<p><img src="report_files/figure-html/unnamed-chunk-3-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>tier_labels = c(&quot;$&quot; = &quot;Tier 1&quot;, &quot;$$&quot; = &quot;Tier 2&quot;, &quot;$$$&quot; = &quot;Tier 3&quot;, &quot;$$$$&quot; = &quot;Tier 4&quot;)
 
 by_price =
   michelin |&gt;
   group_by(Category = price) |&gt;
-  summarise(N = n(), `Rate (%)` = round(mean(is_starred) * 100, 1), .groups = &quot;drop&quot;) |&gt;
-  mutate(Category = as.character(Category), Measure = &quot;Starred&quot;)
+  summarise(N = n(), `Percent (%)` = round(mean(is_starred) * 100, 1), .groups = &quot;drop&quot;) |&gt;
+  mutate(Category = unname(tier_labels[as.character(Category)]), Measure = &quot;Starred&quot;)
 
 by_award =
   michelin |&gt;
   group_by(Category = award) |&gt;
-  summarise(N = n(), `Rate (%)` = round(mean(price == &quot;$$$$&quot;) * 100, 1), .groups = &quot;drop&quot;) |&gt;
-  mutate(Category = as.character(Category), Measure = &quot;Top price tier ($$$$)&quot;)
+  summarise(N = n(), `Percent (%)` = round(mean(price == &quot;$$$$&quot;) * 100, 1), .groups = &quot;drop&quot;) |&gt;
+  mutate(Category = as.character(Category), Measure = &quot;Tier 4 Price&quot;)
 
 price_award_table =
   bind_rows(by_price, by_award) |&gt;
-  select(Measure, Category, N, `Rate (%)`)
+  select(Measure, Category, N, `Percent (%)`)
 
-pa = function(measure, category) price_award_table$`Rate (%)`[price_award_table$Measure == measure &amp; price_award_table$Category == category]
+pa = function(measure, category) price_award_table$`Percent (%)`[price_award_table$Measure == measure &amp; price_award_table$Category == category]
 
 price_award_table |&gt; 
   mutate(Measure = esc(Measure), Category = esc(Category)) |&gt; 
-  knitr::kable(caption = &quot;Frequency (N) and Percent (%) of Starred and Top Tier Restaurants by Category&quot;)</code></pre>
+  knitr::kable(caption = &quot;Frequency (N) and Percent (%) of Starred and Top Tier Price Restaurants by Category&quot;)</code></pre>
 <table>
-<caption>Frequency (N) and Percent (%) of Starred and Top Tier
+<caption>Frequency (N) and Percent (%) of Starred and Top Tier Price
 Restaurants by Category</caption>
-<colgroup>
-<col width="52%" />
-<col width="29%" />
-<col width="5%" />
-<col width="12%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th align="left">Measure</th>
 <th align="left">Category</th>
 <th align="right">N</th>
-<th align="right">Rate (%)</th>
+<th align="right">Percent (%)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td align="left">Starred</td>
-<td align="left">$</td>
+<td align="left">Tier 1</td>
 <td align="right">15</td>
 <td align="right">0.0</td>
 </tr>
 <tr class="even">
 <td align="left">Starred</td>
-<td align="left">$$</td>
+<td align="left">Tier 2</td>
 <td align="right">108</td>
 <td align="right">0.0</td>
 </tr>
 <tr class="odd">
 <td align="left">Starred</td>
-<td align="left">$$$</td>
+<td align="left">Tier 3</td>
 <td align="right">105</td>
 <td align="right">6.7</td>
 </tr>
 <tr class="even">
 <td align="left">Starred</td>
-<td align="left">$$$$</td>
+<td align="left">Tier 4</td>
 <td align="right">130</td>
 <td align="right">47.7</td>
 </tr>
 <tr class="odd">
-<td align="left">Top price tier ($$$$)</td>
+<td align="left">Tier 4 Price</td>
 <td align="left">Selected Restaurants</td>
 <td align="right">213</td>
 <td align="right">31.9</td>
 </tr>
 <tr class="even">
-<td align="left">Top price tier ($$$$)</td>
+<td align="left">Tier 4 Price</td>
 <td align="left">Bib Gourmand</td>
 <td align="right">76</td>
 <td align="right">0.0</td>
 </tr>
 <tr class="odd">
-<td align="left">Top price tier ($$$$)</td>
+<td align="left">Tier 4 Price</td>
 <td align="left">1 Star</td>
 <td align="right">50</td>
 <td align="right">86.0</td>
 </tr>
 <tr class="even">
-<td align="left">Top price tier ($$$$)</td>
+<td align="left">Tier 4 Price</td>
 <td align="left">2 Stars</td>
 <td align="right">14</td>
 <td align="right">100.0</td>
 </tr>
 <tr class="odd">
-<td align="left">Top price tier ($$$$)</td>
+<td align="left">Tier 4 Price</td>
 <td align="left">3 Stars</td>
 <td align="right">5</td>
 <td align="right">100.0</td>
 </tr>
 </tbody>
 </table>
-<p>These figures show an association between price and distinction. The
-share of starred restaurants is 0% in the $$ tier, 6.7% in the $$$ tier,
-and 47.7% in $$$$. In addition, 86% of one-star restaurants are in the
-top price tier, as are all two- and three-star restaurants. Looking at
-Bib Gourmand restaurants, none are in the $$$$ tier, and 88.2% are
-priced at $ or $$.</p>
+<p>These figures show an association between price and distinction. A
+lower tier correlates to cheaper prices, while higher tiers are more
+expensive prices. The share of starred restaurants is 0% in Tier 2, 6.7%
+in Tier 3, and 47.7% in Tier 4, the highest price tier. In addition, 86%
+of one-star restaurants are in the top price tier, as are all two- and
+three-star restaurants. Looking at Bib Gourmand restaurants, none are in
+the tier 4 price range, and 88.2% are in the lower tiers (tier 1 and
+tier 2).</p>
 <p>This is also seen by borough. About 45% of Manhattan restaurants are
 in the top price tier, compared with 19% in Brooklyn and 5% in Queens.
 Because price rises with distinction, Manhattan’s higher prices likely
@@ -1325,7 +1193,7 @@ bib_manhattan =
   theme(
     legend.position = &quot;bottom&quot;,
     axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-11-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-7-1.png" alt="" width="100%" /></p>
 <p>Of the 358 Michelin-recognized restaurants, 69 held at least one
 Michelin Star, 76 were Bib Gourmands, and 213 were Selected Restaurants.
 Mapping the restaurants showed a heavy concentration in Manhattan, which
@@ -1426,7 +1294,7 @@ Michelin distinction.</p>
     x = &quot;Price level&quot;,
     y = &quot;Number of restaurants&quot;) + 
   theme(legend.position = &quot;none&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-8-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-10-1.png" alt="" width="100%" /></p>
 <p>Prices were concentrated at the high end, with 130 restaurants priced
 at <code>$$$$</code> and only 15 at <code>$</code>. The panels suggested
 that price generally rose with distinction, as every two- and three-star
@@ -1541,6 +1409,34 @@ walking times to nearby restaurants, we kept them separate to ensure
 that estimated walking times and nearby restaurant counts accurately
 reflected each station’s location.</p>
 </div>
+</div>
+<div id="walk-time-to-the-subway" class="section level3">
+<h3>Walk Time to the Subway</h3>
+<pre class="r"><code>n_far = sum(michelin$walk_min &gt; 30)
+
+walk_plot =
+  michelin |&gt;
+  mutate(star_label = if_else(is_starred, &quot;Starred&quot;, &quot;Not starred&quot;)) |&gt;
+  ggplot(aes(x = walk_min, fill = star_label)) +
+  geom_histogram(binwidth = 1, center = 0, alpha = 0.7, color = &quot;white&quot;, position = &quot;identity&quot;) +
+  scale_fill_manual(values = c(&quot;Starred&quot; = wine, &quot;Not starred&quot; = blush_deep)) +
+  coord_cartesian(xlim = c(0, 30)) +
+  labs(
+    title = &quot;Walk Time to the Nearest Subway Entrance&quot;,
+    x = &quot;Estimated walk (minutes)&quot;,
+    y = &quot;Number of Restaurants&quot;,
+    fill = NULL)
+walk_plot</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-12-1.png" alt="" width="100%" /></p>
+<p>This shows a sharply right-skewed distribution. Half of the
+restaurants are within 3 minutes of a subway entrance. The long tail
+comes from a handful of outer-borough restaurants: 10 are more than 15
+minutes from any station, and the five longest walks are all on Staten
+Island or in Queens. Starred restaurants are not harder to reach than
+those not starred: the average walk is around 3 minutes for starred
+restaurants and 3 minutes for the others, and 95.7% versus 95.2% are
+within 10 minutes. Walk times are based on straight-line distance, so
+the real walk to these restaurants may be different.</p>
 <div id="amenities-and-pet-policies" class="section level4">
 <h4>Amenities and pet policies</h4>
 <p>Finally, we explored restaurant amenities. Since these were recorded
@@ -1680,6 +1576,105 @@ restaurants are than how many there are.</p>
 </div>
 <div id="happy-hour" class="section level3">
 <h3>Happy hour</h3>
+</div>
+<div id="dietary-restrictions" class="section level3">
+<h3>Dietary restrictions</h3>
+<p>Dietary information was the least standard portion of our data as no
+dataset records it for every restaurant. Therefore, we utilized the tags
+listed on the Michelin guide website for the available dietary options,
+and recorded this data by hand. Using this data, we looked at the tags
+overall, and how the options differed by borough and by restaurant.</p>
+<pre class="r"><code>diet_labels = c(
+  vegetarian_options = &quot;Vegetarian options&quot;,
+  vegan_options = &quot;Vegan options&quot;,
+  gluten_free_options = &quot;Gluten-free options&quot;,
+  halal_options = &quot;Halal options&quot;,
+  kosher_options = &quot;Kosher options&quot;,
+  vegetarian_menu = &quot;Vegetarian menu&quot;
+)
+
+diet_overall =
+  michelin |&gt;
+  pivot_longer(all_of(names(diet_labels)), names_to =&quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
+  group_by(diet) |&gt;
+  summarize(n=sum(listed), percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
+
+dp = function(d) diet_overall$percent[diet_overall$diet == d]
+dn = function(d) diet_overall$n[diet_overall$diet == d]
+
+diet_overall |&gt;
+  mutate(diet = fct_reorder(diet, percent)) |&gt;
+  ggplot(aes(x = diet, y = percent)) +
+  geom_col(fill = red, alpha = 0.9) +
+  geom_text(aes(label = str_c(percent, &quot;%&quot;)), hjust = -0.15, color = ink, size = 3.5) + coord_flip(ylim = c(0, 100)) +
+  labs(
+    title = &quot;Dietary Options Frequency&quot;,
+    x = NULL, y = &quot;Percent of Restaurants&quot;)</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" />
+Of the 358 Michelin recognized restaurants, 68.4% (245) list at least
+one dietary tag. Vegetarian options are the most common tag at 62.3%
+(223 restaurants). This is followed by vegan options at 41.9% (150
+restaurants) and gluten-free options at 38.3% (137 restaurants). Halal,
+kosher, and a vegetarian menu are the least frequent options at 10.3%
+(37 restaurants), 8.4% (30 restaurants), 7.3% (26 restaurants),
+respectively.</p>
+<pre class="r"><code>diet_borough =
+  michelin |&gt;
+  filter(!is.na(borough)) |&gt;
+  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt; 
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels), borough = fct_relevel(borough, &quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;, &quot;Bronx&quot;, &quot;Staten Island&quot;)) |&gt;
+  group_by(borough, diet) |&gt;
+  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
+
+db = function(x, y) diet_borough$percent[diet_borough$borough == x &amp; diet_borough$diet == y]
+
+diet_borough |&gt;
+  ggplot(aes(x = borough, y = percent, fill = diet)) +
+  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
+  scale_fill_manual(values = c(&quot;Vegetarian options&quot; = blush, &quot;Vegan options&quot; = blush_deep, &quot;Gluten-free options&quot; = red, &quot;Halal options&quot; = wine, &quot;Kosher options&quot; = ink, &quot;Vegetarian menu&quot; = muted)) +
+  labs(
+    title = &quot;Dietary Options by Borough&quot;,
+    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL
+  )</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-16-1.png" alt="" width="100%" /></p>
+<p>Looking at the dietary options by borough, vegetarian options are
+most common and frequent. Brooklyn has a large percentage of vegetarian
+options at 81.3%. Looking at the percentage of vegetarian options in
+other boroughs, Manhattan has 58.3%, Queens has 47.6%, Bronx has 60%,
+and Staten Island has 33.3%. Vegan options are the next most frequent
+for most boroughs, and Manhattan has similar percentage of vegan and
+gluten-free options at 37.8% and 37.8%, respectively. Staten Island has
+the lowest variety of dietary options as data only includes vegetarian
+options. Halal and kosher have low frequency across all boroughs.</p>
+<pre class="r"><code>diet_award =
+  michelin |&gt;
+  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
+  group_by(award, diet) |&gt;
+  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
+
+dg = function(a,b) diet_award$percent[diet_award$award == a &amp; diet_award$diet == b]
+
+diet_award_colors = c(&quot;Selected Restaurants&quot; = blush, &quot;Bib Gourmand&quot; = blush_deep, &quot;1 Star&quot; = red, &quot;2 Stars&quot; = wine, &quot;3 Stars&quot; = ink)
+
+diet_award |&gt;
+  ggplot(aes(x = diet, y = percent, fill = award)) +
+  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
+  scale_fill_manual(values = diet_award_colors) +
+  labs(
+    title = &quot;Dietary Options by Restaurant Status&quot;,
+    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL)</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-17-1.png" alt="" width="100%" />
+Looking at the dietary options by restaurant status, most restaurants
+include vegetarian, vegan, and gluten-free options. Other selected
+restaurants have a vegetarian option percentage of 62% and similar
+percentage of vegan and gluten-free options. This same trend applies for
+each type of restaurant. In addition, Halal and Kosher options are quite
+uncommon across all types of restaurants. However, a limitation of this
+data is that while three-star restaurants appear to have a high
+percentage of vegetarian, vegan, and gluten-free options at 80%, this is
+calculated from a small number of total restaurants (4 of 5).</p>
 </div>
 <div id="interactive-guide" class="section level3">
 <h3>Interactive guide</h3>
