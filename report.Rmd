@@ -183,6 +183,7 @@ Our exploratory analysis aimed to identify patterns in New York City's dining la
 As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
 
 ### Dietary Options
+
 Dietary information was the least standard portion of our data as no dataset records it for every restaurant. Therefore, we utilized the tags listed on the Michelin guide website for the available dietary options, and recorded this data by hand. Using this data, we looked at the tags overall, and how the options differed by borough and by restaurant.
 
 ```{r}
@@ -320,33 +321,33 @@ price1 + price2
 ```
 
 ```{r}
-esc = function(x) str_replace_all(x, "\\$", "&#36;")
+tier_labels = c("$" = "Tier 1", "$$" = "Tier 2", "$$$" = "Tier 3", "$$$$" = "Tier 4")
 
 by_price =
   michelin |>
   group_by(Category = price) |>
   summarise(N = n(), `Rate (%)` = round(mean(is_starred) * 100, 1), .groups = "drop") |>
-  mutate(Category = as.character(Category), Measure = "Starred")
+  mutate(Category = unname(tier_labels[as.character(Category)]), Measure = "Starred")
 
 by_award =
   michelin |>
   group_by(Category = award) |>
-  summarise(N = n(), `Rate (%)` = round(mean(price == "$$$$") * 100, 1), .groups = "drop") |>
-  mutate(Category = as.character(Category), Measure = "Top price tier ($$$$)")
+  summarise(N = n(), `Percent (%)` = round(mean(price == "$$$$") * 100, 1), .groups = "drop") |>
+  mutate(Category = as.character(Category), Measure = "Tier 4 Price")
 
 price_award_table =
   bind_rows(by_price, by_award) |>
-  select(Measure, Category, N, `Rate (%)`)
+  select(Measure, Category, N, `Percent (%)`)
 
-pa = function(measure, category) price_award_table$`Rate (%)`[price_award_table$Measure == measure & price_award_table$Category == category]
+pa = function(measure, category) price_award_table$`Percent (%)`[price_award_table$Measure == measure & price_award_table$Category == category]
 
 price_award_table |> 
   mutate(Measure = esc(Measure), Category = esc(Category)) |> 
-  knitr::kable(caption = "Frequency (N) and Percent (%) of Starred and Top Tier Restaurants by Category")
+  knitr::kable(caption = "Frequency (N) and Percent (%) of Starred and Top Tier Price Restaurants by Category")
 ```
 
 
-These figures show a clear association between price and distinction. The share of starred restaurants is `r pa("Starred", "$$")`% in the &#36;&#36; tier, `r pa("Starred", "$$$")`% in the &#36;&#36;&#36; tier, and `r pa("Starred", "$$$$")`% in &#36;&#36;&#36;&#36;. In addition, `r pa("Top price tier ($$$$)", "1 Star")`% of one-star restaurants are in the top price tier, as are all two- and three-star restaurants. Looking at Bib Gourmand restaurants, none are in the &#36;&#36;&#36;&#36; tier, and `r pct(michelin$price[michelin$award == "Bib Gourmand"] %in% c("$", "$$"))`% are priced at &#36; or &#36;&#36;.
+These figures show an association between price and distinction. A lower tier correlates to cheaper prices, while higher tiers are more expensive prices. The share of starred restaurants is `r pa("Starred", "Tier 2")`% in Tier 2, `r pa("Starred", "Tier 3")`% in Tier 3, and `r pa("Starred", "Tier 4")`% in Tier 4, the highest price tier. In addition, `r pa("Tier 4 Price", "1 Star")`% of one-star restaurants are in the top price tier, as are all two- and three-star restaurants. Looking at Bib Gourmand restaurants, none are in the tier 4 price range, and `r pct(michelin$price[michelin$award == "Bib Gourmand"] %in% c("$", "$$"))`% are in the lower tiers (tier 1 and tier 2).
 
 This is also seen by borough. About `r pct(michelin$price[michelin$borough == "Manhattan"] == "$$$$", 0)`% of Manhattan restaurants are in the top price tier, compared with `r pct(michelin$price[michelin$borough == "Brooklyn"] == "$$$$", 0)`% in Brooklyn and `r pct(michelin$price[michelin$borough == "Queens"] == "$$$$", 0)`% in Queens. Because price rises with distinction, Manhattan's higher prices likely reflect its larger share of starred restaurants. One limitation, however, of this analysis is that the two- and three-star groups are small (`r sum(michelin$award == "2 Stars")` and `r sum(michelin$award == "3 Stars")` restaurants).
 

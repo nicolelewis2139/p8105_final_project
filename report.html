@@ -1030,6 +1030,7 @@ the real walk to these restaurants may be different.</p>
 <h3>Price and Michelin Distinction</h3>
 <pre class="r"><code>distinction_cols = c(&quot;Starred&quot; = wine, &quot;Bib Gourmand&quot; = blush_deep, &quot;Selected&quot; = blush)
 
+
 price1 =
   michelin |&gt;
   count(price, group) |&gt;
@@ -1056,7 +1057,9 @@ price2 =
 
 price1 + price2</code></pre>
 <p><img src="report_files/figure-html/unnamed-chunk-7-1.png" alt="" width="100%" /></p>
-<pre class="r"><code>by_price =
+<pre class="r"><code>esc = function(x) str_replace_all(x, &quot;\\$&quot;, &quot;&amp;#36;&quot;)
+
+by_price =
   michelin |&gt;
   group_by(Category = price) |&gt;
   summarise(N = n(), `Rate (%)` = round(mean(is_starred) * 100, 1), .groups = &quot;drop&quot;) |&gt;
@@ -1080,6 +1083,12 @@ price_award_table |&gt;
 <table>
 <caption>Frequency (N) and Percent (%) of Starred and Top Tier
 Restaurants by Category</caption>
+<colgroup>
+<col width="52%" />
+<col width="29%" />
+<col width="5%" />
+<col width="12%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th align="left">Measure</th>
@@ -1145,11 +1154,11 @@ Restaurants by Category</caption>
 </tr>
 </tbody>
 </table>
-<p>These figures show a clear association between price and distinction.
-The share of starred restaurants is 0% in the $$ tier, 6.7% in the $$$
-tier, and 47.7% in $$$$. In addition, 86% of one-star restaurants are in
-the top price tier, as are all two- and three-star restaurants. Looking
-at Bib Gourmand restaurants, none are in the $$$$ tier, and 88.2% are
+<p>These figures show an association between price and distinction. The
+share of starred restaurants is 0% in the $$ tier, 6.7% in the $$$ tier,
+and 47.7% in $$$$. In addition, 86% of one-star restaurants are in the
+top price tier, as are all two- and three-star restaurants. Looking at
+Bib Gourmand restaurants, none are in the $$$$ tier, and 88.2% are
 priced at $ or $$.</p>
 <p>This is also seen by borough. About 45% of Manhattan restaurants are
 in the top price tier, compared with 19% in Brooklyn and 5% in Queens.
@@ -1316,7 +1325,7 @@ bib_manhattan =
   theme(
     legend.position = &quot;bottom&quot;,
     axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-11-1.png" alt="" width="100%" /></p>
 <p>Of the 358 Michelin-recognized restaurants, 69 held at least one
 Michelin Star, 76 were Bib Gourmands, and 213 were Selected Restaurants.
 Mapping the restaurants showed a heavy concentration in Manhattan, which
