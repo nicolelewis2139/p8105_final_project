@@ -7,6 +7,16 @@ output: html_document
 
 ### Price and Michelin Distinction
 
+```{r setup, include=FALSE}
+library(tidyverse)
+library(patchwork)
+source("code/site_setup.R")
+
+pct = function(x, digits = 1) {
+  round(100 * mean(x, na.rm = TRUE), digits) }
+```
+
+
 ```{r}
 distinction_cols = c("Starred" = wine, "Bib Gourmand" = blush_deep, "Selected" = blush)
 

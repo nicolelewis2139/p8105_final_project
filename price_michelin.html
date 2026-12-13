@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Nicole Lewis" />
+
+<meta name="date" content="2026-12-13" />
+
+<title>price x michelin distinction</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/simplex.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple_touch_icon" href="images/apple_touch_icon.png">
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-inverse  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Starred in the City</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="explore.html">Interactive Guide</a>
+</li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    Findings
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="cuisine.html">Cuisine &amp; Dining</a>
+    </li>
+    <li>
+      <a href="michelin.html">Michelin Recognition</a>
+    </li>
+    <li>
+      <a href="happyhour.html">Happy Hour</a>
+    </li>
+    <li>
+      <a href="dietary.html">Dietary Restrictions</a>
+    </li>
+  </ul>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/nicolelewis2139/p8105_final_project/">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">price x michelin distinction</h1>
+<h4 class="author">Nicole Lewis</h4>
+<h4 class="date">2026-12-13</h4>
+
+</div>
+
+
+<div id="price-and-michelin-distinction" class="section level3">
+<h3>Price and Michelin Distinction</h3>
+<pre class="r"><code>distinction_cols = c(&quot;Starred&quot; = wine, &quot;Bib Gourmand&quot; = blush_deep, &quot;Selected&quot; = blush)
+
+
+price1 =
+  michelin |&gt;
+  count(price, group) |&gt;
+  ggplot(aes(x = price, y = n, fill = group)) +
+  geom_col(color = &quot;white&quot;, alpha = 0.9) +
+  scale_fill_manual(values = distinction_cols) +
+  labs(
+    title = &quot;Restaurants by Price Tier&quot;,
+    x = &quot;Price Tier&quot;, y = &quot;Restaurant Count&quot;, fill = &quot;Distinction&quot;)
+
+price2 =
+  michelin |&gt;
+  filter(borough %in% c(&quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;, &quot;Staten Island&quot;, &quot;Bronx&quot;)) |&gt;
+  count(borough, price) |&gt;
+  group_by(borough) |&gt;
+  mutate(percent = 100 * n / sum(n)) |&gt;
+  ungroup() |&gt;
+  ggplot(aes(x = borough, y = percent, fill = price)) +
+  geom_col(color = &quot;white&quot;, alpha = 0.9) +
+  scale_fill_manual(values = c(&quot;$&quot; = blush, &quot;$$&quot; = blush_deep, &quot;$$$&quot; = red, &quot;$$$$&quot; = wine)) +
+  labs(
+    title = &quot;Price Tier by Borough&quot;,
+    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = &quot;Price Tier&quot;)
+
+price1 + price2</code></pre>
+<p><img src="price_michelin_files/figure-html/unnamed-chunk-1-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>tier_labels = c(&quot;$&quot; = &quot;Tier 1&quot;, &quot;$$&quot; = &quot;Tier 2&quot;, &quot;$$$&quot; = &quot;Tier 3&quot;, &quot;$$$$&quot; = &quot;Tier 4&quot;)
+
+by_price =
+  michelin |&gt;
+  group_by(Category = price) |&gt;
+  summarise(N = n(), `Percent (%)` = round(mean(is_starred) * 100, 1), .groups = &quot;drop&quot;) |&gt;
+  mutate(Category = unname(tier_labels[as.character(Category)]), Measure = &quot;Starred&quot;)
+
+by_award =
+  michelin |&gt;
+  group_by(Category = award) |&gt;
+  summarise(N = n(), `Percent (%)` = round(mean(price == &quot;$$$$&quot;) * 100, 1), .groups = &quot;drop&quot;) |&gt;
+  mutate(Category = as.character(Category), Measure = &quot;Tier 4 Price&quot;)
+
+price_award_table =
+  bind_rows(by_price, by_award) |&gt;
+  select(Measure, Category, N, `Percent (%)`)
+
+pa = function(measure, category) price_award_table$`Percent (%)`[price_award_table$Measure == measure &amp; price_award_table$Category == category]
+
+price_award_table |&gt; 
+  mutate(Measure = esc(Measure), Category = esc(Category)) |&gt; 
+  knitr::kable(caption = &quot;Frequency (N) and Percent (%) of Starred and Top Tier Price Restaurants by Category&quot;)</code></pre>
+<table>
+<caption>Frequency (N) and Percent (%) of Starred and Top Tier Price
+Restaurants by Category</caption>
+<thead>
+<tr class="header">
+<th align="left">Measure</th>
+<th align="left">Category</th>
+<th align="right">N</th>
+<th align="right">Percent (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Starred</td>
+<td align="left">Tier 1</td>
+<td align="right">15</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">Starred</td>
+<td align="left">Tier 2</td>
+<td align="right">108</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="odd">
+<td align="left">Starred</td>
+<td align="left">Tier 3</td>
+<td align="right">105</td>
+<td align="right">6.7</td>
+</tr>
+<tr class="even">
+<td align="left">Starred</td>
+<td align="left">Tier 4</td>
+<td align="right">130</td>
+<td align="right">47.7</td>
+</tr>
+<tr class="odd">
+<td align="left">Tier 4 Price</td>
+<td align="left">Selected Restaurants</td>
+<td align="right">213</td>
+<td align="right">31.9</td>
+</tr>
+<tr class="even">
+<td align="left">Tier 4 Price</td>
+<td align="left">Bib Gourmand</td>
+<td align="right">76</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="odd">
+<td align="left">Tier 4 Price</td>
+<td align="left">1 Star</td>
+<td align="right">50</td>
+<td align="right">86.0</td>
+</tr>
+<tr class="even">
+<td align="left">Tier 4 Price</td>
+<td align="left">2 Stars</td>
+<td align="right">14</td>
+<td align="right">100.0</td>
+</tr>
+<tr class="odd">
+<td align="left">Tier 4 Price</td>
+<td align="left">3 Stars</td>
+<td align="right">5</td>
+<td align="right">100.0</td>
+</tr>
+</tbody>
+</table>
+<p>These figures show an association between price and distinction. A
+lower tier correlates to cheaper prices, while higher tiers are more
+expensive prices. The share of starred restaurants is 0% in Tier 2, 6.7%
+in Tier 3, and 47.7% in Tier 4, the highest price tier. In addition, 86%
+of one-star restaurants are in the top price tier, as are all two- and
+three-star restaurants. Looking at Bib Gourmand restaurants, none are in
+the tier 4 price range, and 88.2% are in the lower tiers (tier 1 and
+tier 2).</p>
+<p>This is also seen by borough. About 45% of Manhattan restaurants are
+in the top price tier, compared with 19% in Brooklyn and 5% in Queens.
+Because price rises with distinction, Manhattan’s higher prices likely
+reflect its larger share of starred restaurants. One limitation,
+however, of this analysis is that the two- and three-star groups are
+small (14 and 5 restaurants).</p>
+</div>
+<div id="walk-time-to-the-subway" class="section level3">
+<h3>Walk Time to the Subway</h3>
+<pre class="r"><code>n_far = sum(michelin$walk_min &gt; 30)
+
+walk_plot =
+  michelin |&gt;
+  mutate(star_label = if_else(is_starred, &quot;Starred&quot;, &quot;Not starred&quot;)) |&gt;
+  ggplot(aes(x = walk_min, fill = star_label)) +
+  geom_histogram(binwidth = 1, center = 0, alpha = 0.7, color = &quot;white&quot;, position = &quot;identity&quot;) +
+  scale_fill_manual(values = c(&quot;Starred&quot; = wine, &quot;Not starred&quot; = blush_deep)) +
+  coord_cartesian(xlim = c(0, 30)) +
+  labs(
+    title = &quot;Walk Time to the Nearest Subway Entrance&quot;,
+    x = &quot;Estimated walk (minutes)&quot;,
+    y = &quot;Number of Restaurants&quot;,
+    fill = NULL)
+walk_plot</code></pre>
+<p><img src="price_michelin_files/figure-html/unnamed-chunk-3-1.png" alt="" width="100%" /></p>
+<p>This shows a sharply right-skewed distribution. Half of the
+restaurants are within 3 minutes of a subway entrance. The long tail
+comes from a handful of outer-borough restaurants: 10 are more than 15
+minutes from any station, and the five longest walks are all on Staten
+Island or in Queens. Starred restaurants are not harder to reach than
+those not starred: the average walk is around 3 minutes for starred
+restaurants and 3 minutes for the others, and 95.7% versus 95.2% are
+within 10 minutes. Walk times are based on straight-line distance, so
+the real walk to these restaurants may be different.</p>
+</div>
+
+<footer>
+  <div class="footer-top">
+
+    <div>
+      <div class="footer-logo"><img src="images/logo_mark.svg" alt="" class="footer-logo-mark">Starred in the City</div>
+      <p class="footer-copy">
+        A guide to eating and drinking in New York City, built for P8105 Data Science I
+        at the Columbia University Mailman School of Public Health.
+      </p>
+    </div>
+
+    <div>
+      <p class="footer-col-title">Explore</p>
+      <ul class="footer-links">
+        <li><a href="explore.html">Interactive Guide</a></li>
+        <li><a href="michelin.html">Michelin Recognition</a></li>
+        <li><a href="cuisine.html">Cuisine &amp; Dining</a></li>
+        <li><a href="happyhour.html">Happy Hour</a></li>
+        <li><a href="dietary.html">Dietary Restrictions</a></li>
+        <li><a href="report.html">Report</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="footer-col-title">The Team</p>
+      <ul class="footer-links footer-team">
+        <li>Nicole Lewis</li>
+        <li>Rezwana Habib</li>
+        <li>Emanuel Clemente</li>
+        <li>Helene Apollon</li>
+        <li>Meher Walia</li>
+      </ul>
+      <ul class="footer-links">
+        <li><a href="https://github.com/nicolelewis2139/p8105_final_project" target="_blank" rel="noopener">GitHub repository</a></li>
+        <li><a href="mailto:ejc2222@cumc.columbia.edu">Contact us</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-bot">
+    <p class="footer-fine">
+      Data: MICHELIN Guide (via michelin-my-maps) · NYC Open Data · MTA subway entrances ·
+      YayNYC Happy Hour Index (CC BY 4.0) · Google Maps
+    </p>
+    <p class="footer-fine">
+      Not affiliated with or endorsed by the MICHELIN Guide · © 2026
+    </p>
+  </div>
+</footer>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var f = document.querySelector("footer");
+    if (f) document.body.appendChild(f);
+  });
+</script>
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
