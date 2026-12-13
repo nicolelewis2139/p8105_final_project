@@ -1163,6 +1163,222 @@ small (14 and 5 restaurants).</p>
 </div>
 <div id="michelin-recognition" class="section level3">
 <h3>Michelin recognition</h3>
+<p>Our exploratory analysis of Michelin-recognized restaurants focused
+on their geographic distribution, cuisine, affordability, subway
+accessibility, and amenities.</p>
+<div id="initial-data-checks" class="section level4">
+<h4>Initial data checks</h4>
+<pre class="r"><code>michelin_df = read_rds(&quot;data/clean/michelin_nyc.rds&quot;)
+
+n_restaurants = nrow(michelin_df)
+
+price_counts = michelin_df |&gt; count(price)
+n_price_4 = price_counts |&gt; filter(price == &quot;$$$$&quot;) |&gt; pull(n)
+n_price_3 = price_counts |&gt; filter(price == &quot;$$$&quot;) |&gt; pull(n)
+n_price_2 = price_counts |&gt; filter(price == &quot;$$&quot;) |&gt; pull(n)
+n_price_1 = price_counts |&gt; filter(price == &quot;$&quot;) |&gt; pull(n)
+
+n_cuisines = michelin_df |&gt; distinct(cuisine) |&gt; nrow()</code></pre>
+<p>Before making any visualizations, we examined the structure and
+completeness of the cleaned Michelin data. Our initial analysis used the
+355 restaurants in Michelin-My-Maps, but after finding three restaurants
+listed in the Michelin Guide that were missing from the dataset, we
+added them and repeated our analyses with all 358 restaurants. All 358
+restaurants had a distinction, price level, cuisine, and coordinates, so
+every restaurant could be included in the maps and summaries and matched
+to nearby subway entrances using the entrance coordinates in the subway
+data. As shown in the table below, missing values were limited to
+non-essential variables such as phone numbers, websites, and listed
+facilities and services, which were also missing for the three
+restaurants added by hand.</p>
+<pre class="r"><code>michelin_df |&gt; 
+  select(name:description) |&gt; 
+  summarize(across(everything(), \(x) sum(is.na(x)))) |&gt; 
+  pivot_longer(
+    everything(), 
+    names_to = &quot;Variable&quot;, 
+    values_to = &quot;Missing&quot;) |&gt; 
+  filter(Missing &gt; 0) |&gt; 
+  arrange(desc(Missing)) |&gt; 
+  mutate(Variable = str_to_sentence(str_replace_all(Variable, &quot;_&quot;, &quot; &quot;))) |&gt;
+  knitr::kable(caption = &quot;Variables with missing values in the Michelin data&quot;)</code></pre>
+<table>
+<caption>Variables with missing values in the Michelin data</caption>
+<thead>
+<tr class="header">
+<th align="left">Variable</th>
+<th align="right">Missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Phone number</td>
+<td align="right">33</td>
+</tr>
+<tr class="even">
+<td align="left">Website url</td>
+<td align="right">14</td>
+</tr>
+<tr class="odd">
+<td align="left">Facilities and services</td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left">Description</td>
+<td align="right">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="michelin-distinctions-and-geographic-distribution"
+class="section level4">
+<h4>Michelin distinctions and geographic distribution</h4>
+<p>We first examined the distribution of Michelin distinctions to better
+understand the composition of NYC’s Michelin dining landscape, and
+explored whether Michelin-recognized restaurants were evenly distributed
+across NYC. Using restaurant coordinates, we created an interactive map,
+shown on the Michelin page, to identify areas of geographic
+concentration. We then used a bar chart, faceted by borough, to compare
+the number of restaurants in each of the five distinctions within each
+borough.</p>
+<pre class="r"><code>n_starred = 
+  michelin_df |&gt; 
+  filter(award %in% c(&quot;1 Star&quot;, &quot;2 Stars&quot;, &quot;3 Stars&quot;)) |&gt; 
+  nrow()
+n_bib = 
+  michelin_df |&gt; 
+  filter(award == &quot;Bib Gourmand&quot;) |&gt; 
+  nrow()
+n_selected = 
+  michelin_df |&gt; 
+  filter(award == &quot;Selected Restaurants&quot;) |&gt; 
+  nrow()
+
+n_manhattan = 
+  michelin_df |&gt; 
+  filter(borough == &quot;Manhattan&quot;) |&gt; 
+  nrow()
+
+pct_manhattan = round(n_manhattan / n_restaurants * 100)
+
+manhattan_starred = 
+  michelin_df |&gt; 
+  filter(borough == &quot;Manhattan&quot;, 
+         award %in% c(&quot;1 Star&quot;, &quot;2 Stars&quot;, &quot;3 Stars&quot;)) |&gt; 
+  nrow()
+
+bib_queens = 
+  michelin_df |&gt; 
+  filter(borough == &quot;Queens&quot;) |&gt; 
+  summarize(
+    n_bib = sum(award == &quot;Bib Gourmand&quot;),
+    n_total = n(),
+    pct = round(n_bib / n_total * 100)) |&gt; 
+  pull(pct)
+
+bib_brooklyn = 
+  michelin_df |&gt; 
+  filter(borough == &quot;Brooklyn&quot;) |&gt; 
+  summarize(
+    n_bib = sum(award == &quot;Bib Gourmand&quot;),
+    n_total = n(),
+    pct = round(n_bib / n_total * 100)) |&gt; 
+  pull(pct)
+
+bib_manhattan = 
+  michelin_df |&gt; 
+  filter(borough == &quot;Manhattan&quot;) |&gt; 
+  summarize(
+    n_bib = sum(award == &quot;Bib Gourmand&quot;),
+    n_total = n(),
+    pct = round(n_bib / n_total * 100)) |&gt; 
+  pull(pct)</code></pre>
+<pre class="r"><code>michelin_df |&gt; 
+  count(borough, award) |&gt; 
+  mutate(
+    award = fct_rev(award),
+    borough = fct_reorder(borough, n, sum, .desc = TRUE)) |&gt; 
+  ggplot(aes(x = award, y = n, fill = award)) + 
+  geom_col() + 
+  geom_text(aes(label = n), vjust = -0.5, size = 3) + 
+  facet_grid(. ~ borough) + 
+  scale_fill_manual(
+    values = award_colors,
+    labels = c(&quot;Selected Restaurants&quot; = &quot;Selected&quot;)) + 
+  scale_x_discrete(labels = c(&quot;Selected Restaurants&quot; = &quot;Selected&quot;)) + 
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + 
+  guides(fill = guide_legend(nrow = 2)) + 
+  labs(
+    title = &quot;Michelin Restaurants by Distinction and Borough&quot;,
+    x = &quot;Michelin distinction&quot;, 
+    y = &quot;Number of restaurants&quot;,
+    fill = &quot;Distinction&quot;) + 
+  theme(
+    legend.position = &quot;bottom&quot;,
+    axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-5-1.png" alt="" width="100%" /></p>
+<p>Of the 358 Michelin-recognized restaurants, 69 held at least one
+Michelin Star, 76 were Bib Gourmands, and 213 were Selected Restaurants.
+Mapping the restaurants showed a heavy concentration in Manhattan, which
+had 71% of all Michelin-recognized restaurants and 62 of the 69 starred
+restaurants, including every three-star restaurant in the city.</p>
+<p>Because Manhattan was so large, raw counts made the other boroughs
+hard to compare, so we also looked at the share of each distinction
+within each borough. When looking at the composition within each
+borough, Bib Gourmands made up a larger share of restaurants in Queens
+(52%) and Brooklyn (29%) than in Manhattan (17%), suggesting that Queens
+and Brooklyn may offer more affordable Michelin dining.</p>
+</div>
+<div id="cuisine" class="section level4">
+<h4>Cuisine</h4>
+<pre class="r"><code>cuisine_df = 
+  michelin_df |&gt; 
+  count(cuisine) |&gt; 
+  arrange(desc(n))
+
+n_cuisines = nrow(cuisine_df)
+
+n_single = 
+  cuisine_df |&gt; 
+  filter(n == 1) |&gt; 
+  nrow()
+
+pct_top10 = 
+  cuisine_df |&gt; 
+  filter(min_rank(desc(n)) &lt; 11) |&gt; 
+  summarize(pct = round(sum(n) / n_restaurants * 100)) |&gt; 
+  pull(pct)</code></pre>
+<p>We next explored the types of cuisine represented in NYC’s Michelin
+Guide. The data contained 62 cuisine categories, so we first plotted
+every category to see how restaurants were distributed across them.</p>
+<pre class="r"><code>cuisine_df |&gt; 
+  mutate(cuisine = fct_reorder(cuisine, n)) |&gt; 
+  ggplot(aes(x = n, y = cuisine)) + 
+  geom_col(fill = &quot;#6E0B1A&quot;) + 
+  labs(
+    title = &quot;All Cuisines Among NYC Michelin Restaurants&quot;,
+    x = &quot;Number of restaurants&quot;,
+    y = NULL) + 
+  theme(axis.text.y = element_text(size = 6))</code></pre>
+<p><img src="report_files/figure-html/all_cuisines_plot-1.png" alt="" width="100%" /></p>
+<p>The distribution was heavily skewed, with a long right tail. A few
+cuisines, led by Contemporary and Japanese, accounted for many
+restaurants, while 26 cuisines had only one restaurant each. Given the
+large number of cuisine categories, we restricted the visualization on
+the Michelin page to the ten most frequently represented cuisines to
+facilitate interpretation. Together, these made up 68% of all
+restaurants.</p>
+<p>However, citywide summaries may obscure geographic variation in
+cuisine, so we examined cuisine frequencies by borough. Because boroughs
+are large and Manhattan alone covers many neighborhoods, we moved to a
+finer level and identified the most common cuisine within each ZIP code.
+Mapping every cuisine produced too many colors to read, so we kept the
+six most common and grouped the rest into “Other,” shown in a choropleth
+map on the <a href="michelin.html">Michelin page</a>.</p>
+</div>
+<div id="price" class="section level4">
+<h4>Price</h4>
+</div>
 </div>
 <div id="happy-hour" class="section level3">
 <h3>Happy hour</h3>
