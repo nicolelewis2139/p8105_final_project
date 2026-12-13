@@ -300,7 +300,7 @@ Among the ten most represented cuisines in NYC's Michelin Guide, Contemporary (5
 
 The culinary landscape varies across NYC's boroughs. If you have a particular cuisine in mind, knowing which boroughs offer the most options can help narrow down your search.
 
-```{r cuisine_zip_map, fig.width = 10, fig.height = 8, out.width = "100%"}
+```{r cuisine_zip_map}
 # most common cuisine in each zip code, with less common ones grouped as "Other"
 zip_cuisine_df = 
   michelin_df |> 
