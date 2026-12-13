@@ -202,8 +202,100 @@ Our exploratory analysis aimed to identify patterns in New York City's dining la
 
 As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
 
-
 ### Cuisine and dining across NYC
+
+The restaurant inspection data cover 27,350 food establishments with a known borough, 
+and we used them to describe the city's dining landscape at a scale no other source 
+in this project reaches. Because the city inspects every food service establishment, 
+these counts include cafés, bakeries, and juice bars alongside restaurants.
+
+We began with simple frequency counts, since the two variables of interest, borough 
+and cuisine, are both categorical. Establishments are concentrated in Manhattan 
+(10,750), followed by Brooklyn (7,005) and Queens (6,198), with the Bronx (2,406) and 
+Staten Island (991) well behind. The cuisine field contains 90 categories, and the 
+distribution across them is highly skewed: American is the most common with 4,736 
+establishments, followed by Chinese (2,242), coffee and tea (2,199), pizza (1,607), 
+and Latin American (1,124). We plotted only the fifteen most common categories, since 
+a bar chart of all 90 is unreadable and the long tail carries little information.
+
+```{r cuisine_top15_plot}
+nyc_restaurants |> 
+  filter(boro != "0") |> 
+  count(cuisine_description, sort = TRUE) |> 
+  slice_head(n = 15) |> 
+  ggplot(aes(x = reorder(cuisine_description, n), y = n)) + 
+  geom_col(fill = "#B3122B") + 
+  coord_flip() + 
+  labs(
+    title = "Most common restaurant cuisines in NYC",
+    x = NULL,
+    y = "Number of establishments")
+```
+
+Comparing cuisines across boroughs required a different approach. Raw counts would 
+simply restate that Manhattan is larger than Staten Island, so we converted counts to 
+each cuisine's share of its borough's establishments and displayed the result as a 
+heatmap rather than five separate bar charts. This makes the comparison across 
+boroughs direct and keeps differences in borough size from dominating the picture. 
+The result is that cuisine composition varies less across boroughs than we expected: 
+American cuisine appears among the most common categories in every borough.
+
+```{r cuisine_borough_heatmap}
+cuisine_share = 
+  nyc_restaurants |> 
+  filter(boro != "0") |> 
+  count(boro, cuisine_description) |> 
+  group_by(boro) |> 
+  mutate(share = n / sum(n)) |> 
+  ungroup()
+
+top_cuisines = 
+  cuisine_share |> 
+  group_by(boro) |> 
+  slice_max(share, n = 5, with_ties = FALSE) |> 
+  pull(cuisine_description) |> 
+  unique()
+
+cuisine_share |> 
+  filter(cuisine_description %in% top_cuisines) |> 
+  complete(boro, cuisine_description, fill = list(n = 0, share = 0)) |> 
+  ggplot(aes(x = boro, y = fct_reorder(cuisine_description, share), fill = share)) + 
+  geom_tile(color = "white") + 
+  geom_text(
+    aes(label = scales::percent(share, accuracy = 0.1), color = share > 0.15),
+    size = 3) + 
+  scale_fill_gradient(low = "#FBEFF2", high = "#6E0B1A", labels = scales::percent) + 
+  scale_color_manual(values = c(`TRUE` = "white", `FALSE` = "#2B1519"), guide = "none") + 
+  labs(
+    title = "Most common cuisines across NYC boroughs",
+    subtitle = "Share of each borough's food establishments",
+    x = NULL,
+    y = NULL,
+    fill = "Share")
+```
+
+For ratings and price we turned to the Google Maps data, which covers 345 restaurants 
+matched to New York City ZIP codes. We used a histogram for ratings because the 
+question was about the shape of the distribution rather than a comparison between 
+groups. Ratings cluster tightly between roughly 4.0 and 4.6, with few low-rated 
+restaurants, which is characteristic of platform ratings generally and limits how much 
+they can distinguish between establishments.
+
+```{r rating_histogram}
+google_restaurants |> 
+  filter(!is.na(rating)) |> 
+  ggplot(aes(x = rating)) + 
+  geom_histogram(binwidth = 0.2, fill = "#B3122B") + 
+  labs(
+    title = "Distribution of NYC restaurant ratings",
+    x = "Rating",
+    y = "Number of restaurants")
+```
+
+Price categories are heavily weighted toward the inexpensive end: 102 restaurants are 
+coded as the cheapest level and 174 as the second, against only 18 and 7 at the two 
+most expensive levels. Those small cell sizes shaped how we analyzed the relationship 
+between price and rating, which we describe under Additional Analysis.
 
 ### Michelin recognition
 
@@ -804,7 +896,6 @@ This analysis has several limitations. Bars were matched by name, so bars licens
 ### Why we did not fit further models
 
 For the Michelin and dietary analyses, we did not fit regression models. Our questions were descriptive (where restaurants are, what they serve, and what they cost), and several groups were too small for reliable modeling, such as five three-star restaurants and eight restaurants in the Bronx and Staten Island combined. Michelin price levels are also ordinal categories rather than actual prices, so we summarized them with average scores and distributions instead of treating them as continuous outcomes.
-
 
 ## Discussion
 
