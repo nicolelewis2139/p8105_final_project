@@ -397,6 +397,51 @@ While this visualization provided an overview of the distribution of price level
 
 Because the average scores were numeric, we first plotted them as a line chart. However, a line implied a continuous trend between distinctions, even though both distinction and price level are categories rather than continuous measures. We therefore switched to a bar chart on the [Michelin page](michelin.html) and labeled the y-axis with the original price symbols (`$` to `$$$$`) rather than the numeric scores so that readers could interpret the averages in familiar terms. The accompanying text provided on the page explains the scoring method and reports each numeric average, so readers can see both the exact value and what it means as a price level. Since the scores represent ordinal price categories rather than actual meal costs, they were interpreted as indicators of relative expense. As averages can also hide variation within a distinction, the page highlights the `r n_one_star_3` one-star restaurants priced at `$$$` as more affordable starred options.
 
+#### Subway accessibility
+
+To assess the accessibility of Michelin-recognized restaurants by public transportation, we integrated the Michelin data with the subway entrance data. Because both datasets contained coordinates, we paired every restaurant with every subway entrance and calculated the straight-line distance between them.
+
+Since diners must follow city streets rather than walk directly between two points, straight-line distance underestimates actual walking distance. We therefore multiplied each distance by 1.3, a commonly used detour factor that approximates the extra distance of walking along a street grid, and then divided by 80 meters per minute (about 3 miles per hour), a typical walking speed, to convert distance into walking time. We chose to express walking distances in minutes rather than meters to help diners estimate how long it would take to reach a restaurant from the subway and plan their journeys accordingly.
+
+```{r}
+subway_df = read_rds("data/clean/subway_entrances.rds")
+
+nearest_df = 
+  michelin_df |> 
+  select(name, address, latitude, longitude) |> 
+  cross_join(subway_df) |> 
+  mutate(
+    walk_min = round(geosphere::distHaversine(
+      cbind(longitude, latitude), 
+      cbind(entrance_longitude, entrance_latitude)) * 1.3 / 80)) |> 
+  group_by(name, address) |> 
+  summarize(nearest_min = min(walk_min)) |> 
+  ungroup()
+
+n_within_5 = 
+  nearest_df |> 
+  filter(nearest_min <= 5) |> 
+  nrow()
+
+n_within_10 = 
+  nearest_df |> 
+  filter(nearest_min <= 10) |> 
+  nrow()
+```
+
+We then examined each restaurant's walking time to its nearest subway entrance and compared several cutoffs. We selected five- and ten-minute thresholds because they provide practically meaningful measures of proximity: five minutes for restaurants right by a station and ten minutes for a reasonable walk. `r n_within_5` restaurants were within a 5-minute walk and `r n_within_10` were within 10 minutes. Only `r n_restaurants - n_within_10` were farther, including all three on Staten Island, since our subway data do not include the Staten Island Railway.
+
+Because nearly every restaurant was close to a station, comparing restaurants by accessibility was not very informative. We therefore shifted our focus from individual restaurants to subway stations, asking which stations provided access to the greatest number of Michelin-recognized restaurants within a five-minute walk. This extended our analysis from describing restaurant accessibility to identifying convenient destinations for diners traveling by subway. 
+
+To identify the best stations for Michelin dining, we first counted the restaurants within a ten-minute walk of each station. Because most restaurants were within ten minutes of several stations, the counts overlapped heavily and every station appeared to have many nearby restaurants, which made it hard to tell which stations stood out. We therefore switched to a five-minute threshold, which better captured restaurants just outside a station.
+
+Our first version of the interactive map also produced long, repetitive popups, because each train was listed on a separate line even when several trains stopped at the same station. For one restaurant, 42nd St alone took up eleven lines. To make the map's hover popups easier to read, we combined all trains at the same station into one line, such as "42nd St: 1 2 3 7 A C E N Q R S (9 min)," and showed only each restaurant's three closest stations.We used the same approach for the "Top Subway Stations for Michelin Dining" bar chart on the [Michelin page](michelin.html#which-subway-stations-offer-the-most-dining-options), grouping entrances by station name and combining the train lines serving each station into a single label, such as "23rd St (N R)," so readers could see both where to go and which trains to take.
+
+However, some station names appear twice because NYC has several stations with the same name at different locations along the same street. For example, 23rd St appears once for the N and R trains and once for the 6 train, and 14th St appears once for the L train and once for the 1, 2, 3, F, and M trains. Since these stations had different walking times to nearby restaurants, we kept them separate to ensure that estimated walking times and nearby restaurant counts accurately reflected each station's location.
+
+
+
+
 ### Happy hour
 ### Dietary restrictions
 ### Interactive guide
