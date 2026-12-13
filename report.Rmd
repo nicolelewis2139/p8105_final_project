@@ -35,6 +35,21 @@ google_restaurants =
   inner_join(zip_boro, by = "zip")
 ```
 
+```{r dietary_setup, include = FALSE}
+red        = "#B3122B"
+wine       = "#6E0B1A"
+ink        = "#3A0510"
+blush      = "#D98299"
+blush_deep = "#C04760"
+muted      = "#6F5A5F"
+
+michelin = 
+  read_rds("data/clean/michelin_nyc.rds") |> 
+  mutate(
+    any_diet = (gluten_free_options + halal_options + kosher_options + 
+                vegan_options + vegetarian_options + vegetarian_menu) > 0)
+```
+
 **Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
 
 ## Motivation
