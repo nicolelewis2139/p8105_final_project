@@ -1157,7 +1157,10 @@ hard to compare, so we also looked at the share of each distinction
 within each borough. When looking at the composition within each
 borough, Bib Gourmands made up a larger share of restaurants in Queens
 (52%) and Brooklyn (29%) than in Manhattan (17%), suggesting that Queens
-and Brooklyn may offer more affordable Michelin dining.</p>
+and Brooklyn may offer more affordable Michelin dining. In addition, as
+prices rise with higher distinction, Manhattan’s larger share of starred
+restaurants suggest higher prices and less affordable options compared
+to other boroughs.</p>
 </div>
 <div id="cuisine" class="section level4">
 <h4>Cuisine</h4>
@@ -1614,6 +1617,102 @@ is missed by the match.</p>
 </div>
 <div id="dietary-restrictions" class="section level3">
 <h3>Dietary restrictions</h3>
+<p>Dietary information was the least standard portion of our data as no
+dataset records it for every restaurant. Therefore, we utilized the tags
+listed on the Michelin guide website for the available dietary options,
+and recorded this data by hand. Using this data, we looked at the tags
+overall, and how the options differed by borough and by restaurant.</p>
+<pre class="r"><code>diet_labels = c(
+  vegetarian_options = &quot;Vegetarian options&quot;,
+  vegan_options = &quot;Vegan options&quot;,
+  gluten_free_options = &quot;Gluten-free options&quot;,
+  halal_options = &quot;Halal options&quot;,
+  kosher_options = &quot;Kosher options&quot;,
+  vegetarian_menu = &quot;Vegetarian menu&quot;
+)
+
+diet_overall =
+  michelin |&gt;
+  pivot_longer(all_of(names(diet_labels)), names_to =&quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
+  group_by(diet) |&gt;
+  summarize(n=sum(listed), percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
+
+dp = function(d) diet_overall$percent[diet_overall$diet == d]
+dn = function(d) diet_overall$n[diet_overall$diet == d]
+
+diet_overall |&gt;
+  mutate(diet = fct_reorder(diet, percent)) |&gt;
+  ggplot(aes(x = diet, y = percent)) +
+  geom_col(fill = red, alpha = 0.9) +
+  geom_text(aes(label = str_c(percent, &quot;%&quot;)), hjust = -0.15, color = ink, size = 3.5) + coord_flip(ylim = c(0, 100)) +
+  labs(
+    title = &quot;Dietary Options Frequency&quot;,
+    x = NULL, y = &quot;Percent of Restaurants&quot;)</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-12-1.png" alt="" width="100%" />
+Of the 358 Michelin recognized restaurants, 68.4% (245) list at least
+one dietary tag. Vegetarian options are the most common tag at 62.3%
+(223 restaurants). This is followed by vegan options at 41.9% (150
+restaurants) and gluten-free options at 38.3% (137 restaurants). Halal,
+kosher, and a vegetarian menu are the least frequent options at 10.3%
+(37 restaurants), 8.4% (30 restaurants), 7.3% (26 restaurants),
+respectively.</p>
+<pre class="r"><code>diet_borough =
+  michelin |&gt;
+  filter(!is.na(borough)) |&gt;
+  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt; 
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels), borough = fct_relevel(borough, &quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;, &quot;Bronx&quot;, &quot;Staten Island&quot;)) |&gt;
+  group_by(borough, diet) |&gt;
+  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
+
+db = function(x, y) diet_borough$percent[diet_borough$borough == x &amp; diet_borough$diet == y]
+
+diet_borough |&gt;
+  ggplot(aes(x = borough, y = percent, fill = diet)) +
+  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
+  scale_fill_manual(values = c(&quot;Vegetarian options&quot; = blush, &quot;Vegan options&quot; = blush_deep, &quot;Gluten-free options&quot; = red, &quot;Halal options&quot; = wine, &quot;Kosher options&quot; = ink, &quot;Vegetarian menu&quot; = muted)) +
+  labs(
+    title = &quot;Dietary Options by Borough&quot;,
+    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL
+  )</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-13-1.png" alt="" width="100%" /></p>
+<p>Looking at the dietary options by borough, vegetarian options are
+most common and frequent. Brooklyn has a large percentage of vegetarian
+options at 81.3%. Looking at the percentage of vegetarian options in
+other boroughs, Manhattan has 58.3%, Queens has 47.6%, Bronx has 60%,
+and Staten Island has 33.3%. Vegan options are the next most frequent
+for each borough, and Manhattan has similar percentage of vegan and
+gluten-free options at 37.8% and 37.8%, respectively. Staten Island has
+the lowest variety of dietary options as data only includes vegetarian
+options. Halal and kosher have low frequency across all boroughs.</p>
+<pre class="r"><code>diet_award =
+  michelin |&gt;
+  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
+  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
+  group_by(award, diet) |&gt;
+  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
+
+dg = function(a,b) diet_award$percent[diet_award$award == a &amp; diet_award$diet == b]
+
+diet_award_colors = c(&quot;Selected Restaurants&quot; = blush, &quot;Bib Gourmand&quot; = blush_deep, &quot;1 Star&quot; = red, &quot;2 Stars&quot; = wine, &quot;3 Stars&quot; = ink)
+
+diet_award |&gt;
+  ggplot(aes(x = diet, y = percent, fill = award)) +
+  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
+  scale_fill_manual(values = diet_award_colors) +
+  labs(
+    title = &quot;Dietary Options by Restaurant Status&quot;,
+    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL)</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-14-1.png" alt="" width="100%" />
+Looking at the dietary options by restaurant status, most restaurants
+include vegetarian, vegan, and gluten-free options. Other selected
+restaurants have a vegetarian option percentage of 62% and similar
+percentage of vegan and gluten-free options. This same trend applies for
+each type of restaurant. In addition, Halal and Kosher options are quite
+uncommon across all types of restaurants. However, a limitation of this
+data is that while three-star restaurants appear to have a high
+percentage of vegetarian, vegan, and gluten-free options at 80%, this is
+calculated from a small number of total restaurants (4 of 5).</p>
 </div>
 <div id="how-our-approach-changed" class="section level3">
 <h3>How our approach changed</h3>
@@ -1740,7 +1839,7 @@ highest)</caption>
     subtitle = &quot;Mean Google rating with 95% confidence interval&quot;,
     x = &quot;Price category (1 = lowest, 4 = highest)&quot;,
     y = &quot;Average rating&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-13-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-16-1.png" alt="" width="100%" /></p>
 <p>Among the 300 restaurants with both a rating and a price category,
 mean ratings rose from 4.06 in the lowest category (n = 101) to 4.33 in
 the second (n = 174). Because these confidence intervals did not
@@ -1827,7 +1926,7 @@ cocktail_test |&gt;
     title = &quot;Difference in Average Happy Hour Cocktail Price&quot;,
     x = &quot;Price difference (USD)&quot;, y = NULL,
     caption = &quot;Point is the difference in means; line is the 95% confidence interval&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" /></p>
+<p><img src="report_files/figure-html/unnamed-chunk-18-1.png" alt="" width="100%" /></p>
 <pre class="r"><code>mean_outdoor = cocktail_test |&gt; pull(estimate1) |&gt; round(2)
 mean_indoor  = cocktail_test |&gt; pull(estimate2) |&gt; round(2)
 mean_diff    = cocktail_test |&gt; pull(estimate) |&gt; round(2)
