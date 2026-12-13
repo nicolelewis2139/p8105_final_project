@@ -185,8 +185,6 @@ As we explored the data, several of our original questions changed. Some were na
 
 ### Michelin recognition
 
-<<<<<<< HEAD
-=======
 Our exploratory analysis of Michelin-recognized restaurants focused on their geographic distribution, cuisine, affordability, subway accessibility, and amenities.
 
 #### Initial data checks 
@@ -444,7 +442,6 @@ However, some station names appear twice because NYC has several stations with t
 
 
 
->>>>>>> deca777c50fc44a7af7ccf4a036ecf75362fc6fd
 ### Happy hour
 
 
