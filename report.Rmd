@@ -183,7 +183,11 @@ As we explored the data, several of our original questions changed. Some were na
 
 ### Cuisine and dining across NYC
 ### Michelin recognition
+
 ### Happy hour
+
+
+
 ### Dietary restrictions
 ### Interactive guide
 ### How our approach changed
@@ -203,19 +207,123 @@ For the Michelin and dietary analyses, we did not fit regression models. Our que
 
 ## Discussion
 
-### Findings 
+### Findings
 
 #### Geographic distribution of NYC dining
 
+Across every data source we used, New York's dining landscape is concentrated in 
+Manhattan and Brooklyn. Among the city's 27,350 inspected food establishments, 
+Manhattan has the most, followed by Brooklyn and Queens, with the Bronx and Staten 
+Island well behind. The pattern is far sharper in the Michelin data: of 358 
+recognized restaurants, 254 are in Manhattan and 75 in Brooklyn, leaving 21 in 
+Queens, 5 in the Bronx, and 3 in Staten Island. Happy hour coverage follows the same 
+shape, with only four bars in the Bronx and two in Staten Island, too few to analyze.
+
+Cuisine is distributed more evenly than recognition is. American restaurants are the 
+most common category citywide, followed by Chinese and coffee and tea establishments, 
+and American appears among the top categories in every borough. What differs across 
+boroughs is not which cuisines exist but how much critical attention and how much 
+price data they attract.
+
 #### Affordability, ratings, and Michelin recognition
+
+Michelin recognition skews expensive but is not limited to the top end. Only 15 of 
+358 restaurants are listed at the lowest price level, while 130 sit at the highest, 
+yet 76 carry a Bib Gourmand, Michelin's designation for good value. Stars themselves 
+are rare: 50 restaurants hold one star, 14 hold two, and 5 hold three.
+
+Ratings and price are related, but the relationship is limited. Among the restaurants 
+with both a Google rating and a price category (n = 300), average ratings rise from 
+4.06 at the cheapest level to 4.33 at the second, a gap supported by confidence 
+intervals that do not overlap. Above that, the third and fourth categories average 
+4.47 and 4.46, but rest on only 18 and 7 restaurants respectively, with intervals too 
+wide to support any further increase. Ratings cluster tightly overall, mostly between 
+4.0 and 4.5.
+
+Happy hour prices tell a similar story about assumptions. Manhattan and Brooklyn are 
+indistinguishable at the median, at six dollars for a beer, nine for wine, and ten 
+for a cocktail, so the common belief that Brooklyn is the cheaper borough does not 
+hold for happy hour. Ten dollars is the citywide cocktail anchor, and neighborhood 
+medians range only from about nine to twelve. The larger source of variation is 
+within neighborhoods rather than between them: a single neighborhood routinely spans 
+six to fourteen dollars. Outdoor seating carried no clear premium, with cocktails 
+averaging $10.53 at bars holding a sidewalk or roadway permit and $10.01 at bars 
+without one, a difference whose confidence interval includes zero.
 
 #### Accessibility and individual dining needs
 
-### Expected and Unexpected Findings
-### Implications 
+Michelin restaurants are close to the subway. The median restaurant is a three-minute 
+walk from the nearest entrance, 272 of 358 are within five minutes, and 341 are 
+within ten. Access is not a meaningful constraint on where to eat in this set, with 
+the exception of Staten Island, where the absence of the Staten Island Railway from 
+our data leaves the three restaurants there with implausible walking times.
 
+Dietary accommodation is common but uneven. Among the 358 Michelin restaurants, 223 
+are tagged for vegetarian options and 150 for vegan options, while 137 are tagged 
+gluten-free. Halal and kosher tags are far rarer, at 37 and 30 restaurants, and only 
+26 restaurants offer a dedicated vegetarian menu. These counts reflect what Michelin 
+chooses to tag rather than what kitchens can actually accommodate, so an untagged 
+restaurant may still serve a diner's needs.
+
+### Expected and Unexpected Findings
+
+Some results matched what we expected. The concentration of restaurants and Michelin 
+recognition in Manhattan, the dominance of American cuisine, and the proximity of 
+recognized restaurants to the subway were all unsurprising for a city built around 
+its transit system.
+
+Others were not. We expected Brooklyn to undercut Manhattan on happy hour prices and 
+found no difference at the median. We expected outdoor seating to carry a premium and 
+found none we could detect. Most unexpectedly, the dominant source of price variation 
+turned out to be within neighborhoods rather than between them, which reframes the 
+practical advice: the neighborhood matters far less than the specific bar.
+
+We were also surprised by what the data could not tell us. Happy hour times and 
+specific deals, which motivated the project, are recorded in no public dataset, and 
+dietary information exists citywide nowhere outside the Michelin Guide. Both 
+questions had to be narrowed rather than answered.
+
+### Implications
+
+For a diner, the practical message is that broad categories carry less information 
+than they appear to. Price is only weakly related to rating, borough is not a good 
+guide to happy hour cost, and Michelin recognition is concentrated in a small number 
+of areas. Searching at the level of the individual restaurant or bar, which is what 
+our Interactive Guide and searchable tables support, is more informative than 
+reasoning by neighborhood or price tier.
+
+The project also shows how much of the information people use when choosing where to 
+eat sits outside public data. Ratings, deals, hours, and dietary accommodations are 
+held by commercial platforms, and the open datasets that exist cover inspections, 
+permits, and transit rather than the dining experience itself. Extending this work 
+would mean collecting that information directly, through the Google Places API for 
+ratings, through the individual bar pages that list happy hour times, and through 
+restaurant menus for dietary options beyond the Michelin set.
 
 ## References
 
-Hines, N. (2021, September 17). It would take 22.7 years to eat at every New York City restaurant. VinePair. https://vinepair.com/booze-news/new-york-restaurants-eat-at-every-on/ 
+beridzeg45. (n.d.). *NYC restaurants* [Data set]. Kaggle. Retrieved December 2026, 
+from https://www.kaggle.com/datasets/beridzeg45/nyc-restaurants
 
+Hines, N. (2021, September 17). It would take 22.7 years to eat at every New York 
+City restaurant. VinePair. https://vinepair.com/booze-news/new-york-restaurants-eat-at-every-on/
+
+MICHELIN Guide. (2026). *Restaurants: New York City*. Retrieved December 10, 2026, 
+from https://guide.michelin.com/us/en/restaurants
+
+New York City Department of Health and Mental Hygiene. (2026). *DOHMH New York City 
+restaurant inspection results* [Data set]. NYC Open Data. 
+https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data
+
+New York City Department of Transportation. (2026). *Dining Out NYC locations* [Data 
+set]. NYC Open Data. 
+https://data.cityofnewyork.us/Transportation/Dining-Out-NYC-Locations/fpeh-f7ci/about_data
+
+ngshiheng. (n.d.). *michelin-my-maps* [Data set]. GitHub. Retrieved December 2026, 
+from https://github.com/ngshiheng/michelin-my-maps
+
+United States Census Bureau. (2020). *ZIP code tabulation areas* [Data set]. Accessed 
+via the tigris R package. https://cran.r-project.org/package=tigris
+
+YayNYC. (2026). *NYC happy hour index* [Data set]. Licensed under CC BY 4.0. 
+https://yaynyc.com/nyc-happy-hour-index
