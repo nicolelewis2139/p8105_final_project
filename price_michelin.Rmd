@@ -1,0 +1,96 @@
+---
+title: "price x michelin distinction"
+author: "Nicole Lewis"
+date: "2026-12-13"
+output: html_document
+---
+
+### Price and Michelin Distinction
+
+```{r}
+distinction_cols = c("Starred" = wine, "Bib Gourmand" = blush_deep, "Selected" = blush)
+
+
+price1 =
+  michelin |>
+  count(price, group) |>
+  ggplot(aes(x = price, y = n, fill = group)) +
+  geom_col(color = "white", alpha = 0.9) +
+  scale_fill_manual(values = distinction_cols) +
+  labs(
+    title = "Restaurants by Price Tier",
+    x = "Price Tier", y = "Restaurant Count", fill = "Distinction")
+
+price2 =
+  michelin |>
+  filter(borough %in% c("Manhattan", "Brooklyn", "Queens", "Staten Island", "Bronx")) |>
+  count(borough, price) |>
+  group_by(borough) |>
+  mutate(percent = 100 * n / sum(n)) |>
+  ungroup() |>
+  ggplot(aes(x = borough, y = percent, fill = price)) +
+  geom_col(color = "white", alpha = 0.9) +
+  scale_fill_manual(values = c("$" = blush, "$$" = blush_deep, "$$$" = red, "$$$$" = wine)) +
+  labs(
+    title = "Price Tier by Borough",
+    x = NULL, y = "Percent of Restaurants", fill = "Price Tier")
+
+price1 + price2
+```
+
+```{r}
+tier_labels = c("$" = "Tier 1", "$$" = "Tier 2", "$$$" = "Tier 3", "$$$$" = "Tier 4")
+
+by_price =
+  michelin |>
+  group_by(Category = price) |>
+  summarise(N = n(), `Percent (%)` = round(mean(is_starred) * 100, 1), .groups = "drop") |>
+  mutate(Category = unname(tier_labels[as.character(Category)]), Measure = "Starred")
+
+by_award =
+  michelin |>
+  group_by(Category = award) |>
+  summarise(N = n(), `Percent (%)` = round(mean(price == "$$$$") * 100, 1), .groups = "drop") |>
+  mutate(Category = as.character(Category), Measure = "Tier 4 Price")
+
+price_award_table =
+  bind_rows(by_price, by_award) |>
+  select(Measure, Category, N, `Percent (%)`)
+
+pa = function(measure, category) price_award_table$`Percent (%)`[price_award_table$Measure == measure & price_award_table$Category == category]
+
+price_award_table |> 
+  mutate(Measure = esc(Measure), Category = esc(Category)) |> 
+  knitr::kable(caption = "Frequency (N) and Percent (%) of Starred and Top Tier Price Restaurants by Category")
+```
+
+
+These figures show an association between price and distinction. A lower tier correlates to cheaper prices, while higher tiers are more expensive prices. The share of starred restaurants is `r pa("Starred", "Tier 2")`% in Tier 2, `r pa("Starred", "Tier 3")`% in Tier 3, and `r pa("Starred", "Tier 4")`% in Tier 4, the highest price tier. In addition, `r pa("Tier 4 Price", "1 Star")`% of one-star restaurants are in the top price tier, as are all two- and three-star restaurants. Looking at Bib Gourmand restaurants, none are in the tier 4 price range, and `r pct(michelin$price[michelin$award == "Bib Gourmand"] %in% c("$", "$$"))`% are in the lower tiers (tier 1 and tier 2).
+
+This is also seen by borough. About `r pct(michelin$price[michelin$borough == "Manhattan"] == "$$$$", 0)`% of Manhattan restaurants are in the top price tier, compared with `r pct(michelin$price[michelin$borough == "Brooklyn"] == "$$$$", 0)`% in Brooklyn and `r pct(michelin$price[michelin$borough == "Queens"] == "$$$$", 0)`% in Queens. Because price rises with distinction, Manhattan's higher prices likely reflect its larger share of starred restaurants. One limitation, however, of this analysis is that the two- and three-star groups are small (`r sum(michelin$award == "2 Stars")` and `r sum(michelin$award == "3 Stars")` restaurants).
+
+
+
+### Walk Time to the Subway
+
+```{r, fig.height = 4.5}
+
+n_far = sum(michelin$walk_min > 30)
+
+walk_plot =
+  michelin |>
+  mutate(star_label = if_else(is_starred, "Starred", "Not starred")) |>
+  ggplot(aes(x = walk_min, fill = star_label)) +
+  geom_histogram(binwidth = 1, center = 0, alpha = 0.7, color = "white", position = "identity") +
+  scale_fill_manual(values = c("Starred" = wine, "Not starred" = blush_deep)) +
+  coord_cartesian(xlim = c(0, 30)) +
+  labs(
+    title = "Walk Time to the Nearest Subway Entrance",
+    x = "Estimated walk (minutes)",
+    y = "Number of Restaurants",
+    fill = NULL)
+walk_plot
+```
+
+This shows a sharply right-skewed distribution. Half of the restaurants are within `r median(michelin$walk_min)` minutes of a subway entrance. The long tail comes from a handful of outer-borough restaurants: `r sum(michelin$walk_min > 15)` are more than 15 minutes from any station, and the five longest walks are all on Staten Island or in Queens. Starred restaurants are not harder to reach than those not starred: the average walk is around `r median(michelin$walk_min[michelin$is_starred])` minutes for starred restaurants and `r median(michelin$walk_min[!michelin$is_starred])` minutes for the others, and `r pct(michelin$walk_min[michelin$is_starred] <= 10)`% versus `r pct(michelin$walk_min[!michelin$is_starred] <= 10)`% are within 10 minutes. Walk times are based on straight-line distance, so the real walk to these restaurants may be different.
+
