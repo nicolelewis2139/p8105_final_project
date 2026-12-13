@@ -199,7 +199,6 @@ Our exploratory analysis aimed to identify patterns in New York City's dining la
 
 As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
 
-
 ### Cuisine and dining across NYC
 
 ### Michelin recognition
@@ -706,7 +705,6 @@ This analysis has several limitations. Bars were matched by name, so bars licens
 ### Why we did not fit further models
 
 For the Michelin and dietary analyses, we did not fit regression models. Our questions were descriptive (where restaurants are, what they serve, and what they cost), and several groups were too small for reliable modeling, such as five three-star restaurants and eight restaurants in the Bronx and Staten Island combined. Michelin price levels are also ordinal categories rather than actual prices, so we summarized them with average scores and distributions instead of treating them as continuous outcomes.
-
 
 ## Discussion
 
