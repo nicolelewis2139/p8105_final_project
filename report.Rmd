@@ -13,7 +13,7 @@ library(patchwork)
 
 source("code/site_setup.R")
 
-pct = function(x, digits = 1) round(100 * mean(x), digits)
+pct = function(x, digits = 1) round(100* mean(x), digits)
 ```
 
 ```{r google_restaurants, include = FALSE}
@@ -33,6 +33,21 @@ google_restaurants =
   janitor::clean_names() |>
   mutate(zip = str_extract(address, "\\d{5}(?=(-\\d{4})?\\D*$)")) |>
   inner_join(zip_boro, by = "zip")
+```
+
+```{r dietary_setup, include = FALSE}
+red        = "#B3122B"
+wine       = "#6E0B1A"
+ink        = "#3A0510"
+blush      = "#D98299"
+blush_deep = "#C04760"
+muted      = "#6F5A5F"
+
+michelin = 
+  read_rds("data/clean/michelin_nyc.rds") |> 
+  mutate(
+    any_diet = (gluten_free_options + halal_options + kosher_options + 
+                vegan_options + vegetarian_options + vegetarian_menu) > 0)
 ```
 
 **Group members:** Nicole Lewis (nel2139), Rezwana Habib (rfh2133), Emanuel Clemente (ejc2222), Helene Apollon (hca2124), Meher Walia (mw3952)
@@ -184,100 +199,8 @@ Our exploratory analysis aimed to identify patterns in New York City's dining la
 
 As we explored the data, several of our original questions changed. Some were narrowed because the data we hoped for did not exist, and others emerged only after seeing the results. We describe these changes at the end of this section.
 
+
 ### Cuisine and dining across NYC
-
-The restaurant inspection data cover 27,350 food establishments with a known borough, 
-and we used them to describe the city's dining landscape at a scale no other source 
-in this project reaches. Because the city inspects every food service establishment, 
-these counts include cafés, bakeries, and juice bars alongside restaurants.
-
-We began with simple frequency counts, since the two variables of interest, borough 
-and cuisine, are both categorical. Establishments are concentrated in Manhattan 
-(10,750), followed by Brooklyn (7,005) and Queens (6,198), with the Bronx (2,406) and 
-Staten Island (991) well behind. The cuisine field contains 90 categories, and the 
-distribution across them is highly skewed: American is the most common with 4,736 
-establishments, followed by Chinese (2,242), coffee and tea (2,199), pizza (1,607), 
-and Latin American (1,124). We plotted only the fifteen most common categories, since 
-a bar chart of all 90 is unreadable and the long tail carries little information.
-
-```{r cuisine_top15_plot}
-nyc_restaurants |> 
-  filter(boro != "0") |> 
-  count(cuisine_description, sort = TRUE) |> 
-  slice_head(n = 15) |> 
-  ggplot(aes(x = reorder(cuisine_description, n), y = n)) + 
-  geom_col(fill = "#B3122B") + 
-  coord_flip() + 
-  labs(
-    title = "Most common restaurant cuisines in NYC",
-    x = NULL,
-    y = "Number of establishments")
-```
-
-Comparing cuisines across boroughs required a different approach. Raw counts would 
-simply restate that Manhattan is larger than Staten Island, so we converted counts to 
-each cuisine's share of its borough's establishments and displayed the result as a 
-heatmap rather than five separate bar charts. This makes the comparison across 
-boroughs direct and keeps differences in borough size from dominating the picture. 
-The result is that cuisine composition varies less across boroughs than we expected: 
-American cuisine appears among the most common categories in every borough.
-
-```{r cuisine_borough_heatmap}
-cuisine_share = 
-  nyc_restaurants |> 
-  filter(boro != "0") |> 
-  count(boro, cuisine_description) |> 
-  group_by(boro) |> 
-  mutate(share = n / sum(n)) |> 
-  ungroup()
-
-top_cuisines = 
-  cuisine_share |> 
-  group_by(boro) |> 
-  slice_max(share, n = 5, with_ties = FALSE) |> 
-  pull(cuisine_description) |> 
-  unique()
-
-cuisine_share |> 
-  filter(cuisine_description %in% top_cuisines) |> 
-  complete(boro, cuisine_description, fill = list(n = 0, share = 0)) |> 
-  ggplot(aes(x = boro, y = fct_reorder(cuisine_description, share), fill = share)) + 
-  geom_tile(color = "white") + 
-  geom_text(
-    aes(label = scales::percent(share, accuracy = 0.1), color = share > 0.15),
-    size = 3) + 
-  scale_fill_gradient(low = "#FBEFF2", high = "#6E0B1A", labels = scales::percent) + 
-  scale_color_manual(values = c(`TRUE` = "white", `FALSE` = "#2B1519"), guide = "none") + 
-  labs(
-    title = "Most common cuisines across NYC boroughs",
-    subtitle = "Share of each borough's food establishments",
-    x = NULL,
-    y = NULL,
-    fill = "Share")
-```
-
-For ratings and price we turned to the Google Maps data, which covers 345 restaurants 
-matched to New York City ZIP codes. We used a histogram for ratings because the 
-question was about the shape of the distribution rather than a comparison between 
-groups. Ratings cluster tightly between roughly 4.0 and 4.6, with few low-rated 
-restaurants, which is characteristic of platform ratings generally and limits how much 
-they can distinguish between establishments.
-
-```{r rating_histogram}
-google_restaurants |> 
-  filter(!is.na(rating)) |> 
-  ggplot(aes(x = rating)) + 
-  geom_histogram(binwidth = 0.2, fill = "#B3122B") + 
-  labs(
-    title = "Distribution of NYC restaurant ratings",
-    x = "Rating",
-    y = "Number of restaurants")
-```
-
-Price categories are heavily weighted toward the inexpensive end: 102 restaurants are 
-coded as the cheapest level and 174 as the second, against only 18 and 7 at the two 
-most expensive levels. Those small cell sizes shaped how we analyzed the relationship 
-between price and rating, which we describe under Additional Analysis.
 
 ### Michelin recognition
 
@@ -402,7 +325,7 @@ michelin_df |>
 
 Of the `r n_restaurants` Michelin-recognized restaurants, `r n_starred` held at least one Michelin Star, `r n_bib` were Bib Gourmands, and `r n_selected` were Selected Restaurants. Mapping the restaurants showed a heavy concentration in Manhattan, which had `r pct_manhattan`% of all Michelin-recognized restaurants and `r manhattan_starred` of the `r n_starred` starred restaurants, including every three-star restaurant in the city.
 
-Because Manhattan was so large, raw counts made the other boroughs hard to compare, so we also looked at the share of each distinction within each borough. When looking at the composition within each borough, Bib Gourmands made up a larger share of restaurants in Queens (`r bib_queens`%) and Brooklyn (`r bib_brooklyn`%) than in Manhattan (`r bib_manhattan`%), suggesting that Queens and Brooklyn may offer more affordable Michelin dining. In addition, as prices rise with higher distinction, Manhattan's larger share of starred restaurants suggest higher prices and less affordable options compared to other boroughs.
+Because Manhattan was so large, raw counts made the other boroughs hard to compare, so we also looked at the share of each distinction within each borough. When looking at the composition within each borough, Bib Gourmands made up a larger share of restaurants in Queens (`r bib_queens`%) and Brooklyn (`r bib_brooklyn`%) than in Manhattan (`r bib_manhattan`%), suggesting that Queens and Brooklyn may offer more affordable Michelin dining.
 
 #### Cuisine 
 
@@ -491,8 +414,7 @@ Prices were concentrated at the high end, with `r n_price_4` restaurants priced 
 
 While this visualization provided an overview of the distribution of price levels across distinctions, the number of restaurants varied widely between distinctions, so we wanted to compare relative affordability more directly. We therefore converted the four ordered price categories into numerical scores (`$` = 1, `$$` = 2, `$$$` = 3, `$$$$` = 4) and calculated the average price score for each Michelin distinction. Calculating the average within each distinction allowed us to compare relative price levels across groups of substantially different sizes, ranging from `r n_selected` Selected Restaurants to just `r n_three_star` three-star restaurants. 
 
-Because the average scores were numeric, we first plotted them as a line chart. However, a line implied a continuous trend between distinctions, even though both distinction and price level are categories rather than continuous measures. We therefore switched to a bar chart on the [Michelin page](michelin.html) and labeled the y-axis with the original price symbols (`$` to `$$$$`) rather than the numeric scores so that readers could interpret the averages in familiar terms. The accompanying text provided on the page explains the scoring method and reports each numeric average, so readers can see both the exact value and what it means as a price level. Since the scores represent ordinal price categories rather than actual meal costs, they were interpreted as indicators of relative expense. As averages can also hide variation within a distinction, the page highlights the `r n_one_star_3` one-star restaurants priced at `$$$` as more affordable starred options. 
-
+Because the average scores were numeric, we first plotted them as a line chart. However, a line implied a continuous trend between distinctions, even though both distinction and price level are categories rather than continuous measures. We therefore switched to a bar chart on the [Michelin page](michelin.html) and labeled the y-axis with the original price symbols (`$` to `$$$$`) rather than the numeric scores so that readers could interpret the averages in familiar terms. The accompanying text provided on the page explains the scoring method and reports each numeric average, so readers can see both the exact value and what it means as a price level. Since the scores represent ordinal price categories rather than actual meal costs, they were interpreted as indicators of relative expense. As averages can also hide variation within a distinction, the page highlights the `r n_one_star_3` one-star restaurants priced at `$$$` as more affordable starred options.
 
 #### Subway accessibility
 
@@ -571,43 +493,78 @@ For pets, `r n_pets` restaurants allowed them and `r n_no_pets` did not, while `
 
 ### Happy hour
 
-Happy hour prices came from 440 bars, of which 434 are in Manhattan, Brooklyn, and 
-Queens. We summarized prices with medians rather than means, since a small number of 
-expensive bars pulls the average up and the median better reflects what a typical 
-happy hour costs. Coverage also differs by drink: 291 bars list a cocktail price but 
-only 113 list a well drink, so cocktails carry most of the comparisons below.
+Before making any visualizations, we examined the structure of the happy hour data. The file contained 440 bars, one row per location, with each bar's neighborhood, borough, the cheapest advertised happy hour price for beer, wine, cocktails, and well drinks, and the date the price was checked (September to November 2026). Many bars listed only one to three drink prices, and a few prices were extreme, such as wine at 30 USD and a well drink at 1 USD. Since these extreme values reflected actual menu prices rather than data entry errors, we kept them in the data but summarized prices using medians, which are less sensitive to extreme values than means.
 
-At the borough level, Manhattan and Brooklyn are indistinguishable at the median: six 
-dollars for a beer, nine for a glass of wine, and ten for a cocktail. The common 
-assumption that Brooklyn is the cheaper borough does not hold for happy hour. Queens 
-is lower on wine and well drinks, though on fewer bars. The Bronx and Staten Island 
-appear with four and two bars respectively, too few to compare, and were excluded 
-from everything after the borough summary.
+```{r hh_checks}
+hh_df = 
+  read_csv("data/nyc_happy_hour_index.csv", skip = 1, show_col_types = FALSE) |> 
+  janitor::clean_names()
 
-```{r hh_borough_table}
-hh_df |> 
-  group_by(borough) |> 
+hh_summary = 
+  hh_df |> 
+  pivot_longer(beer_usd:well_usd, names_to = "Drink", values_to = "price") |> 
+  group_by(Drink) |> 
   summarize(
-    Bars = n(),
-    Beer = median(beer_usd, na.rm = TRUE),
-    Wine = median(wine_usd, na.rm = TRUE),
-    Cocktail = median(cocktail_usd, na.rm = TRUE),
-    `Well drink` = median(well_usd, na.rm = TRUE)) |> 
-  rename(Borough = borough) |> 
-  knitr::kable(digits = 2)
+    `Bars listing a price` = sum(!is.na(price)),
+    Minimum = min(price, na.rm = TRUE),
+    Median = median(price, na.rm = TRUE),
+    Maximum = max(price, na.rm = TRUE)) |> 
+  mutate(Drink = str_to_sentence(str_remove(Drink, "_usd"))) |> 
+  arrange(desc(`Bars listing a price`))
+
+hh_summary |> 
+  knitr::kable(caption = "Happy hour price coverage and range by drink (USD)")
+
+get_hh = function(drink, col) {
+  hh_summary |> 
+    filter(Drink == drink) |> 
+    pull({{ col }})
+}
 ```
 
-To look below the borough level, we plotted cocktail prices by neighborhood as 
-boxplots, restricted to neighborhoods with at least five listed cocktail prices. We 
-chose boxplots rather than bar charts of averages because the spread within each 
-neighborhood turned out to be the more interesting feature. Ten dollars is the 
-citywide anchor: it is the median cocktail price in most neighborhoods, and the 
-medians range only from about nine to eleven dollars. Within a single neighborhood, 
-however, prices routinely span six to fourteen dollars, a wider range than separates 
-the cheapest neighborhood from the priciest. Where you drink within a neighborhood 
-matters more than which neighborhood you choose. Tribeca and Union Square sit at the 
-low end, Park Slope and the Lower East Side at the high end, and the Lower East Side 
-also holds the single steepest happy hour cocktail in the data at twenty dollars.
+Cocktail prices were the most commonly listed (`r get_hh("Cocktail", "Bars listing a price")` bars), while well drink prices were the least (`r get_hh("Well", "Bars listing a price")` bars), so we focused later comparisons on cocktails and beer. Median prices ranged from `r get_hh("Beer", "Median")` USD for beer to `r get_hh("Cocktail", "Median")` USD for a cocktail. For every drink, the maximum was far above the median (for example, wine had a median of `r get_hh("Wine", "Median")` USD but a maximum of `r get_hh("Wine", "Maximum")` USD), while the minimum was much closer to it, indicating that prices were right-skewed by a small number of expensive bars. This further motivated our decision to summarize prices with medians.
+
+With medians established as our summary measure, we next compared prices by borough to test the common assumption that Brooklyn is cheaper than Manhattan. The table below shows the number of bars, median price, and mean price for each drink in each borough.
+
+```{r}
+hh_df |> 
+  pivot_longer(c(beer_usd, wine_usd, cocktail_usd), names_to = "Drink", values_to = "price") |> 
+  filter(!is.na(price)) |> 
+  mutate(Drink = str_to_sentence(str_remove(Drink, "_usd"))) |> 
+  group_by(Drink, borough) |> 
+  summarize(
+    Bars = n(),
+    Median = median(price),
+    Mean = round(mean(price), 2),
+    .groups = "drop") |> 
+  rename(Borough = borough) |> 
+  knitr::kable(caption = "Median and mean happy hour prices by drink and borough (USD)")
+```
+
+As seen in the table, the Bronx and Staten Island had only one to three bars per drink, so their summaries reflected individual bars rather than the borough. We therefore limited further comparisons to Manhattan, Brooklyn, and Queens, which each had at least 19 bars per drink.
+
+Among these three boroughs, Manhattan and Brooklyn had identical medians for every drink: 6 USD for beer, 9 USD for wine, and 10 USD for a cocktail. Because the medians were the same, we also looked at the means, which is why they are included in the table even though the median is our main summary measure. Since the mean takes every price into account, it could reveal differences among the more expensive bars that the median would miss. Interestingly, the means showed the same pattern. Brooklyn was not cheaper than Manhattan, and its mean beer and wine prices (7.79 and 9.16 USD) were actually slightly higher than Manhattan's (7.03 and 8.93 USD), pulled upward by a few expensive Brooklyn bars. We therefore continued to use medians for the rest of our analysis.
+
+Queens had the lowest prices overall, including a median wine price of 7 USD, but with only 19 to 24 bars per drink, its estimates were less certain than those for Manhattan and Brooklyn, which had 185 to 204 and 43 to 63 bars, respectively.
+
+Because the borough medians were so similar, we next looked below the borough level and plotted cocktail prices by neighborhood as boxplots, restricted to neighborhoods with at least five listed cocktail prices. We chose boxplots rather than bar charts of medians because they show both the typical price and how widely prices spread within each neighborhood.
+
+```{r hh_neighborhood_plot, fig.asp = 1}
+hh_df |> 
+  filter(borough %in% c("Manhattan", "Brooklyn", "Queens")) |> 
+  group_by(neighborhood) |> 
+  filter(sum(!is.na(cocktail_usd)) >= 5) |> 
+  ungroup() |> 
+  mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |> 
+  ggplot(aes(x = cocktail_usd, y = neighborhood)) + 
+  geom_boxplot(fill = "#F5C6D2", color = "#6E0B1A", outlier.color = "#B3122B") + 
+  labs(
+    title = "Happy Hour Cocktail Prices by Neighborhood",
+    x = "Cocktail price (USD)", y = NULL,
+    caption = "Neighborhoods with at least five listed cocktail prices")
+```
+
+Ten dollars is the citywide anchor: it is the median cocktail price in most neighborhoods, and the medians range only from about nine to twelve dollars. Within a single neighborhood, however, prices routinely span six to fourteen dollars, a wider range than separates the cheapest neighborhood from the priciest. This suggests that where you drink within a neighborhood matters more than which neighborhood you choose. Tribeca and Union Square sit at the low end, Park Slope and the Lower East Side at the high end, and the Lower East Side also holds the single steepest happy hour cocktail in the data at twenty dollars.
 
 Finally, we used the Dining Out NYC permit match to classify bars by seating type. Of 
 the 434 bars in the three main boroughs, 105 (24 percent) hold a sidewalk or roadway 
@@ -615,101 +572,8 @@ license. This is an approximate count: a bar may have outdoor space that needs n
 license, such as a backyard or rooftop, and a bar licensed under a different business 
 name is missed by the match.
 
-```{r hh_neighborhood_plot, fig.asp = 1}
-hh_main |> 
-  group_by(neighborhood) |> 
-  filter(sum(!is.na(cocktail_usd)) >= 5) |> 
-  ungroup() |> 
-  mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |> 
-  ggplot(aes(x = neighborhood, y = cocktail_usd)) + 
-  geom_boxplot(fill = "#B3122B", alpha = 0.7, color = "#6E0B1A") + 
-  coord_flip() + 
-  labs(
-    title = "Happy hour cocktail prices by neighborhood",
-    x = NULL,
-    y = "Price (USD)",
-    caption = "Neighborhoods with at least five listed cocktail prices")
-```
-
 ### Dietary restrictions
 
-Dietary information was the least standard portion of our data as no dataset records it for every restaurant. Therefore, we utilized the tags listed on the Michelin guide website for the available dietary options, and recorded this data by hand. Using this data, we looked at the tags overall, and how the options differed by borough and by restaurant.
-
-```{r}
-diet_labels = c(
-  vegetarian_options = "Vegetarian options",
-  vegan_options = "Vegan options",
-  gluten_free_options = "Gluten-free options",
-  halal_options = "Halal options",
-  kosher_options = "Kosher options",
-  vegetarian_menu = "Vegetarian menu"
-)
-
-diet_overall =
-  michelin |>
-  pivot_longer(all_of(names(diet_labels)), names_to ="diet", values_to = "listed") |>
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |>
-  group_by(diet) |>
-  summarize(n=sum(listed), percent = round(100 * mean(listed), 1), .groups = "drop")
-
-dp = function(d) diet_overall$percent[diet_overall$diet == d]
-dn = function(d) diet_overall$n[diet_overall$diet == d]
-
-diet_overall |>
-  mutate(diet = fct_reorder(diet, percent)) |>
-  ggplot(aes(x = diet, y = percent)) +
-  geom_col(fill = red, alpha = 0.9) +
-  geom_text(aes(label = str_c(percent, "%")), hjust = -0.15, color = ink, size = 3.5) + coord_flip(ylim = c(0, 100)) +
-  labs(
-    title = "Dietary Options Frequency",
-    x = NULL, y = "Percent of Restaurants")
-```
-Of the `r nrow(michelin)` Michelin recognized restaurants, `r pct(michelin$any_diet, 1)`% (`r sum(michelin$any_diet)`) list at least one dietary tag. Vegetarian options are the most common tag at `r dp("Vegetarian options")`% (`r dn("Vegetarian options")` restaurants). This is followed by vegan options at `r dp("Vegan options")`% (`r dn("Vegan options")` restaurants) and gluten-free options at `r dp("Gluten-free options")`% (`r dn("Gluten-free options")` restaurants). Halal, kosher, and a vegetarian menu are the least frequent options at `r dp("Halal options")`% (`r dn("Halal options")` restaurants), `r dp("Kosher options")`% (`r dn("Kosher options")` restaurants), `r dp("Vegetarian menu")`% (`r dn("Vegetarian menu")` restaurants), respectively.
-
-```{r}
-diet_borough =
-  michelin |>
-  filter(!is.na(borough)) |>
-  pivot_longer(all_of(names(diet_labels)), names_to = "diet", values_to = "listed") |> 
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels), borough = fct_relevel(borough, "Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island")) |>
-  group_by(borough, diet) |>
-  summarise(percent = round(100 * mean(listed), 1), .groups = "drop")
-
-db = function(x, y) diet_borough$percent[diet_borough$borough == x & diet_borough$diet == y]
-
-diet_borough |>
-  ggplot(aes(x = borough, y = percent, fill = diet)) +
-  geom_col(position = "dodge", color = wine, linewidth = 0.2, alpha = 0.9) +
-  scale_fill_manual(values = c("Vegetarian options" = blush, "Vegan options" = blush_deep, "Gluten-free options" = red, "Halal options" = wine, "Kosher options" = ink, "Vegetarian menu" = muted)) +
-  labs(
-    title = "Dietary Options by Borough",
-    x = NULL, y = "Percent of Restaurants", fill = NULL
-  )
-```
-
-Looking at the dietary options by borough, vegetarian options are most common and frequent. Brooklyn has a large percentage of vegetarian options at `r db("Brooklyn", "Vegetarian options")`%. Looking at the percentage of vegetarian options in other boroughs, Manhattan has `r db("Manhattan", "Vegetarian options")`%, Queens has `r db("Queens", "Vegetarian options")`%, Bronx has `r db("Bronx", "Vegetarian options")`%, and Staten Island has `r db("Staten Island", "Vegetarian options")`%. Vegan options are the next most frequent for each borough, and Manhattan has similar percentage of vegan and gluten-free options at `r db("Manhattan", "Vegan options")`% and `r db("Manhattan", "Gluten-free options")`%, respectively. Staten Island has the lowest variety of dietary options as data only includes vegetarian options. Halal and kosher have low frequency across all boroughs.
-
-```{r, fig.width= 10}
-diet_award =
-  michelin |>
-  pivot_longer(all_of(names(diet_labels)), names_to = "diet", values_to = "listed") |>
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |>
-  group_by(award, diet) |>
-  summarise(percent = round(100 * mean(listed), 1), .groups = "drop")
-
-dg = function(a,b) diet_award$percent[diet_award$award == a & diet_award$diet == b]
-
-diet_award_colors = c("Selected Restaurants" = blush, "Bib Gourmand" = blush_deep, "1 Star" = red, "2 Stars" = wine, "3 Stars" = ink)
-
-diet_award |>
-  ggplot(aes(x = diet, y = percent, fill = award)) +
-  geom_col(position = "dodge", color = wine, linewidth = 0.2, alpha = 0.9) +
-  scale_fill_manual(values = diet_award_colors) +
-  labs(
-    title = "Dietary Options by Restaurant Status",
-    x = NULL, y = "Percent of Restaurants", fill = NULL)
-```
-Looking at the dietary options by restaurant status, most restaurants include vegetarian, vegan, and gluten-free options. Other selected restaurants have a vegetarian option percentage of `r dg("Selected Restaurants", "Vegetarian options")`% and similar percentage of vegan and gluten-free options. This same trend applies for each type of restaurant. In addition, Halal and Kosher options are quite uncommon across all types of restaurants. However, a limitation of this data is that while three-star restaurants appear to have a high percentage of vegetarian, vegan, and gluten-free options at 80%, this is calculated from a small number of total restaurants (4 of 5).
 
 ### How our approach changed
 
