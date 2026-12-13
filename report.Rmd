@@ -639,6 +639,30 @@ Among these three boroughs, Manhattan and Brooklyn had identical medians for eve
 
 Queens had the lowest prices overall, including a median wine price of 7 USD, but with only 19 to 24 bars per drink, its estimates were less certain than those for Manhattan and Brooklyn, which had 185 to 204 and 43 to 63 bars, respectively.
 
+Because the borough medians were so similar, we next looked below the borough level and plotted cocktail prices by neighborhood as boxplots, restricted to neighborhoods with at least five listed cocktail prices. We chose boxplots rather than bar charts of medians because they show both the typical price and how widely prices spread within each neighborhood.
+
+```{r hh_neighborhood_plot, fig.asp = 1}
+hh_df |> 
+  filter(borough %in% c("Manhattan", "Brooklyn", "Queens")) |> 
+  group_by(neighborhood) |> 
+  filter(sum(!is.na(cocktail_usd)) >= 5) |> 
+  ungroup() |> 
+  mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |> 
+  ggplot(aes(x = cocktail_usd, y = neighborhood)) + 
+  geom_boxplot(fill = "#F5C6D2", color = "#6E0B1A", outlier.color = "#B3122B") + 
+  labs(
+    title = "Happy Hour Cocktail Prices by Neighborhood",
+    x = "Cocktail price (USD)", y = NULL,
+    caption = "Neighborhoods with at least five listed cocktail prices")
+```
+
+Ten dollars is the citywide anchor: it is the median cocktail price in most neighborhoods, and the medians range only from about nine to twelve dollars. Within a single neighborhood, however, prices routinely span six to fourteen dollars, a wider range than separates the cheapest neighborhood from the priciest. This suggests that where you drink within a neighborhood matters more than which neighborhood you choose. Tribeca and Union Square sit at the low end, Park Slope and the Lower East Side at the high end, and the Lower East Side also holds the single steepest happy hour cocktail in the data at twenty dollars.
+
+Finally, we used the Dining Out NYC permit match to classify bars by seating type. Of 
+the 434 bars in the three main boroughs, 105 (24 percent) hold a sidewalk or roadway 
+license. This is an approximate count: a bar may have outdoor space that needs no 
+license, such as a backyard or rooftop, and a bar licensed under a different business 
+name is missed by the match.
 
 ### Dietary restrictions
 
@@ -774,7 +798,6 @@ This analysis has several limitations. Bars were matched by name, so bars licens
 ### Why we did not fit further models
 
 For the Michelin and dietary analyses, we did not fit regression models. Our questions were descriptive (where restaurants are, what they serve, and what they cost), and several groups were too small for reliable modeling, such as five three-star restaurants and eight restaurants in the Bronx and Staten Island combined. Michelin price levels are also ordinal categories rather than actual prices, so we summarized them with average scores and distributions instead of treating them as continuous outcomes.
-
 
 ## Discussion
 
