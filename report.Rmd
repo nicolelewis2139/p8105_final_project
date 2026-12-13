@@ -774,7 +774,7 @@ Our analysis identified several patterns in NYC's dining landscape, providing in
 
 #### Geographic Distribution of NYC Dining
 
-Our analysis revealed considerable geographic variation in NYC's dining landscape, both in the number of restaurants and the types of dining experiences available across boroughs. Across all data sources used, dining establishments were concentrated in Manhattan and Brooklyn. Among the city's 27,350 inspected food establishments, Manhattan had the largest number, followed by Brooklyn and Queens, with considerably fewer in the Bronx and Staten Island. 
+Our analysis revealed considerable geographic variation in NYC's dining landscape, both in the number of restaurants and the types of dining experiences available across boroughs. Across all data sources used, dining establishments were concentrated in Manhattan and Brooklyn. Among the 27,350 inspected food establishments with a known borough, Manhattan had the largest number, followed by Brooklyn and Queens.
 
 This geographic concentration was particularly pronounced among Michelin-recognized restaurants, with Manhattan accounting for 71% of all Michelin-recognized restaurants. Michelin stars were relatively rare, awarded to only 19% of recognized restaurants, with 90% of starred establishments located in Manhattan. However, Brooklyn and Queens had higher proportions of Bib Gourmand restaurants, suggesting that diners seeking Michelin-recognized restaurants offering good value may benefit from exploring beyond Manhattan.
 
