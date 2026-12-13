@@ -691,17 +691,18 @@ two sources. The first is the NYC Department of Health and Mental
 Hygiene (DOHMH) Restaurant Inspection Results from NYC Open Data. The
 raw data contain one row for each violation cited at each inspection, so
 a restaurant appears many times; we kept one row per establishment using
-its unique identifier (<code>camis</code>) [confirm against the cleaning
-script], giving 27,372 establishments. We kept the establishment name
-(<code>dba</code>), borough (<code>boro</code>), building number and
-street (combined into <code>address</code>), ZIP code, cuisine category
+its unique identifier (<code>camis</code>), giving 27,372
+establishments. We kept the establishment name (<code>dba</code>),
+borough (<code>boro</code>), building number and street (combined into
+<code>address</code>), ZIP code, cuisine category
 (<code>cuisine_description</code>, 90 categories), and coordinates.
 Because the city inspects every food service establishment, the data
 include cafés, bakeries, and juice bars as well as restaurants, so we
 refer to “food establishments” where relevant. We excluded 22 records
-with a borough code of “0” (unknown borough). Coordinates were missing
-for 235 establishments and recorded as 0 for 352, so these would be
-excluded from any mapping.</p>
+with a borough code of “0” (unknown borough), leaving 27,350
+establishments for analysis. Coordinates were missing for 235
+establishments and recorded as 0 for 352, so these would be excluded
+from any mapping.</p>
 <p>The second source, a Google Maps restaurant dataset from Kaggle,
 provided customer ratings, review counts, and price categories (coded 1
 to 4, which we relabeled <code>$</code> to <code>$$$$</code>). The file
@@ -757,11 +758,11 @@ the detour factor.</p>
 which records the cheapest advertised happy hour price for beer, wine,
 cocktails, and well drinks at bars across New York City, taken from each
 bar’s own menu, before tax and tip. We read the file skipping its title
-row and cleaned the variable names, giving [440] bars. Not every bar
-lists a price for every drink type, so coverage varies: cocktail prices
-are the most complete and well drink prices the least. Because the Bronx
-and Staten Island had only four and two bars, respectively, we excluded
-them from comparisons after the borough summary.</p>
+row and cleaned the variable names, giving 440 bars. Not every bar lists
+a price for every drink type, so coverage varies: cocktail prices are
+the most complete and well drink prices the least. Because the Bronx and
+Staten Island had only four and two bars, respectively, we excluded them
+from comparisons after the borough summary.</p>
 <p>Happy hour times and deals were part of our original plan, but no
 public dataset records them; YayNYC lists them only on individual bar
 pages, which we did not collect in the time available. Ratings were also
@@ -1067,10 +1068,7 @@ hard to compare, so we also looked at the share of each distinction
 within each borough. When looking at the composition within each
 borough, Bib Gourmands made up a larger share of restaurants in Queens
 (52%) and Brooklyn (29%) than in Manhattan (17%), suggesting that Queens
-and Brooklyn may offer more affordable Michelin dining. In addition, as
-prices rise with higher distinction, Manhattan’s larger share of starred
-restaurants suggest higher prices and less affordable options compared
-to other boroughs.</p>
+and Brooklyn may offer more affordable Michelin dining.</p>
 </div>
 <div id="cuisine" class="section level4">
 <h4>Cuisine</h4>
@@ -1275,34 +1273,6 @@ walking times to nearby restaurants, we kept them separate to ensure
 that estimated walking times and nearby restaurant counts accurately
 reflected each station’s location.</p>
 </div>
-</div>
-<div id="walk-time-to-the-subway" class="section level3">
-<h3>Walk Time to the Subway</h3>
-<pre class="r"><code>n_far = sum(michelin$walk_min &gt; 30)
-
-walk_plot =
-  michelin |&gt;
-  mutate(star_label = if_else(is_starred, &quot;Starred&quot;, &quot;Not starred&quot;)) |&gt;
-  ggplot(aes(x = walk_min, fill = star_label)) +
-  geom_histogram(binwidth = 1, center = 0, alpha = 0.7, color = &quot;white&quot;, position = &quot;identity&quot;) +
-  scale_fill_manual(values = c(&quot;Starred&quot; = wine, &quot;Not starred&quot; = blush_deep)) +
-  coord_cartesian(xlim = c(0, 30)) +
-  labs(
-    title = &quot;Walk Time to the Nearest Subway Entrance&quot;,
-    x = &quot;Estimated walk (minutes)&quot;,
-    y = &quot;Number of Restaurants&quot;,
-    fill = NULL)
-walk_plot</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-10-1.png" alt="" width="100%" /></p>
-<p>This shows a sharply right-skewed distribution. Half of the
-restaurants are within 3 minutes of a subway entrance. The long tail
-comes from a handful of outer-borough restaurants: 10 are more than 15
-minutes from any station, and the five longest walks are all on Staten
-Island or in Queens. Starred restaurants are not harder to reach than
-those not starred: the average walk is around 3 minutes for starred
-restaurants and 3 minutes for the others, and 95.7% versus 95.2% are
-within 10 minutes. Walk times are based on straight-line distance, so
-the real walk to these restaurants may be different.</p>
 <div id="amenities-and-pet-policies" class="section level4">
 <h4>Amenities and pet policies</h4>
 <p>Finally, we explored restaurant amenities. Since these were recorded
@@ -1445,108 +1415,22 @@ restaurants are than how many there are.</p>
 </div>
 <div id="dietary-restrictions" class="section level3">
 <h3>Dietary restrictions</h3>
-<p>Dietary information was the least standard portion of our data as no
-dataset records it for every restaurant. Therefore, we utilized the tags
-listed on the Michelin guide website for the available dietary options,
-and recorded this data by hand. Using this data, we looked at the tags
-overall, and how the options differed by borough and by restaurant.</p>
-<pre class="r"><code>diet_labels = c(
-  vegetarian_options = &quot;Vegetarian options&quot;,
-  vegan_options = &quot;Vegan options&quot;,
-  gluten_free_options = &quot;Gluten-free options&quot;,
-  halal_options = &quot;Halal options&quot;,
-  kosher_options = &quot;Kosher options&quot;,
-  vegetarian_menu = &quot;Vegetarian menu&quot;
-)
-
-diet_overall =
-  michelin |&gt;
-  pivot_longer(all_of(names(diet_labels)), names_to =&quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
-  group_by(diet) |&gt;
-  summarize(n=sum(listed), percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
-
-dp = function(d) diet_overall$percent[diet_overall$diet == d]
-dn = function(d) diet_overall$n[diet_overall$diet == d]
-
-diet_overall |&gt;
-  mutate(diet = fct_reorder(diet, percent)) |&gt;
-  ggplot(aes(x = diet, y = percent)) +
-  geom_col(fill = red, alpha = 0.9) +
-  geom_text(aes(label = str_c(percent, &quot;%&quot;)), hjust = -0.15, color = ink, size = 3.5) + coord_flip(ylim = c(0, 100)) +
-  labs(
-    title = &quot;Dietary Options Frequency&quot;,
-    x = NULL, y = &quot;Percent of Restaurants&quot;)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-13-1.png" alt="" width="100%" />
-Of the 358 Michelin recognized restaurants, 68.4% (245) list at least
-one dietary tag. Vegetarian options are the most common tag at 62.3%
-(223 restaurants). This is followed by vegan options at 41.9% (150
-restaurants) and gluten-free options at 38.3% (137 restaurants). Halal,
-kosher, and a vegetarian menu are the least frequent options at 10.3%
-(37 restaurants), 8.4% (30 restaurants), 7.3% (26 restaurants),
-respectively.</p>
-<pre class="r"><code>diet_borough =
-  michelin |&gt;
-  filter(!is.na(borough)) |&gt;
-  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt; 
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels), borough = fct_relevel(borough, &quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;, &quot;Bronx&quot;, &quot;Staten Island&quot;)) |&gt;
-  group_by(borough, diet) |&gt;
-  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
-
-db = function(x, y) diet_borough$percent[diet_borough$borough == x &amp; diet_borough$diet == y]
-
-diet_borough |&gt;
-  ggplot(aes(x = borough, y = percent, fill = diet)) +
-  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
-  scale_fill_manual(values = c(&quot;Vegetarian options&quot; = blush, &quot;Vegan options&quot; = blush_deep, &quot;Gluten-free options&quot; = red, &quot;Halal options&quot; = wine, &quot;Kosher options&quot; = ink, &quot;Vegetarian menu&quot; = muted)) +
-  labs(
-    title = &quot;Dietary Options by Borough&quot;,
-    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL
-  )</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-14-1.png" alt="" width="100%" /></p>
-<p>Looking at the dietary options by borough, vegetarian options are
-most common and frequent. Brooklyn has a large percentage of vegetarian
-options at 81.3%. Looking at the percentage of vegetarian options in
-other boroughs, Manhattan has 58.3%, Queens has 47.6%, Bronx has 60%,
-and Staten Island has 33.3%. Vegan options are the next most frequent
-for most boroughs, and Manhattan has similar percentage of vegan and
-gluten-free options at 37.8% and 37.8%, respectively. Staten Island has
-the lowest variety of dietary options as data only includes vegetarian
-options. Halal and kosher have low frequency across all boroughs.</p>
-<pre class="r"><code>diet_award =
-  michelin |&gt;
-  pivot_longer(all_of(names(diet_labels)), names_to = &quot;diet&quot;, values_to = &quot;listed&quot;) |&gt;
-  mutate(diet = factor(diet_labels[diet], levels = diet_labels)) |&gt;
-  group_by(award, diet) |&gt;
-  summarise(percent = round(100 * mean(listed), 1), .groups = &quot;drop&quot;)
-
-dg = function(a,b) diet_award$percent[diet_award$award == a &amp; diet_award$diet == b]
-
-diet_award_colors = c(&quot;Selected Restaurants&quot; = blush, &quot;Bib Gourmand&quot; = blush_deep, &quot;1 Star&quot; = red, &quot;2 Stars&quot; = wine, &quot;3 Stars&quot; = ink)
-
-diet_award |&gt;
-  ggplot(aes(x = diet, y = percent, fill = award)) +
-  geom_col(position = &quot;dodge&quot;, color = wine, linewidth = 0.2, alpha = 0.9) +
-  scale_fill_manual(values = diet_award_colors) +
-  labs(
-    title = &quot;Dietary Options by Restaurant Status&quot;,
-    x = NULL, y = &quot;Percent of Restaurants&quot;, fill = NULL)</code></pre>
-<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" />
-Looking at the dietary options by restaurant status, most restaurants
-include vegetarian, vegan, and gluten-free options. Other selected
-restaurants have a vegetarian option percentage of 62% and similar
-percentage of vegan and gluten-free options. This same trend applies for
-each type of restaurant. In addition, Halal and Kosher options are quite
-uncommon across all types of restaurants. However, a limitation of this
-data is that while three-star restaurants appear to have a high
-percentage of vegetarian, vegan, and gluten-free options at 80%, this is
-calculated from a small number of total restaurants (4 of 5).</p>
-</div>
-<div id="interactive-guide" class="section level3">
-<h3>Interactive guide</h3>
 </div>
 <div id="how-our-approach-changed" class="section level3">
 <h3>How our approach changed</h3>
+<p>Several parts of our approach changed during exploration. For happy
+hours, we planned to compare deal times and offers, but no public
+dataset recorded them, so we focused on prices. Ratings could not be
+added for bars, since only nine overlapped with the Google Maps data.
+Dietary information was narrowed from all NYC restaurants to
+Michelin-recognized restaurants, the only group with consistent dietary
+tags. For the Michelin data, we added three restaurants missing from
+Michelin-My-Maps and repeated our analyses with all 358, switched the
+average price chart from a line chart to a bar chart, replaced a pet
+policy bar chart with a map, and changed the station chart threshold
+from ten to five minutes. Finally, because the inspection data include
+cafés, bakeries, and juice bars, we described them as “food
+establishments” rather than restaurants.</p>
 </div>
 </div>
 <div id="additional-analysis" class="section level2">
@@ -1557,9 +1441,213 @@ in two places, where we wanted to know whether an apparent difference
 between groups was larger than we would expect by chance.</p>
 <div id="restaurant-ratings-by-price-category" class="section level3">
 <h3>Restaurant ratings by price category</h3>
+<p>We wanted to know whether more expensive restaurants receive higher
+customer ratings. Using the Google Maps restaurant data, we kept
+restaurants with a rating and a price category from 1 (lowest) to 4
+(highest). For each price category, we calculated the mean rating and
+its standard error (the standard deviation divided by the square root of
+the number of restaurants), then built a 95% confidence interval as the
+mean +/- 1.96 standard errors. We compared groups using these confidence
+intervals because the four categories differed greatly in size, and the
+intervals show how precisely each mean is estimated, non-overlapping
+intervals suggest a difference larger than expected by chance.</p>
+<pre class="r"><code>rating_by_price =
+  google_restaurants |&gt;
+  filter(!is.na(rating), price_category %in% 1:4) |&gt;
+  group_by(price_category) |&gt;
+  summarize(
+    restaurants = n(),
+    average_rating = mean(rating),
+    se = sd(rating) / sqrt(n()),
+    .groups = &quot;drop&quot;) |&gt;
+  mutate(
+    lower = average_rating - 1.96 * se,
+    upper = average_rating + 1.96 * se)
+
+n_rated = sum(rating_by_price$restaurants)
+
+rating_by_price |&gt;
+  mutate(across(average_rating:upper, \(x) round(x, 2))) |&gt;
+  select(
+    `Price category` = price_category,
+    Restaurants = restaurants,
+    `Mean rating` = average_rating,
+    SE = se,
+    `Lower 95% CI` = lower,
+    `Upper 95% CI` = upper) |&gt;
+  knitr::kable(caption = &quot;Mean Google rating by price category (1 = lowest, 4 = highest)&quot;)</code></pre>
+<table>
+<caption>Mean Google rating by price category (1 = lowest, 4 =
+highest)</caption>
+<colgroup>
+<col width="21%" />
+<col width="17%" />
+<col width="17%" />
+<col width="7%" />
+<col width="18%" />
+<col width="18%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">Price category</th>
+<th align="right">Restaurants</th>
+<th align="right">Mean rating</th>
+<th align="right">SE</th>
+<th align="right">Lower 95% CI</th>
+<th align="right">Upper 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="right">101</td>
+<td align="right">4.06</td>
+<td align="right">0.04</td>
+<td align="right">3.99</td>
+<td align="right">4.13</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="right">174</td>
+<td align="right">4.33</td>
+<td align="right">0.02</td>
+<td align="right">4.29</td>
+<td align="right">4.37</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="right">18</td>
+<td align="right">4.47</td>
+<td align="right">0.06</td>
+<td align="right">4.34</td>
+<td align="right">4.59</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="right">7</td>
+<td align="right">4.46</td>
+<td align="right">0.08</td>
+<td align="right">4.30</td>
+<td align="right">4.61</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>rating_by_price |&gt;
+  ggplot(aes(x = factor(price_category), y = average_rating)) +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.15, color = &quot;#6E0B1A&quot;) +
+  geom_point(size = 3, color = &quot;#B3122B&quot;) +
+  labs(
+    title = &quot;Average Restaurant Rating by Price Category&quot;,
+    subtitle = &quot;Mean Google rating with 95% confidence interval&quot;,
+    x = &quot;Price category (1 = lowest, 4 = highest)&quot;,
+    y = &quot;Average rating&quot;)</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-13-1.png" alt="" width="100%" /></p>
+<p>Among the 300 restaurants with both a rating and a price category,
+mean ratings rose from 4.06 in the lowest category (n = 101) to 4.33 in
+the second (n = 174). Because these confidence intervals did not
+overlap, this difference is unlikely to be due to chance alone. The
+third and fourth categories had similar means (4.47 and 4.46), but with
+only 18 and 7 restaurants, their intervals were wide and overlapped both
+each other and the second category, so we could not conclude that
+ratings continue to rise above the second price level.</p>
+<p>This analysis has several limitations. Ratings are bounded between 1
+and 5 and cluster between about 4.0 and 4.6, leaving little room for
+differences. Price categories are ordered labels rather than actual
+prices. The normal approximation used for the confidence intervals is
+less reliable for the small top two categories, and the Google Maps data
+cover only a subset of NYC restaurants.</p>
 </div>
 <div id="outdoor-seating-and-happy-hour-prices" class="section level3">
 <h3>Outdoor seating and happy hour prices</h3>
+<p>We also wanted to know whether bars with outdoor seating charge more
+for happy hour drinks, a common assumption given the demand for outdoor
+space in New York City. To identify outdoor seating, we matched each bar
+in the YayNYC Happy Hour Index to the Dining Out NYC dataset, which
+lists establishments licensed by the Department of Transportation for
+sidewalk or roadway dining. Because the two sources share no identifier,
+we standardized bar names (lowercase, “&amp;” replaced with “and”,
+punctuation removed, extra spaces collapsed) and matched on name and
+borough. Bars with a matched license were classified as having an
+outdoor permit, and all others as indoor. We restricted this analysis to
+Manhattan, Brooklyn, and Queens, since the Bronx and Staten Island had
+too few bars.</p>
+<pre class="r"><code>hh_df = 
+  read_csv(&quot;data/nyc_happy_hour_index.csv&quot;, skip = 1, show_col_types = FALSE) |&gt; 
+  janitor::clean_names()
+
+clean_name = function(x) {
+  x |&gt; 
+    str_to_lower() |&gt; 
+    str_replace_all(&quot;&amp;&quot;, &quot; and &quot;) |&gt; 
+    str_remove_all(&quot;[^a-z0-9 ]&quot;) |&gt; 
+    str_squish()
+}
+
+dining_clean = 
+  read_csv(&quot;data/dining_out_nyc.csv&quot;, show_col_types = FALSE) |&gt; 
+  janitor::clean_names() |&gt; 
+  mutate(
+    match_name = clean_name(assumed_name_s),
+    borough = str_to_title(borough),
+    matched = TRUE) |&gt; 
+  distinct(match_name, borough, .keep_all = TRUE) |&gt; 
+  select(match_name, borough, matched)
+
+hh_matched = 
+  hh_df |&gt; 
+  filter(borough %in% c(&quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;)) |&gt; 
+  mutate(match_name = clean_name(bar)) |&gt; 
+  left_join(dining_clean, by = c(&quot;match_name&quot;, &quot;borough&quot;)) |&gt; 
+  mutate(
+    matched = replace_na(matched, FALSE),
+    outdoor = if_else(matched, &quot;Outdoor permit&quot;, &quot;Indoor&quot;))
+
+n_outdoor = hh_matched |&gt; filter(matched) |&gt; nrow()
+n_bars = nrow(hh_matched)</code></pre>
+<p>Of the 434 bars in these three boroughs, 105 (24%) held a sidewalk or
+roadway license. We focused on cocktail prices because cocktails were
+the most commonly listed drink. To test whether mean cocktail prices
+differed between the two groups, we used a Welch two-sample t-test,
+which compares two means without assuming equal variances. This suited
+our data because the outdoor group was much smaller than the indoor
+group. We report the difference in means (outdoor minus indoor) with its
+95% confidence interval.</p>
+<pre class="r"><code>cocktail_test =
+  hh_matched |&gt;
+  mutate(outdoor = fct_relevel(outdoor, &quot;Outdoor permit&quot;)) |&gt;
+  t.test(cocktail_usd ~ outdoor, data = _) |&gt;
+  broom::tidy()
+
+cocktail_test |&gt; 
+  mutate(label = &quot;Outdoor minus indoor&quot;) |&gt; 
+  ggplot(aes(x = estimate, y = label)) + 
+  geom_vline(xintercept = 0, linetype = &quot;dashed&quot;, color = &quot;#6F5A5F&quot;) + 
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high), color = &quot;#B3122B&quot;, linewidth = 1) + 
+  scale_x_continuous(limits = c(-0.4, 1.4)) +
+  labs(
+    title = &quot;Difference in Average Happy Hour Cocktail Price&quot;,
+    x = &quot;Price difference (USD)&quot;, y = NULL,
+    caption = &quot;Point is the difference in means; line is the 95% confidence interval&quot;)</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>mean_outdoor = cocktail_test |&gt; pull(estimate1) |&gt; round(2)
+mean_indoor  = cocktail_test |&gt; pull(estimate2) |&gt; round(2)
+mean_diff    = cocktail_test |&gt; pull(estimate) |&gt; round(2)
+ci_low       = cocktail_test |&gt; pull(conf.low) |&gt; round(2)
+ci_high      = cocktail_test |&gt; pull(conf.high) |&gt; round(2)
+p_val        = cocktail_test |&gt; pull(p.value) |&gt; round(2)</code></pre>
+<p>Cocktails averaged 10.53 USD at bars with an outdoor permit and 10.01
+USD at bars without one, a difference of 0.52 USD. The 95% confidence
+interval for this difference ranged from -0.1 to 1.14 USD. Because the
+interval includes zero, the data are consistent with no price
+difference, but they cannot rule out a small premium of up to about 1.14
+USD.</p>
+<p>This analysis has several limitations. Bars were matched by name, so
+bars licensed under a different business name were missed, and bars with
+outdoor space that does not require a city license, such as backyards or
+rooftops, were classified as indoor. The index includes only bars that
+publish happy hour prices, which may not represent all bars in the city.
+Finally, with only 105 bars in the outdoor group, the test may not have
+been large enough to detect a small difference.</p>
 </div>
 <div id="why-we-did-not-fit-further-models" class="section level3">
 <h3>Why we did not fit further models</h3>
@@ -1575,6 +1663,11 @@ treating them as continuous outcomes.</p>
 </div>
 <div id="discussion" class="section level2">
 <h2>Discussion</h2>
+<p>Our analysis identified several patterns in NYC’s dining landscape,
+providing insights into the availability, variety, affordability, and
+accessibility of dining options across the city. While some findings
+aligned with our initial expectations, others challenged common
+assumptions about dining in NYC.</p>
 <div id="findings" class="section level3">
 <h3>Findings</h3>
 <div id="geographic-distribution-of-nyc-dining" class="section level4">
@@ -1585,26 +1678,30 @@ dining experiences available across boroughs. Across all data sources
 used, dining establishments were concentrated in Manhattan and Brooklyn.
 Among the city’s 27,350 inspected food establishments, Manhattan had the
 largest number, followed by Brooklyn and Queens, with considerably fewer
-in the Bronx and Staten Island. This geographic concentration was
-particularly pronounced among Michelin-recognized restaurants, with
-Manhattan accounting for 71% of all Michelin-recognized restaurants.
-However, Brooklyn and Queens had higher proportions of Bib Gourmand
-restaurants, suggesting that diners seeking Michelin-recognized
-restaurants offering good value may benefit from exploring beyond
-Manhattan. The happy hour dataset reflected a similar geographic
-pattern, with only four bars represented in the Bronx and two in Staten
-Island, limiting our ability to compare happy hour offerings across all
-five boroughs.</p>
+in the Bronx and Staten Island.</p>
+<p>This geographic concentration was particularly pronounced among
+Michelin-recognized restaurants, with Manhattan accounting for 71% of
+all Michelin-recognized restaurants. Michelin stars were relatively
+rare, awarded to only 19% of recognized restaurants, with 90% of starred
+establishments located in Manhattan. However, Brooklyn and Queens had
+higher proportions of Bib Gourmand restaurants, suggesting that diners
+seeking Michelin-recognized restaurants offering good value may benefit
+from exploring beyond Manhattan.</p>
+<p>The happy hour dataset reflected a similar geographic pattern, with
+only four bars represented in the Bronx and two in Staten Island,
+limiting our ability to compare happy hour offerings across all five
+boroughs.</p>
 </div>
 <div id="cuisine-diversity-and-distribution" class="section level4">
 <h4>Cuisine Diversity and Distribution</h4>
-<p>Cuisine diversity was more geographically widespread than Michelin
-recognition. American cuisine was the most common category citywide,
-followed by Chinese and coffee and tea establishments, and appeared
-among the most common categories in all five boroughs. However, the
-relative representation of different cuisines varied across boroughs,
-with certain cuisines more prominently represented in particular
-areas.</p>
+<p>Although Michelin recognition was concentrated in Manhattan, a wide
+variety of cuisines was represented across all five boroughs. American
+cuisine was the most common category citywide, followed by Chinese and
+coffee and tea establishments, and appeared among the most common
+categories in all five boroughs. However, the relative representation of
+cuisines varied across boroughs, with Chinese cuisine particularly
+prominent in Queens, Caribbean cuisine in Brooklyn, pizza in the Bronx
+and Staten Island, and coffee and tea establishments in Manhattan.</p>
 <p>Differences were also observed between the broader restaurant
 landscape and Michelin-recognized dining. While American cuisine was the
 most common category among NYC food establishments overall, Contemporary
@@ -1615,90 +1712,136 @@ landscape and that diners looking exclusively at Michelin-recognized
 restaurants may overlook the broader range of cuisines available
 throughout the city.</p>
 </div>
-<div id="affordability-ratings-and-michelin-recognition"
-class="section level4">
-<h4>Affordability, ratings, and Michelin recognition</h4>
-<p>Michelin recognition skews expensive but is not limited to the top
-end. Only 15 of 358 restaurants are listed at the lowest price level,
-while 130 sit at the highest, yet 76 carry a Bib Gourmand, Michelin’s
-designation for good value. Stars themselves are rare: 50 restaurants
-hold one star, 14 hold two, and 5 hold three.</p>
-<p>Ratings and price are related, but the relationship is limited. Among
-the restaurants with both a Google rating and a price category (n =
-300), average ratings rise from 4.06 at the cheapest level to 4.33 at
-the second, a gap supported by confidence intervals that do not overlap.
-Above that, the third and fourth categories average 4.47 and 4.46, but
-rest on only 18 and 7 restaurants respectively, with intervals too wide
-to support any further increase. Ratings cluster tightly overall, mostly
-between 4.0 and 4.5.</p>
-<p>Happy hour prices tell a similar story about assumptions. Manhattan
-and Brooklyn are indistinguishable at the median, at six dollars for a
-beer, nine for wine, and ten for a cocktail, so the common belief that
-Brooklyn is the cheaper borough does not hold for happy hour. Ten
-dollars is the citywide cocktail anchor, and neighborhood medians range
-only from about nine to twelve. The larger source of variation is within
-neighborhoods rather than between them: a single neighborhood routinely
-spans six to fourteen dollars. Outdoor seating carried no clear premium,
-with cocktails averaging $10.53 at bars holding a sidewalk or roadway
-permit and $10.01 at bars without one, a difference whose confidence
-interval includes zero.</p>
+<div id="affordability-of-dining-options" class="section level4">
+<h4>Affordability of Dining Options</h4>
+<p>Michelin-recognized restaurants were concentrated in higher price
+categories, with 130 of 358 restaurants listed in the highest price
+category (<code>$$$$</code>) and only 15 in the lowest (<code>$</code>).
+Higher Michelin star distinctions were generally associated with higher
+price categories, with all two- and three-star restaurants falling
+within the highest price category. However, opportunities for more
+affordable Michelin-recognized dining were still available, with 76
+restaurants receiving a Bib Gourmand distinction for good value and
+seven one-star restaurants listed in the <code>$$$</code> price
+range.</p>
+<p>Overall, customer ratings were tightly clustered, with most falling
+between 4.0 and 4.5. While average customer ratings generally increased
+with price, this relationship was not consistent across all price
+categories. Among restaurants with both a Google rating and a price
+category (n = 300), average ratings increased from 4.06 in the lowest
+price category to 4.33 in the second, a difference supported by the lack
+of overlap between their confidence intervals. Average ratings in the
+third and fourth price categories were similar (4.47 and 4.46,
+respectively). However, the small sample sizes (18 and 7 restaurants,
+respectively) and wide confidence intervals limited our ability to
+determine whether ratings increased further with price.</p>
+<p>Our happy hour analysis also revealed interesting patterns in
+affordability across boroughs and neighborhoods. Manhattan and Brooklyn
+had identical median prices for beer ($6), wine ($9), and cocktails
+($10), challenging the common assumption that Brooklyn is more
+affordable than Manhattan. Queens, however, had lower median prices for
+wine and well drinks than both Manhattan and Brooklyn. The citywide
+median cocktail price was $10, with neighborhood medians ranging from
+approximately $9 to $12. However, variation in cocktail prices was often
+greater within neighborhoods than between them, with prices within
+individual neighborhoods frequently ranging from $6 to $14.
+Additionally, outdoor seating permits were not clearly associated with
+higher cocktail prices, with cocktails averaging $10.53 at bars with a
+sidewalk or roadway permit and $10.01 at bars without a matched permit,
+but the confidence interval for this difference included zero.</p>
+<p>These findings suggest that higher prices do not necessarily
+correspond to higher customer ratings and that geographic location alone
+may not be a reliable indicator of affordability, highlighting the
+importance of comparing individual establishments.</p>
 </div>
 <div id="accessibility-and-individual-dining-needs"
 class="section level4">
-<h4>Accessibility and individual dining needs</h4>
-<p>Michelin restaurants are close to the subway. The median restaurant
-is a three-minute walk from the nearest entrance, 272 of 358 are within
-five minutes, and 341 are within ten. Access is not a meaningful
-constraint on where to eat in this set, with the exception of Staten
-Island, where the absence of the Staten Island Railway from our data
-leaves the three restaurants there with implausible walking times.</p>
-<p>Dietary accommodation is common but uneven. Among the 358 Michelin
-restaurants, 223 are tagged for vegetarian options and 150 for vegan
-options, while 137 are tagged gluten-free. Halal and kosher tags are far
-rarer, at 37 and 30 restaurants, and only 26 restaurants offer a
-dedicated vegetarian menu. These counts reflect what Michelin chooses to
-tag rather than what kitchens can actually accommodate, so an untagged
-restaurant may still serve a diner’s needs.</p>
+<h4>Accessibility and Individual Dining Needs</h4>
+<p>Most Michelin-recognized restaurants were located close to subway
+entrances, with a median estimated walking time of three minutes. Of the
+358 restaurants, 272 were within an estimated five-minute walk and 341
+were within ten minutes. The 23rd Street (N/R), West 4th Street, and 2nd
+Avenue subway stations provided access to some of the greatest
+concentrations of Michelin-recognized restaurants within an estimated
+five-minute walk. These findings suggest that proximity to subway
+entrances is unlikely to be a major barrier for most Michelin-recognized
+restaurants. However, the absence of the Staten Island Railway from our
+transit dataset limited our ability to accurately assess subway
+accessibility for restaurants in Staten Island.</p>
+<p>Our analysis revealed considerable variation in the availability of
+dietary accommodations among Michelin-recognized restaurants. Among the
+358 Michelin-recognized restaurants, 223 (62%) listed vegetarian
+options, 150 (42%) listed vegan options, and 137 (38%) listed
+gluten-free options. Halal and kosher options were considerably less
+common, listed by only 37 (10%) and 30 (8%) restaurants, respectively.
+Additionally, only 26 restaurants listed a dedicated vegetarian menu.
+Dietary accommodations also varied across boroughs, with Brooklyn having
+a higher proportion of Michelin-recognized restaurants listing
+vegetarian (81%) and vegan (59%) options than Manhattan (58% and 38%,
+respectively), despite having considerably fewer recognized restaurants
+overall. However, these findings reflect dietary accommodations
+documented by Michelin rather than the full range of accommodations
+restaurants may provide, meaning that restaurants without a particular
+dietary tag may still be able to accommodate diners’ needs.</p>
+<p>The availability of amenities among Michelin-recognized restaurants
+revealed further differences in how establishments cater to individual
+dining needs and preferences. While outdoor seating and interesting wine
+lists were frequently listed, fewer restaurants were identified as
+wheelchair-accessible or pet-friendly.</p>
 </div>
 </div>
 <div id="expected-and-unexpected-findings" class="section level3">
 <h3>Expected and Unexpected Findings</h3>
-<p>Some results matched what we expected. The concentration of
-restaurants and Michelin recognition in Manhattan, the dominance of
-American cuisine, and the proximity of recognized restaurants to the
-subway were all unsurprising for a city built around its transit
-system.</p>
-<p>Others were not. We expected Brooklyn to undercut Manhattan on happy
-hour prices and found no difference at the median. We expected outdoor
-seating to carry a premium and found none we could detect. Most
-unexpectedly, the dominant source of price variation turned out to be
-within neighborhoods rather than between them, which reframes the
-practical advice: the neighborhood matters far less than the specific
-bar.</p>
-<p>We were also surprised by what the data could not tell us. Happy hour
-times and specific deals, which motivated the project, are recorded in
-no public dataset, and dietary information exists citywide nowhere
-outside the Michelin Guide. Both questions had to be narrowed rather
-than answered.</p>
+<p>Several findings aligned with our initial expectations, including the
+concentration of restaurants and Michelin recognition in Manhattan, the
+prevalence of American cuisine across the city, and the proximity of
+Michelin-recognized restaurants to subway entrances.</p>
+<p>Other findings challenged our initial assumptions. We expected happy
+hour prices to be lower in Brooklyn than in Manhattan, yet median prices
+were identical across the two boroughs for the drink categories
+examined. We also anticipated that establishments with outdoor seating
+would charge higher prices, but our analysis did not provide clear
+evidence of a price premium. Perhaps the most unexpected finding was
+that variation in cocktail prices was often greater within neighborhoods
+than between them, suggesting that the choice of individual
+establishment may be more informative than neighborhood alone when
+seeking affordable happy hour options.</p>
+<p>We were also surprised by the limited availability of publicly
+accessible data on characteristics important to diners, particularly
+happy hour schedules, specific deals, and dietary accommodations. These
+limitations required us to refine several of our initial research
+questions and narrow the scope of our analyses.</p>
 </div>
 <div id="implications" class="section level3">
 <h3>Implications</h3>
-<p>For a diner, the practical message is that broad categories carry
-less information than they appear to. Price is only weakly related to
-rating, borough is not a good guide to happy hour cost, and Michelin
-recognition is concentrated in a small number of areas. Searching at the
-level of the individual restaurant or bar, which is what our Interactive
-Guide and searchable tables support, is more informative than reasoning
-by neighborhood or price tier.</p>
-<p>The project also shows how much of the information people use when
-choosing where to eat sits outside public data. Ratings, deals, hours,
-and dietary accommodations are held by commercial platforms, and the
-open datasets that exist cover inspections, permits, and transit rather
-than the dining experience itself. Extending this work would mean
-collecting that information directly, through the Google Places API for
-ratings, through the individual bar pages that list happy hour times,
-and through restaurant menus for dietary options beyond the Michelin
-set.</p>
+<p>Our findings suggest that while broad characteristics such as
+borough, price category, and Michelin distinction provide useful
+starting points for exploring NYC’s dining landscape, relying on these
+characteristics alone may limit diners’ ability to identify options that
+align with their individual needs and preferences. While Manhattan
+offers the greatest number of Michelin-recognized restaurants, other
+boroughs may offer a greater proportion of establishments suited to
+particular budgets, cuisine preferences, or dietary needs. Similarly,
+higher prices do not necessarily correspond to higher customer ratings,
+and choosing a particular neighborhood does not guarantee more
+affordable happy hour options.</p>
+<p>These findings reinforce the value of our interactive dining guide.
+By bringing together information that would otherwise be scattered
+across multiple sources, our website allows diners to tailor their
+search according to the factors that matter most to them and explore
+dining options that meet their specific criteria.</p>
+<p>Our project also highlighted gaps in the publicly available
+information used to inform dining decisions. Future work could expand
+restaurant ratings coverage through the Google Places API, collect more
+detailed happy hour schedules and offerings directly from
+establishments, incorporate dietary information beyond
+Michelin-recognized restaurants, and improve transportation
+accessibility estimates using actual walking routes and additional
+transit services.</p>
+<p>Ultimately, this project demonstrates how data integration,
+statistical analysis, and interactive visualization can transform
+disparate data sources into practical information that supports more
+informed and personalized dining decisions.</p>
 </div>
 </div>
 <div id="references" class="section level2">
