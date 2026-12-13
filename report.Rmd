@@ -484,8 +484,6 @@ For pets, `r n_pets` restaurants allowed them and `r n_no_pets` did not, while `
 ### Dietary restrictions
 
 
-### Interactive guide
-
 ### How our approach changed
 
 Several parts of our approach changed during exploration. For happy hours, we planned to compare deal times and offers, but no public dataset recorded them, so we focused on prices. Ratings could not be added for bars, since only nine overlapped with the Google Maps data. Dietary information was narrowed from all NYC restaurants to Michelin-recognized restaurants, the only group with consistent dietary tags. For the Michelin data, we added three restaurants missing from Michelin-My-Maps and repeated our analyses with all 358, switched the average price chart from a line chart to a bar chart, replaced a pet policy bar chart with a map, and changed the station chart threshold from ten to five minutes. Finally, because the inspection data include cafés, bakeries, and juice bars, we described them as "food establishments" rather than restaurants.
