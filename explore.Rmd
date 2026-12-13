@@ -99,3 +99,15 @@ guide_shared |>
 ```
 
 ***Walking times are estimates based on straight-line distance to the nearest subway entrance. Staten Island restaurants show long times because the subway data does not include the Staten Island Railway.***
+
+### Watch the Screencast
+
+<div style="max-width: 800px; margin: 1rem auto 2rem;">
+<iframe style="width: 100%; aspect-ratio: 16 / 9; border: 0;"
+  src="https://www.youtube.com/embed/Gu8w8rRLycY"
+  title="Starred in the City screencast"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowfullscreen></iframe>
+</div>
+
+
