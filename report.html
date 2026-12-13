@@ -1561,6 +1561,88 @@ cover only a subset of NYC restaurants.</p>
 </div>
 <div id="outdoor-seating-and-happy-hour-prices" class="section level3">
 <h3>Outdoor seating and happy hour prices</h3>
+<p>We also wanted to know whether bars with outdoor seating charge more
+for happy hour drinks, a common assumption given the demand for outdoor
+space in New York City. To identify outdoor seating, we matched each bar
+in the YayNYC Happy Hour Index to the Dining Out NYC dataset, which
+lists establishments licensed by the Department of Transportation for
+sidewalk or roadway dining. Because the two sources share no identifier,
+we standardized bar names (lowercase, “&amp;” replaced with “and”,
+punctuation removed, extra spaces collapsed) and matched on name and
+borough. Bars with a matched license were classified as having an
+outdoor permit, and all others as indoor. We restricted this analysis to
+Manhattan, Brooklyn, and Queens, since the Bronx and Staten Island had
+too few bars.</p>
+<pre class="r"><code>hh_df = 
+  read_csv(&quot;data/nyc_happy_hour_index.csv&quot;, skip = 1, show_col_types = FALSE) |&gt; 
+  janitor::clean_names()
+
+clean_name = function(x) {
+  x |&gt; 
+    str_to_lower() |&gt; 
+    str_replace_all(&quot;&amp;&quot;, &quot; and &quot;) |&gt; 
+    str_remove_all(&quot;[^a-z0-9 ]&quot;) |&gt; 
+    str_squish()
+}
+
+dining_clean = 
+  read_csv(&quot;data/dining_out_nyc.csv&quot;, show_col_types = FALSE) |&gt; 
+  janitor::clean_names() |&gt; 
+  mutate(
+    match_name = clean_name(assumed_name_s),
+    borough = str_to_title(borough),
+    matched = TRUE) |&gt; 
+  distinct(match_name, borough, .keep_all = TRUE) |&gt; 
+  select(match_name, borough, matched)
+
+hh_matched = 
+  hh_df |&gt; 
+  filter(borough %in% c(&quot;Manhattan&quot;, &quot;Brooklyn&quot;, &quot;Queens&quot;)) |&gt; 
+  mutate(match_name = clean_name(bar)) |&gt; 
+  left_join(dining_clean, by = c(&quot;match_name&quot;, &quot;borough&quot;)) |&gt; 
+  mutate(
+    matched = replace_na(matched, FALSE),
+    outdoor = if_else(matched, &quot;Outdoor permit&quot;, &quot;Indoor&quot;))
+
+n_outdoor = hh_matched |&gt; filter(matched) |&gt; nrow()
+n_bars = nrow(hh_matched)</code></pre>
+<p>Of the 434 bars in these three boroughs, 105 (24%) held a sidewalk or
+roadway license. We focused on cocktail prices because cocktails were
+the most commonly listed drink. To test whether mean cocktail prices
+differed between the two groups, we used a Welch two-sample t-test,
+which compares two means without assuming equal variances. This suited
+our data because the outdoor group was much smaller than the indoor
+group. We report the difference in means (outdoor minus indoor) with its
+95% confidence interval.</p>
+<pre class="r"><code>cocktail_test =
+  hh_matched |&gt;
+  mutate(outdoor = fct_relevel(outdoor, &quot;Outdoor permit&quot;)) |&gt;
+  t.test(cocktail_usd ~ outdoor, data = _) |&gt;
+  broom::tidy()
+
+cocktail_test |&gt; 
+  mutate(label = &quot;Outdoor minus indoor&quot;) |&gt; 
+  ggplot(aes(x = estimate, y = label)) + 
+  geom_vline(xintercept = 0, linetype = &quot;dashed&quot;, color = &quot;#6F5A5F&quot;) + 
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high), color = &quot;#B3122B&quot;, linewidth = 1) + 
+  scale_x_continuous(limits = c(-0.4, 1.4)) +
+  labs(
+    title = &quot;Difference in Average Happy Hour Cocktail Price&quot;,
+    x = &quot;Price difference (USD)&quot;, y = NULL,
+    caption = &quot;Point is the difference in means; line is the 95% confidence interval&quot;)</code></pre>
+<p><img src="report_files/figure-html/unnamed-chunk-15-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>mean_outdoor = cocktail_test |&gt; pull(estimate1) |&gt; round(2)
+mean_indoor  = cocktail_test |&gt; pull(estimate2) |&gt; round(2)
+mean_diff    = cocktail_test |&gt; pull(estimate) |&gt; round(2)
+ci_low       = cocktail_test |&gt; pull(conf.low) |&gt; round(2)
+ci_high      = cocktail_test |&gt; pull(conf.high) |&gt; round(2)
+p_val        = cocktail_test |&gt; pull(p.value) |&gt; round(2)</code></pre>
+<p>Cocktails averaged 10.53 USD at bars with an outdoor permit and 10.01
+USD at bars without one, a difference of 0.52 USD. The 95% confidence
+interval for this difference ranged from -0.1 to 1.14 USD. Because the
+interval includes zero, the data are consistent with no price
+difference, but they cannot rule out a small premium of up to about 1.14
+USD.</p>
 </div>
 <div id="why-we-did-not-fit-further-models" class="section level3">
 <h3>Why we did not fit further models</h3>

@@ -544,6 +544,75 @@ This analysis has several limitations. Ratings are bounded between 1 and 5 and c
 
 ### Outdoor seating and happy hour prices
 
+We also wanted to know whether bars with outdoor seating charge more for happy hour drinks, a common assumption given the demand for outdoor space in New York City. To identify outdoor seating, we matched each bar in the YayNYC Happy Hour Index to the Dining Out NYC dataset, which lists establishments licensed by the Department of Transportation for sidewalk or roadway dining. Because the two sources share no identifier, we standardized bar names (lowercase, "&" replaced with "and", punctuation removed, extra spaces collapsed) and matched on name and borough. Bars with a matched license were classified as having an outdoor permit, and all others as indoor. We restricted this analysis to Manhattan, Brooklyn, and Queens, since the Bronx and Staten Island had too few bars.
+
+```{r}
+hh_df = 
+  read_csv("data/nyc_happy_hour_index.csv", skip = 1, show_col_types = FALSE) |> 
+  janitor::clean_names()
+
+clean_name = function(x) {
+  x |> 
+    str_to_lower() |> 
+    str_replace_all("&", " and ") |> 
+    str_remove_all("[^a-z0-9 ]") |> 
+    str_squish()
+}
+
+dining_clean = 
+  read_csv("data/dining_out_nyc.csv", show_col_types = FALSE) |> 
+  janitor::clean_names() |> 
+  mutate(
+    match_name = clean_name(assumed_name_s),
+    borough = str_to_title(borough),
+    matched = TRUE) |> 
+  distinct(match_name, borough, .keep_all = TRUE) |> 
+  select(match_name, borough, matched)
+
+hh_matched = 
+  hh_df |> 
+  filter(borough %in% c("Manhattan", "Brooklyn", "Queens")) |> 
+  mutate(match_name = clean_name(bar)) |> 
+  left_join(dining_clean, by = c("match_name", "borough")) |> 
+  mutate(
+    matched = replace_na(matched, FALSE),
+    outdoor = if_else(matched, "Outdoor permit", "Indoor"))
+
+n_outdoor = hh_matched |> filter(matched) |> nrow()
+n_bars = nrow(hh_matched)
+```
+
+Of the `r n_bars` bars in these three boroughs, `r n_outdoor` (`r round(n_outdoor / n_bars * 100)`%) held a sidewalk or roadway license. We focused on cocktail prices because cocktails were the most commonly listed drink. To test whether mean cocktail prices differed between the two groups, we used a Welch two-sample t-test, which compares two means without assuming equal variances. This suited our data because the outdoor group was much smaller than the indoor group. We report the difference in means (outdoor minus indoor) with its 95% confidence interval.
+
+```{r, fig.height = 2.5}
+cocktail_test =
+  hh_matched |>
+  mutate(outdoor = fct_relevel(outdoor, "Outdoor permit")) |>
+  t.test(cocktail_usd ~ outdoor, data = _) |>
+  broom::tidy()
+
+cocktail_test |> 
+  mutate(label = "Outdoor minus indoor") |> 
+  ggplot(aes(x = estimate, y = label)) + 
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#6F5A5F") + 
+  geom_pointrange(aes(xmin = conf.low, xmax = conf.high), color = "#B3122B", linewidth = 1) + 
+  scale_x_continuous(limits = c(-0.4, 1.4)) +
+  labs(
+    title = "Difference in Average Happy Hour Cocktail Price",
+    x = "Price difference (USD)", y = NULL,
+    caption = "Point is the difference in means; line is the 95% confidence interval")
+
+mean_outdoor = cocktail_test |> pull(estimate1) |> round(2)
+mean_indoor  = cocktail_test |> pull(estimate2) |> round(2)
+mean_diff    = cocktail_test |> pull(estimate) |> round(2)
+ci_low       = cocktail_test |> pull(conf.low) |> round(2)
+ci_high      = cocktail_test |> pull(conf.high) |> round(2)
+p_val        = cocktail_test |> pull(p.value) |> round(2)
+```
+
+Cocktails averaged `r mean_outdoor` USD at bars with an outdoor permit and `r mean_indoor` USD at bars without one, a difference of `r mean_diff` USD. The 95% confidence interval for this difference ranged from `r ci_low` to `r ci_high` USD. Because the interval includes zero, the data are consistent with no price difference, but they cannot rule out a small premium of up to about `r ci_high` USD.
+
+
 ### Why we did not fit further models
 
 For the Michelin and dietary analyses, we did not fit regression models. Our questions were descriptive (where restaurants are, what they serve, and what they cost), and several groups were too small for reliable modeling, such as five three-star restaurants and eight restaurants in the Bronx and Staten Island combined. Michelin price levels are also ordinal categories rather than actual prices, so we summarized them with average scores and distributions instead of treating them as continuous outcomes.
