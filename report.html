@@ -1412,6 +1412,116 @@ restaurants are than how many there are.</p>
 </div>
 <div id="happy-hour" class="section level3">
 <h3>Happy hour</h3>
+<p>Happy hour prices came from 440 bars, of which 434 are in Manhattan,
+Brooklyn, and Queens. We summarized prices with medians rather than
+means, since a small number of expensive bars pulls the average up and
+the median better reflects what a typical happy hour costs. Coverage
+also differs by drink: 291 bars list a cocktail price but only 113 list
+a well drink, so cocktails carry most of the comparisons below.</p>
+<p>At the borough level, Manhattan and Brooklyn are indistinguishable at
+the median: six dollars for a beer, nine for a glass of wine, and ten
+for a cocktail. The common assumption that Brooklyn is the cheaper
+borough does not hold for happy hour. Queens is lower on wine and well
+drinks, though on fewer bars. The Bronx and Staten Island appear with
+four and two bars respectively, too few to compare, and were excluded
+from everything after the borough summary.</p>
+<pre class="r"><code>hh_df |&gt; 
+  group_by(borough) |&gt; 
+  summarize(
+    Bars = n(),
+    Beer = median(beer_usd, na.rm = TRUE),
+    Wine = median(wine_usd, na.rm = TRUE),
+    Cocktail = median(cocktail_usd, na.rm = TRUE),
+    `Well drink` = median(well_usd, na.rm = TRUE)) |&gt; 
+  rename(Borough = borough) |&gt; 
+  knitr::kable(digits = 2)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="right">Bars</th>
+<th align="right">Beer</th>
+<th align="right">Wine</th>
+<th align="right">Cocktail</th>
+<th align="right">Well drink</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Brooklyn</td>
+<td align="right">102</td>
+<td align="right">6.0</td>
+<td align="right">9</td>
+<td align="right">10</td>
+<td align="right">8.0</td>
+</tr>
+<tr class="even">
+<td align="left">Manhattan</td>
+<td align="right">295</td>
+<td align="right">6.0</td>
+<td align="right">9</td>
+<td align="right">10</td>
+<td align="right">8.0</td>
+</tr>
+<tr class="odd">
+<td align="left">Queens</td>
+<td align="right">37</td>
+<td align="right">6.0</td>
+<td align="right">7</td>
+<td align="right">10</td>
+<td align="right">5.5</td>
+</tr>
+<tr class="even">
+<td align="left">Staten Island</td>
+<td align="right">2</td>
+<td align="right">8.0</td>
+<td align="right">4</td>
+<td align="right">8</td>
+<td align="right">NA</td>
+</tr>
+<tr class="odd">
+<td align="left">The Bronx</td>
+<td align="right">4</td>
+<td align="right">5.5</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">5.0</td>
+</tr>
+</tbody>
+</table>
+<p>To look below the borough level, we plotted cocktail prices by
+neighborhood as boxplots, restricted to neighborhoods with at least five
+listed cocktail prices. We chose boxplots rather than bar charts of
+averages because the spread within each neighborhood turned out to be
+the more interesting feature. Ten dollars is the citywide anchor: it is
+the median cocktail price in most neighborhoods, and the medians range
+only from about nine to twelve dollars. Within a single neighborhood,
+however, prices routinely span six to fourteen dollars, a wider range
+than separates the cheapest neighborhood from the priciest. Where you
+drink within a neighborhood matters more than which neighborhood you
+choose. Tribeca and Union Square sit at the low end, Park Slope and the
+Lower East Side at the high end, and the Lower East Side also holds the
+single steepest happy hour cocktail in the data at twenty dollars.</p>
+<p>Finally, we used the Dining Out NYC permit match to classify bars by
+seating type. Of the 434 bars in the three main boroughs, 105 (24
+percent) hold a sidewalk or roadway license. This is an approximate
+count: a bar may have outdoor space that needs no license, such as a
+backyard or rooftop, and a bar licensed under a different business name
+is missed by the match.</p>
+<pre class="r"><code>hh_main |&gt; 
+  group_by(neighborhood) |&gt; 
+  filter(sum(!is.na(cocktail_usd)) &gt;= 5) |&gt; 
+  ungroup() |&gt; 
+  mutate(neighborhood = fct_reorder(neighborhood, cocktail_usd, median, na.rm = TRUE)) |&gt; 
+  ggplot(aes(x = neighborhood, y = cocktail_usd)) + 
+  geom_boxplot(fill = &quot;#B3122B&quot;, alpha = 0.7, color = &quot;#6E0B1A&quot;) + 
+  coord_flip() + 
+  labs(
+    title = &quot;Happy hour cocktail prices by neighborhood&quot;,
+    x = NULL,
+    y = &quot;Price (USD)&quot;,
+    caption = &quot;Neighborhoods with at least five listed cocktail prices&quot;)</code></pre>
+<p><img src="report_files/figure-html/hh_neighborhood_plot-1.png" alt="" width="100%" /></p>
 </div>
 <div id="dietary-restrictions" class="section level3">
 <h3>Dietary restrictions</h3>
